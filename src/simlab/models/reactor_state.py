@@ -1,11 +1,14 @@
 """Reactor state dataclass representing the complete dynamic state.
 
 The state vector contains all variables integrated by the ODE solver:
-  y[0]   = n           neutron population (normalized, 0=shutdown, 1=full power)
-  y[1:7] = C[1..6]     delayed neutron precursor concentrations
-  y[7]   = T_fuel      lumped fuel temperature (degC)
-  y[8]   = T_hot       hot leg coolant temperature (degC)
-  y[9]   = T_cold      cold leg coolant temperature (degC)
+  y[0]    = n           neutron population (normalized, 0=shutdown, 1=full power)
+  y[1:7]  = C[1..6]     delayed neutron precursor concentrations
+  y[7]    = T_fuel      lumped fuel temperature (degC)
+  y[8]    = T_hot       hot leg coolant temperature (degC)
+  y[9]    = T_cold      cold leg coolant temperature (degC)
+  y[10]   = I_135       iodine-135 normalized concentration
+  y[11]   = Xe_135      xenon-135 normalized concentration
+  y[12:15] = D[1..3]    decay heat group inventories (normalized)
 
 sim_time is tracked separately (not part of the ODE state vector).
 """
@@ -28,6 +31,9 @@ class ReactorState:
         T_fuel: Lumped fuel temperature (degC).
         T_hot: Hot leg coolant temperature (degC).
         T_cold: Cold leg coolant temperature (degC).
+        I_135: Iodine-135 normalized concentration. 1.0 at full-power equilibrium.
+        Xe_135: Xenon-135 normalized concentration. 1.0 at full-power equilibrium.
+        decay_groups: Decay heat group inventories (normalized). One per group.
         sim_time: Simulation clock time (s). Not part of ODE state vector.
     """
 
@@ -36,24 +42,41 @@ class ReactorState:
     T_fuel: float = 290.0
     T_hot: float = 290.0
     T_cold: float = 290.0
+    I_135: float = 0.0
+    Xe_135: float = 0.0
+    decay_groups: list[float] = field(default_factory=lambda: [0.0] * 3)
     sim_time: float = 0.0
 
     def to_vector(self) -> list[float]:
         """Pack state into a flat list for the ODE solver.
 
         Returns:
-            10-element list: [n, C1, C2, C3, C4, C5, C6, T_fuel, T_hot, T_cold]
+            15-element list:
+              [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3]
             sim_time is excluded (not an ODE variable).
         """
-        return [self.n] + list(self.precursors) + [self.T_fuel, self.T_hot, self.T_cold]
+        return (
+            [self.n]
+            + list(self.precursors)
+            + [self.T_fuel, self.T_hot, self.T_cold]
+            + [self.I_135, self.Xe_135]
+            + list(self.decay_groups)
+        )
 
     @classmethod
-    def from_vector(cls, vec: list[float], sim_time: float = 0.0) -> ReactorState:
-        """Unpack a flat 10-element vector back into a ReactorState.
+    def from_vector(
+        cls,
+        vec: list[float],
+        sim_time: float = 0.0,
+        n_decay_groups: int = 3,
+    ) -> ReactorState:
+        """Unpack a flat 15-element vector back into a ReactorState.
 
         Args:
-            vec: 10-element list [n, C1..C6, T_fuel, T_hot, T_cold].
+            vec: 15-element list
+              [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3].
             sim_time: Current simulation time (s).
+            n_decay_groups: Number of decay heat groups (default 3).
 
         Returns:
             ReactorState with values from the vector.
@@ -64,6 +87,9 @@ class ReactorState:
             T_fuel=vec[7],
             T_hot=vec[8],
             T_cold=vec[9],
+            I_135=vec[10],
+            Xe_135=vec[11],
+            decay_groups=list(vec[12 : 12 + n_decay_groups]),
             sim_time=sim_time,
         )
 
@@ -105,6 +131,9 @@ class ReactorState:
             T_fuel=params.T_cool_ref,
             T_hot=params.T_cool_ref,
             T_cold=params.T_cool_ref,
+            I_135=0.0,
+            Xe_135=0.0,
+            decay_groups=[0.0] * params.n_decay_groups,
             sim_time=0.0,
         )
 
@@ -154,6 +183,9 @@ class ReactorState:
                 T_fuel=params.T_cool_ref,
                 T_hot=params.T_cool_ref,
                 T_cold=params.T_cool_ref,
+                I_135=0.0,
+                Xe_135=0.0,
+                decay_groups=[0.0] * params.n_decay_groups,
                 sim_time=0.0,
             )
 
@@ -174,12 +206,29 @@ class ReactorState:
         #   P = h_fc * (T_fuel - T_ave)
         T_fuel = T_cool_avg + power / params.h_fc
 
+        # Xenon/Iodine equilibrium (infinite prior operation at this power)
+        I_eq = params.gamma_I_eff * n / params.lambda_I
+        Xe_eq = (
+            (params.gamma_Xe_eff + params.gamma_I_eff)
+            * n
+            / (params.lambda_Xe + params.sigma_eff * n)
+        )
+
+        # Decay heat group equilibrium (infinite prior operation at this power)
+        decay_eq = [
+            params.dh_alpha[i] * n / params.dh_lambda[i]
+            for i in range(params.n_decay_groups)
+        ]
+
         return cls(
             n=n,
             precursors=precursors,
             T_fuel=T_fuel,
             T_hot=T_hot,
             T_cold=T_cold,
+            I_135=I_eq,
+            Xe_135=Xe_eq,
+            decay_groups=decay_eq,
             sim_time=0.0,
         )
 

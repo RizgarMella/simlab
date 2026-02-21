@@ -16,7 +16,22 @@ All units follow the project convention:
 
 from dataclasses import dataclass, field
 
-from simlab.constants import BETA_I, LAMBDA_I
+from simlab.constants import (
+    BETA_I,
+    DECAY_HEAT_GROUPS,
+    IR_LOWER,
+    IR_UPPER,
+    LAMBDA_I,
+    LAMBDA_IODINE,
+    LAMBDA_XENON,
+    NUM_DECAY_GROUPS,
+    PR_LOWER,
+    PR_UPPER,
+    SR_CPS_AT_SOURCE,
+    SR_CPS_AT_UPPER,
+    SR_LOWER,
+    SR_UPPER,
+)
 
 
 @dataclass
@@ -117,6 +132,88 @@ class ReactorParams:
     visible subcritical multiplication during startup, meaningful
     SCRAM shutdown margin, and numerical stability for the RK4
     integrator."""
+
+    # --- Xenon ---
+    lambda_I: float = LAMBDA_IODINE
+    """Iodine-135 decay constant (1/s)."""
+
+    lambda_Xe: float = LAMBDA_XENON
+    """Xenon-135 decay constant (1/s)."""
+
+    gamma_I_eff: float = LAMBDA_IODINE
+    """Effective normalized iodine production rate (1/s).
+
+    Calibrated so that at n=1.0 equilibrium, I_normalized=1.0.
+    From dI/dt=0: gamma_I_eff * n = lambda_I * I_eq.
+    With I_eq=1.0 at n=1.0: gamma_I_eff = lambda_I.
+    """
+
+    gamma_Xe_eff: float = (0.0023 / 0.0639) * LAMBDA_IODINE
+    """Effective normalized direct xenon production rate (1/s).
+
+    Ratio of direct xenon yield to iodine yield times gamma_I_eff:
+    gamma_Xe_eff = (GAMMA_XENON / GAMMA_IODINE) * gamma_I_eff.
+    """
+
+    sigma_eff: float = LAMBDA_IODINE + (0.0023 / 0.0639) * LAMBDA_IODINE - LAMBDA_XENON
+    """Effective xenon absorption rate coefficient (1/s).
+
+    Calibrated so Xe_eq=1.0 at n=1.0.
+    From dXe/dt=0 at equilibrium: Xe_eq = (gamma_I_eff + gamma_Xe_eff) * n / (lambda_Xe + sigma_eff * n).
+    Setting Xe_eq=1.0 at n=1.0: sigma_eff = gamma_I_eff + gamma_Xe_eff - lambda_Xe.
+    """
+
+    xe_worth_coefficient: float = 0.025
+    """Maps normalized Xe to dk/k. rho_xenon = -xe_worth_coefficient * Xe_135.
+
+    At full-power equilibrium (Xe_135=1.0), rho_xenon = -0.025 dk/k = -2500 pcm.
+    """
+
+    xenon_speed: float = 60.0
+    """Magic xenon time scaler (default 60x).
+
+    Compresses xenon/iodine timescales without changing equilibrium values.
+    60x compresses ~11hr xenon peak to ~11 minutes.
+    """
+
+    # --- Decay Heat ---
+    n_decay_groups: int = NUM_DECAY_GROUPS
+    """Number of decay heat exponential groups."""
+
+    dh_alpha: list[float] = field(
+        default_factory=lambda: [g["alpha"] for g in DECAY_HEAT_GROUPS]
+    )
+    """Amplitude per decay heat group (fraction of rated power)."""
+
+    dh_lambda: list[float] = field(
+        default_factory=lambda: [g["lambda"] for g in DECAY_HEAT_GROUPS]
+    )
+    """Decay constant per decay heat group (1/s)."""
+
+    # --- Detector ---
+    sr_lower: float = SR_LOWER
+    """Source range lower boundary (fractional power)."""
+
+    sr_upper: float = SR_UPPER
+    """Source range upper boundary (fractional power)."""
+
+    sr_cps_at_source: float = SR_CPS_AT_SOURCE
+    """Source range CPS at minimum detectable level."""
+
+    sr_cps_at_upper: float = SR_CPS_AT_UPPER
+    """Source range CPS at upper limit."""
+
+    ir_lower: float = IR_LOWER
+    """Intermediate range lower boundary (fractional power)."""
+
+    ir_upper: float = IR_UPPER
+    """Intermediate range upper boundary (fractional power)."""
+
+    pr_lower: float = PR_LOWER
+    """Power range lower boundary (fractional power)."""
+
+    pr_upper: float = PR_UPPER
+    """Power range upper boundary (fractional power)."""
 
     @property
     def beta_total(self) -> float:
