@@ -1,0 +1,380 @@
+"""Coupled ODE system and real-time simulation loop.
+
+Wires all physics modules (neutronics, thermal, control rods, reactivity,
+steam generator) into a single 10-element state vector integrated by RK4.
+The simulation loop implements the "Fix Your Timestep" accumulator pattern
+for frame-rate-independent physics.
+
+The state vector layout:
+    y[0]   = n           neutron population (normalized)
+    y[1:7] = C[1..6]     delayed neutron precursor concentrations
+    y[7]   = T_fuel      lumped fuel temperature (degC)
+    y[8]   = T_hot       hot leg coolant temperature (degC)
+    y[9]   = T_cold      cold leg coolant temperature (degC)
+
+Key concepts:
+    - coupled_derivatives: single function computing dy/dt for the full system
+    - Accumulator pattern: sim_dt accumulates, drains in fixed dt chunks
+    - Time warp: multiplies wall-clock input to accelerate simulation
+    - Spiral-of-death clamp: MAX_FRAME_TIME prevents runaway accumulation
+    - Neutron clamping: n >= 1e-15 after each step (prevents negative values)
+    - Rod SCRAM updates happen BEFORE each RK4 step
+
+Exports:
+    SimContext          - context object passed to coupled_derivatives
+    coupled_derivatives - the coupled ODE right-hand side function
+    Simulator           - main simulation engine class
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from simlab.constants import DEFAULT_DT, MAX_FRAME_TIME
+from simlab.engine.integrator import rk4_step
+from simlab.models.parameters import ReactorParams
+from simlab.models.reactor_state import ReactorState
+from simlab.physics.control_rods import ControlRodGroup, integral_worth
+from simlab.physics.neutronics import neutronics_derivatives, precursor_equilibrium
+from simlab.physics.reactivity import compute_reactivity, reactivity_breakdown
+from simlab.physics.steam_generator import sg_heat_removal
+from simlab.physics.thermal import thermal_derivatives
+
+
+@dataclass
+class SimContext:
+    """Context object passed to the coupled ODE derivatives function.
+
+    Holds references to reactor parameters and control rod groups that
+    are needed by the derivative computation but are not part of the
+    ODE state vector.
+
+    Attributes:
+        params: Reactor physical constants and parameters.
+        rod1: Control rod group 1 (shutdown rods).
+        rod2: Control rod group 2 (regulating rods).
+        sg_heat_fraction: Fraction of SG heat removal active (0.0 to 1.0).
+    """
+
+    params: ReactorParams
+    rod1: ControlRodGroup
+    rod2: ControlRodGroup
+    sg_heat_fraction: float = 1.0
+
+
+def coupled_derivatives(
+    t: float,
+    y: list[float],
+    sim_context: SimContext,
+) -> list[float]:
+    """Compute derivatives for the full coupled reactor ODE system.
+
+    This is the right-hand side function f(t, y, ctx) for the RK4 integrator.
+    It wires together neutronics, thermal, and steam generator physics into
+    a single 10-element derivative vector.
+
+    The coupling path:
+        1. Unpack state vector into physical variables
+        2. Compute reactivity from rod positions and temperature feedback
+        3. Compute neutronics derivatives (dn/dt, dC/dt) using reactivity
+        4. Compute SG heat removal from hot leg temperature
+        5. Compute thermal derivatives (dTf/dt, dTh/dt, dTc/dt) using power and SG
+        6. Pack derivatives back into 10-element vector
+
+    Args:
+        t: Current simulation time (s). Not used directly but required by RK4.
+        y: 10-element state vector [n, C1..C6, T_fuel, T_hot, T_cold].
+        sim_context: SimContext with params, rod groups, and SG fraction.
+
+    Returns:
+        10-element derivative vector [dn/dt, dC1/dt..dC6/dt, dTf/dt, dTh/dt, dTc/dt].
+    """
+    params = sim_context.params
+
+    # Unpack state vector
+    n = y[0]
+    precursors = y[1:7]
+    T_fuel = y[7]
+    T_hot = y[8]
+    T_cold = y[9]
+    T_ave = (T_hot + T_cold) / 2.0
+
+    # Compute total reactivity from rod positions + temperature feedback
+    rho = compute_reactivity(
+        sim_context.rod1, sim_context.rod2, T_fuel, T_ave, params
+    )
+
+    # Neutronics: point kinetics with 6 delayed groups
+    dn_dt, dC_dt = neutronics_derivatives(n, precursors, rho, params)
+
+    # Steam generator heat removal
+    Q_sg = sg_heat_removal(
+        T_hot, params.T_secondary, params.UA_sg, sim_context.sg_heat_fraction
+    )
+
+    # Thermal-hydraulics: 3-node energy balance
+    dTf_dt, dTh_dt, dTc_dt = thermal_derivatives(
+        n, T_fuel, T_hot, T_cold, Q_sg, params
+    )
+
+    # Pack into derivative vector: [dn/dt, dC1..dC6, dTf/dt, dTh/dt, dTc/dt]
+    return [dn_dt] + dC_dt + [dTf_dt, dTh_dt, dTc_dt]
+
+
+class Simulator:
+    """Main reactor simulation engine.
+
+    Owns all physics state and runs the simulation loop using the
+    Fix Your Timestep accumulator pattern with RK4 integration.
+
+    The accumulator pattern:
+        1. Multiply wall_dt by time_warp to get sim_dt
+        2. Clamp sim_dt to MAX_FRAME_TIME (spiral-of-death prevention)
+        3. Add sim_dt to accumulator
+        4. While accumulator >= dt: take one RK4 step, drain dt from accumulator
+
+    This ensures physics runs at a fixed dt regardless of frame rate,
+    and time warp accelerates simulation by feeding more time per frame.
+
+    Attributes:
+        state: Current ReactorState (neutron pop, precursors, temperatures).
+        rod1: Control rod group 1 (shutdown, 8000 pcm total worth).
+        rod2: Control rod group 2 (regulating, 1000 pcm total worth).
+        params: ReactorParams with all physical constants.
+        time_warp: Simulation speed multiplier (1, 10, or 100).
+        sg_heat_fraction: Fraction of SG cooling active (0.0 to 1.0).
+        running: Whether simulation is active.
+        dt: Fixed physics timestep (s).
+        accumulator: Accumulated simulation time awaiting integration (s).
+    """
+
+    def __init__(self, params: ReactorParams | None = None) -> None:
+        """Initialize the simulator at cold shutdown.
+
+        Args:
+            params: Reactor parameters. Uses defaults if None.
+        """
+        self.params = params or ReactorParams()
+
+        # Control rod groups, both fully inserted at cold shutdown
+        self.rod1 = ControlRodGroup(
+            name="Group 1 (shutdown)",
+            total_steps=self.params.rod_steps,
+            total_worth=self.params.rod1_total_worth,
+            step_rate=self.params.rod_step_rate,
+            scram_time=self.params.scram_time,
+            initial_position=0,
+        )
+        self.rod2 = ControlRodGroup(
+            name="Group 2 (regulating)",
+            total_steps=self.params.rod_steps,
+            total_worth=self.params.rod2_total_worth,
+            step_rate=self.params.rod_step_rate,
+            scram_time=self.params.scram_time,
+            initial_position=0,
+        )
+
+        # Initial reactor state: cold shutdown
+        self.state = ReactorState.cold_shutdown(self.params)
+
+        # Simulation parameters
+        self.sg_heat_fraction: float = 1.0
+        self.time_warp: int = 1
+        self.dt: float = DEFAULT_DT
+        self.accumulator: float = 0.0
+        self.running: bool = True
+
+        # SimContext for the ODE system
+        self.sim_context = SimContext(
+            params=self.params,
+            rod1=self.rod1,
+            rod2=self.rod2,
+            sg_heat_fraction=self.sg_heat_fraction,
+        )
+
+    def step(self, wall_dt: float) -> None:
+        """Advance simulation by wall_dt seconds of wall-clock time.
+
+        Implements the Fix Your Timestep accumulator pattern:
+        - Multiply wall_dt by time_warp
+        - Clamp to MAX_FRAME_TIME (spiral-of-death prevention)
+        - Accumulate and drain in fixed dt chunks
+
+        Each physics tick:
+        1. Update SCRAM rod positions (if active)
+        2. Update sim_context with current sg_heat_fraction
+        3. Run one RK4 step on the coupled ODE system
+        4. Clamp neutron population to positive floor
+        5. Update reactor state from new vector
+
+        Args:
+            wall_dt: Wall-clock time elapsed since last step (s).
+        """
+        sim_dt = wall_dt * self.time_warp
+        sim_dt = min(sim_dt, MAX_FRAME_TIME)
+        self.accumulator += sim_dt
+
+        while self.accumulator >= self.dt:
+            # Update SCRAM rod positions if active (before physics step)
+            self.rod1.update_scram(self.dt)
+            self.rod2.update_scram(self.dt)
+
+            # Update sim_context with current sg_heat_fraction
+            self.sim_context.sg_heat_fraction = self.sg_heat_fraction
+
+            # One RK4 step on the coupled system
+            y = self.state.to_vector()
+            y_new = rk4_step(
+                coupled_derivatives, self.state.sim_time, y, self.dt, self.sim_context
+            )
+
+            # Clamp neutron population to positive floor (Pitfall 2)
+            y_new[0] = max(y_new[0], 1e-15)
+
+            # Update state from new vector
+            self.state = ReactorState.from_vector(
+                y_new, self.state.sim_time + self.dt
+            )
+            self.accumulator -= self.dt
+
+    def scram(self) -> None:
+        """Trigger emergency SCRAM on both rod groups.
+
+        Initiates gravity-driven rod insertion on both groups.
+        Rod positions will update each physics tick via update_scram().
+        """
+        self.rod1.scram()
+        self.rod2.scram()
+
+    def set_time_warp(self, factor: int) -> None:
+        """Set simulation speed multiplier.
+
+        Args:
+            factor: Time warp factor. Valid values: 1, 10, 100.
+        """
+        self.time_warp = factor
+
+    def get_power_percent(self) -> float:
+        """Return current power as percentage of rated.
+
+        Returns:
+            Power percentage (n * 100.0).
+        """
+        return self.state.n * 100.0
+
+    def get_reactivity_breakdown(self) -> dict[str, float]:
+        """Return breakdown of individual reactivity contributions.
+
+        Returns:
+            Dict with keys: rod1, rod2, doppler, moderator, total.
+            All values in dk/k.
+        """
+        T_ave = (self.state.T_hot + self.state.T_cold) / 2.0
+        return reactivity_breakdown(
+            self.rod1, self.rod2, self.state.T_fuel, T_ave, self.params
+        )
+
+    def initialize_at_power(self, power_fraction: float) -> None:
+        """Reset the simulator to steady-state at the given power level.
+
+        Sets reactor state to thermal and neutronic equilibrium.
+        Adjusts rod positions so that total reactivity is approximately zero
+        (rod worth balances temperature feedback).
+
+        At steady state:
+        - Temperature feedback = alpha_fuel*(T_fuel - T_ref) + alpha_mod*(T_ave - T_ref)
+        - This is negative (stabilizing) at power
+        - Rod worth must equal -feedback to achieve rho=0
+
+        Strategy: Withdraw rod1 fully (228 steps) providing its full worth.
+        Then set rod2 position so that rod1_worth + rod2_worth + feedback ~ 0.
+
+        Args:
+            power_fraction: Target power level (0.0 to 1.0).
+        """
+        # Reset state to steady-state thermal equilibrium
+        self.state = ReactorState.steady_state(power_fraction, self.params)
+
+        # Compute temperature feedback at this power level
+        T_ave = (self.state.T_hot + self.state.T_cold) / 2.0
+        feedback_fuel = self.params.alpha_fuel * (self.state.T_fuel - self.params.T_fuel_ref)
+        feedback_mod = self.params.alpha_mod * (T_ave - self.params.T_cool_ref)
+        total_feedback = feedback_fuel + feedback_mod  # negative
+
+        # Required rod worth = -feedback (positive, to cancel negative feedback)
+        required_worth = -total_feedback
+
+        # Withdraw rod1 fully first
+        rod1_full_worth = self.params.rod1_total_worth  # 0.08
+
+        if required_worth <= rod1_full_worth:
+            # Rod1 alone provides enough worth. Find position where
+            # integral_worth(pos) is closest to required_worth.
+            # Pick the position that minimizes |rod_worth - required_worth|.
+            best_pos = 0
+            best_err = abs(required_worth)
+            for pos in range(self.params.rod_steps + 1):
+                w = integral_worth(pos, self.params.rod_steps, self.params.rod1_total_worth)
+                err = abs(w - required_worth)
+                if err < best_err:
+                    best_err = err
+                    best_pos = pos
+
+            self.rod1 = ControlRodGroup(
+                name="Group 1 (shutdown)",
+                total_steps=self.params.rod_steps,
+                total_worth=self.params.rod1_total_worth,
+                step_rate=self.params.rod_step_rate,
+                scram_time=self.params.scram_time,
+                initial_position=best_pos,
+            )
+            self.rod2 = ControlRodGroup(
+                name="Group 2 (regulating)",
+                total_steps=self.params.rod_steps,
+                total_worth=self.params.rod2_total_worth,
+                step_rate=self.params.rod_step_rate,
+                scram_time=self.params.scram_time,
+                initial_position=0,
+            )
+        else:
+            # Need rod1 fully withdrawn plus some rod2
+            remaining_worth = required_worth - rod1_full_worth
+
+            # Find rod2 position closest to providing remaining_worth
+            best_pos = 0
+            best_err = abs(remaining_worth)
+            for pos in range(self.params.rod_steps + 1):
+                w = integral_worth(pos, self.params.rod_steps, self.params.rod2_total_worth)
+                err = abs(w - remaining_worth)
+                if err < best_err:
+                    best_err = err
+                    best_pos = pos
+
+            self.rod1 = ControlRodGroup(
+                name="Group 1 (shutdown)",
+                total_steps=self.params.rod_steps,
+                total_worth=self.params.rod1_total_worth,
+                step_rate=self.params.rod_step_rate,
+                scram_time=self.params.scram_time,
+                initial_position=self.params.rod_steps,
+            )
+            self.rod2 = ControlRodGroup(
+                name="Group 2 (regulating)",
+                total_steps=self.params.rod_steps,
+                total_worth=self.params.rod2_total_worth,
+                step_rate=self.params.rod_step_rate,
+                scram_time=self.params.scram_time,
+                initial_position=best_pos,
+            )
+
+        # Reset simulation state
+        self.sg_heat_fraction = 1.0
+        self.accumulator = 0.0
+
+        # Update sim_context references
+        self.sim_context = SimContext(
+            params=self.params,
+            rod1=self.rod1,
+            rod2=self.rod2,
+            sg_heat_fraction=self.sg_heat_fraction,
+        )
