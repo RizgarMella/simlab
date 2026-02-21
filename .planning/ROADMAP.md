@@ -12,7 +12,7 @@ SimLab delivers a physically-grounded pressurized water reactor simulator in fou
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Reactor Physics Engine** - Simulation loop, neutronics, control rods, thermal-hydraulics, and primary-to-secondary heat transfer
+- [x] **Phase 1: Reactor Physics Engine** - Simulation loop, neutronics, control rods, thermal-hydraulics, and primary-to-secondary heat transfer
 - [ ] **Phase 2: Transient Physics and Instruments** - Xenon-135 dynamics, decay heat, and neutron detector instrumentation
 - [ ] **Phase 3: Terminal Interface** - 1970s mainframe display, ASCII gauges, full keyboard controls, and steam throttle operation
 - [ ] **Phase 4: Operations** - Go-critical automation, sandbox mode, and predefined scenario missions
@@ -35,7 +35,7 @@ Plans:
 - [x] 01-01-PLAN.md -- Foundation: project skeleton, data models, constants, RK4 integrator
 - [x] 01-02-PLAN.md -- Control rods and reactivity summation module
 - [x] 01-03-PLAN.md -- Point kinetics neutronics, thermal-hydraulics, and steam generator
-- [ ] 01-04-PLAN.md -- Coupled ODE integration, simulation loop, and test scenarios
+- [x] 01-04-PLAN.md -- Coupled ODE integration, simulation loop, and test scenarios
 
 ### Phase 2: Transient Physics and Instruments
 **Goal**: Operators experience the time-dependent phenomena that define real PWR operations -- xenon poisoning after power changes, persistent decay heat after shutdown, and instrument transitions across power ranges
@@ -87,7 +87,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Reactor Physics Engine | 3/4 | In Progress | - |
+| 1. Reactor Physics Engine | 4/4 | Complete | 2026-02-21 |
 | 2. Transient Physics and Instruments | 0/? | Not started | - |
 | 3. Terminal Interface | 0/? | Not started | - |
 | 4. Operations | 0/? | Not started | - |

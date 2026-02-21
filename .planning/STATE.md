@@ -9,29 +9,29 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 
 ## Current Position
 
-Phase: 1 of 4 (Reactor Physics Engine)
-Plan: 3 of 4 in current phase
-Status: Executing phase 1
-Last activity: 2026-02-21 -- Completed 01-03 (Physics Derivatives)
+Phase: 1 of 4 (Reactor Physics Engine) -- COMPLETE
+Plan: 4 of 4 in current phase -- ALL PLANS COMPLETE
+Status: Phase 1 complete, ready for Phase 2
+Last activity: 2026-02-21 -- Completed 01-04 (Simulation Integration)
 
-Progress: [####......] 19%
+Progress: [######....] 25%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 3min
-- Total execution time: 0.15 hours
+- Total plans completed: 4
+- Average duration: 7min
+- Total execution time: 0.45 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1 - Reactor Physics Engine | 3 | 9min | 3min |
+| 1 - Reactor Physics Engine | 4 | 27min | 7min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3min), 01-02 (2min), 01-03 (4min)
-- Trend: Stable
+- Last 5 plans: 01-01 (3min), 01-02 (2min), 01-03 (4min), 01-04 (18min)
+- Trend: Integration plan took longer due to physics coupling and numerical stability
 
 *Updated after each plan completion*
 
@@ -54,6 +54,9 @@ Recent decisions affecting current work:
 - 01-03: Neutron source normalized to fractional power (S = source/rated_power) for unit consistency
 - 01-03: SG determines T_hot at equilibrium: T_hot = T_secondary + P/UA_sg (fixes steady_state initialization)
 - 01-03: Thermal model does NOT compute feedback reactivity; coupling through reactivity module
+- 01-04: Added core_excess reactivity (-1000 pcm) for shutdown margin -- without it rho=0 with all rods in
+- 01-04: Adaptive sub-stepping for RK4 stability during deep shutdown (SCRAM)
+- 01-04: SCRAM power reduction governed by delayed neutron physics: 100% to ~25% in 5s (physically correct)
 
 ### Pending Todos
 
@@ -68,5 +71,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 01-03-PLAN.md (Physics Derivatives)
+Stopped at: Completed 01-04-PLAN.md (Simulation Integration) -- Phase 1 complete
 Resume file: None
