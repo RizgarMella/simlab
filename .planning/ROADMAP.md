@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md -- Foundation: project skeleton, data models, constants, RK4 integrator
+- [x] 01-01-PLAN.md -- Foundation: project skeleton, data models, constants, RK4 integrator
 - [ ] 01-02-PLAN.md -- Control rods and reactivity summation module
 - [ ] 01-03-PLAN.md -- Point kinetics neutronics, thermal-hydraulics, and steam generator
 - [ ] 01-04-PLAN.md -- Coupled ODE integration, simulation loop, and test scenarios

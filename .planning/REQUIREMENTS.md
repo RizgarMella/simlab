@@ -73,8 +73,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Simulation Engine
 
-- [ ] **ENGN-01**: Fixed-timestep simulation loop with physics decoupled from display refresh
-- [ ] **ENGN-02**: Real-time operation at 1x with smooth physics at sub-second intervals
+- [x] **ENGN-01**: Fixed-timestep simulation loop with physics decoupled from display refresh
+- [x] **ENGN-02**: Real-time operation at 1x with smooth physics at sub-second intervals
 - [ ] **ENGN-03**: Time warp implemented as additional physics steps per frame (not larger dt)
 
 ## v2 Requirements
@@ -119,8 +119,8 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENGN-01 | Phase 1 | Pending |
-| ENGN-02 | Phase 1 | Pending |
+| ENGN-01 | Phase 1 | Complete |
+| ENGN-02 | Phase 1 | Complete |
 | ENGN-03 | Phase 1 | Pending |
 | NEUT-01 | Phase 1 | Pending |
 | NEUT-02 | Phase 1 | Pending |
