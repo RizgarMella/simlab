@@ -192,6 +192,31 @@ class Simulator:
             sg_heat_fraction=self.sg_heat_fraction,
         )
 
+    def _compute_substeps(self) -> int:
+        """Determine number of sub-steps needed for numerical stability.
+
+        For large negative reactivity (deep shutdown), the point kinetics
+        equations become stiff. The fast eigenvalue is approximately
+        (rho - beta_total) / Lambda, and RK4 requires dt * |eigenvalue| < 2.785.
+
+        When reactivity is deeply negative (SCRAM), this method returns
+        a sub-step count > 1 to keep each sub-step within the stability limit.
+
+        Returns:
+            Number of sub-steps to divide each dt into (>= 1).
+        """
+        T_ave = (self.state.T_hot + self.state.T_cold) / 2.0
+        rho = compute_reactivity(
+            self.rod1, self.rod2, self.state.T_fuel, T_ave, self.params
+        )
+        eigenvalue = abs(rho - self.params.beta_total) / self.params.Lambda
+        # RK4 stability limit on real axis: dt * eigenvalue < 2.785
+        # Use 2.0 as safety margin
+        required = self.dt * eigenvalue / 2.0
+        if required <= 1.0:
+            return 1
+        return int(required) + 1
+
     def step(self, wall_dt: float) -> None:
         """Advance simulation by wall_dt seconds of wall-clock time.
 
@@ -202,10 +227,14 @@ class Simulator:
 
         Each physics tick:
         1. Update SCRAM rod positions (if active)
-        2. Update sim_context with current sg_heat_fraction
-        3. Run one RK4 step on the coupled ODE system
+        2. Compute sub-step count for numerical stability
+        3. Run RK4 sub-steps on the coupled ODE system
         4. Clamp neutron population to positive floor
         5. Update reactor state from new vector
+
+        When reactivity is deeply negative (e.g., during SCRAM), the
+        integrator automatically sub-divides each dt into smaller steps
+        to maintain RK4 stability.
 
         Args:
             wall_dt: Wall-clock time elapsed since last step (s).
@@ -222,19 +251,23 @@ class Simulator:
             # Update sim_context with current sg_heat_fraction
             self.sim_context.sg_heat_fraction = self.sg_heat_fraction
 
-            # One RK4 step on the coupled system
+            # Determine sub-step count for stability
+            n_sub = self._compute_substeps()
+            sub_dt = self.dt / n_sub
+
             y = self.state.to_vector()
-            y_new = rk4_step(
-                coupled_derivatives, self.state.sim_time, y, self.dt, self.sim_context
-            )
+            t = self.state.sim_time
 
-            # Clamp neutron population to positive floor (Pitfall 2)
-            y_new[0] = max(y_new[0], 1e-15)
+            for _ in range(n_sub):
+                y = rk4_step(
+                    coupled_derivatives, t, y, sub_dt, self.sim_context
+                )
+                # Clamp neutron population to positive floor (Pitfall 2)
+                y[0] = max(y[0], 1e-15)
+                t += sub_dt
 
-            # Update state from new vector
-            self.state = ReactorState.from_vector(
-                y_new, self.state.sim_time + self.dt
-            )
+            # Update state from final vector
+            self.state = ReactorState.from_vector(y, self.state.sim_time + self.dt)
             self.accumulator -= self.dt
 
     def scram(self) -> None:
@@ -279,15 +312,15 @@ class Simulator:
 
         Sets reactor state to thermal and neutronic equilibrium.
         Adjusts rod positions so that total reactivity is approximately zero
-        (rod worth balances temperature feedback).
+        (rod worth balances core_excess + temperature feedback).
 
-        At steady state:
-        - Temperature feedback = alpha_fuel*(T_fuel - T_ref) + alpha_mod*(T_ave - T_ref)
-        - This is negative (stabilizing) at power
-        - Rod worth must equal -feedback to achieve rho=0
+        At steady state, rho = 0 requires:
+            core_excess + rod1_worth + rod2_worth + feedback = 0
+            rod_worth_needed = -(core_excess + feedback)
 
-        Strategy: Withdraw rod1 fully (228 steps) providing its full worth.
-        Then set rod2 position so that rod1_worth + rod2_worth + feedback ~ 0.
+        Strategy: Withdraw rod1 fully (228 steps) providing its full worth
+        (8000 pcm). Then set rod2 at the position where total rho ~ 0.
+        If rod1 alone over-compensates, pull rod1 back to find optimal position.
 
         Args:
             power_fraction: Target power level (0.0 to 1.0).
@@ -299,73 +332,63 @@ class Simulator:
         T_ave = (self.state.T_hot + self.state.T_cold) / 2.0
         feedback_fuel = self.params.alpha_fuel * (self.state.T_fuel - self.params.T_fuel_ref)
         feedback_mod = self.params.alpha_mod * (T_ave - self.params.T_cool_ref)
-        total_feedback = feedback_fuel + feedback_mod  # negative
+        total_feedback = feedback_fuel + feedback_mod  # negative at power
 
-        # Required rod worth = -feedback (positive, to cancel negative feedback)
-        required_worth = -total_feedback
+        # Required total rod worth to achieve rho=0:
+        # core_excess + rod_worth + feedback = 0
+        # rod_worth = -(core_excess + feedback)
+        required_worth = -(self.params.core_excess + total_feedback)
 
-        # Withdraw rod1 fully first
-        rod1_full_worth = self.params.rod1_total_worth  # 0.08
+        # Strategy: find rod1 position that provides required_worth.
+        # Rod2 stays at 0 for simplicity. If rod1 alone can't provide
+        # enough, withdraw rod1 fully and add rod2.
+        rod1_full_worth = self.params.rod1_total_worth
+        steps = self.params.rod_steps
 
         if required_worth <= rod1_full_worth:
-            # Rod1 alone provides enough worth. Find position where
-            # integral_worth(pos) is closest to required_worth.
-            # Pick the position that minimizes |rod_worth - required_worth|.
+            # Rod1 alone provides enough worth.
+            # Find rod1 position closest to required_worth.
             best_pos = 0
             best_err = abs(required_worth)
-            for pos in range(self.params.rod_steps + 1):
-                w = integral_worth(pos, self.params.rod_steps, self.params.rod1_total_worth)
+            for pos in range(steps + 1):
+                w = integral_worth(pos, steps, self.params.rod1_total_worth)
                 err = abs(w - required_worth)
                 if err < best_err:
                     best_err = err
                     best_pos = pos
-
-            self.rod1 = ControlRodGroup(
-                name="Group 1 (shutdown)",
-                total_steps=self.params.rod_steps,
-                total_worth=self.params.rod1_total_worth,
-                step_rate=self.params.rod_step_rate,
-                scram_time=self.params.scram_time,
-                initial_position=best_pos,
-            )
-            self.rod2 = ControlRodGroup(
-                name="Group 2 (regulating)",
-                total_steps=self.params.rod_steps,
-                total_worth=self.params.rod2_total_worth,
-                step_rate=self.params.rod_step_rate,
-                scram_time=self.params.scram_time,
-                initial_position=0,
-            )
+            rod1_pos = best_pos
+            rod2_pos = 0
         else:
-            # Need rod1 fully withdrawn plus some rod2
-            remaining_worth = required_worth - rod1_full_worth
+            # Need rod1 fully out plus some rod2 withdrawal
+            rod1_pos = steps
+            remaining = required_worth - rod1_full_worth
 
-            # Find rod2 position closest to providing remaining_worth
             best_pos = 0
-            best_err = abs(remaining_worth)
-            for pos in range(self.params.rod_steps + 1):
-                w = integral_worth(pos, self.params.rod_steps, self.params.rod2_total_worth)
-                err = abs(w - remaining_worth)
+            best_err = abs(remaining)
+            for pos in range(steps + 1):
+                w = integral_worth(pos, steps, self.params.rod2_total_worth)
+                err = abs(w - remaining)
                 if err < best_err:
                     best_err = err
                     best_pos = pos
+            rod2_pos = best_pos
 
-            self.rod1 = ControlRodGroup(
-                name="Group 1 (shutdown)",
-                total_steps=self.params.rod_steps,
-                total_worth=self.params.rod1_total_worth,
-                step_rate=self.params.rod_step_rate,
-                scram_time=self.params.scram_time,
-                initial_position=self.params.rod_steps,
-            )
-            self.rod2 = ControlRodGroup(
-                name="Group 2 (regulating)",
-                total_steps=self.params.rod_steps,
-                total_worth=self.params.rod2_total_worth,
-                step_rate=self.params.rod_step_rate,
-                scram_time=self.params.scram_time,
-                initial_position=best_pos,
-            )
+        self.rod1 = ControlRodGroup(
+            name="Group 1 (shutdown)",
+            total_steps=self.params.rod_steps,
+            total_worth=self.params.rod1_total_worth,
+            step_rate=self.params.rod_step_rate,
+            scram_time=self.params.scram_time,
+            initial_position=rod1_pos,
+        )
+        self.rod2 = ControlRodGroup(
+            name="Group 2 (regulating)",
+            total_steps=self.params.rod_steps,
+            total_worth=self.params.rod2_total_worth,
+            step_rate=self.params.rod_step_rate,
+            scram_time=self.params.scram_time,
+            initial_position=rod2_pos,
+        )
 
         # Reset simulation state
         self.sg_heat_fraction = 1.0

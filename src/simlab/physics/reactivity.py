@@ -67,6 +67,9 @@ def compute_reactivity(
     Returns:
         Total reactivity (dk/k).
     """
+    # Core excess reactivity (inherent, from fuel loading design)
+    rho_core = params.core_excess
+
     # Rod worth contributions (position-dependent)
     rho_rod1 = rod1.get_worth()
     rho_rod2 = rod2.get_worth()
@@ -77,7 +80,7 @@ def compute_reactivity(
 
     # rho_xenon added in Phase 2
 
-    return rho_rod1 + rho_rod2 + rho_fuel + rho_mod
+    return rho_core + rho_rod1 + rho_rod2 + rho_fuel + rho_mod
 
 
 def reactivity_breakdown(
@@ -102,6 +105,7 @@ def reactivity_breakdown(
     Returns:
         Dict with keys: rod1, rod2, doppler, moderator, total. All in dk/k.
     """
+    rho_core = params.core_excess
     rho_rod1 = rod1.get_worth()
     rho_rod2 = rod2.get_worth()
     rho_fuel = params.alpha_fuel * (T_fuel - params.T_fuel_ref)
@@ -109,9 +113,10 @@ def reactivity_breakdown(
 
     # rho_xenon added in Phase 2
 
-    total = rho_rod1 + rho_rod2 + rho_fuel + rho_mod
+    total = rho_core + rho_rod1 + rho_rod2 + rho_fuel + rho_mod
 
     return {
+        "core": rho_core,
         "rod1": rho_rod1,
         "rod2": rho_rod2,
         "doppler": rho_fuel,

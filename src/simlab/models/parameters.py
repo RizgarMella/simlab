@@ -107,6 +107,17 @@ class ReactorParams:
     rod2_total_worth: float = 0.01
     """Group 2 (regulating) total integral rod worth (dk/k). ~1000 pcm."""
 
+    # --- Core excess reactivity ---
+    core_excess: float = -0.01
+    """Core excess reactivity when all rods are fully inserted (dk/k).
+    Represents the inherent subcriticality from core design. With all
+    rods in and at reference temperature, rho = core_excess (subcritical).
+    As rods withdraw, they add positive reactivity toward criticality.
+    -0.01 dk/k = -1000 pcm provides a shutdown margin that produces
+    visible subcritical multiplication during startup, meaningful
+    SCRAM shutdown margin, and numerical stability for the RK4
+    integrator."""
+
     @property
     def beta_total(self) -> float:
         """Total delayed neutron fraction (sum of all groups)."""

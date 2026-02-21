@@ -81,8 +81,16 @@ class ReactorState:
         Returns:
             ReactorState at cold shutdown conditions.
         """
-        # Neutron population from source alone (very small fraction of rated)
-        n = params.source / params.rated_power
+        # Neutron population at subcritical equilibrium with source.
+        # At steady state with rho = core_excess (all rods in, reference temps):
+        #   0 = rho/Lambda * n + S
+        #   n = -S * Lambda / rho = S * Lambda / |rho|
+        # If core_excess is 0, fall back to source / rated_power.
+        source_normalized = params.source / params.rated_power
+        if params.core_excess < 0:
+            n = source_normalized * params.Lambda / abs(params.core_excess)
+        else:
+            n = source_normalized
 
         # Precursors at equilibrium for this neutron level:
         # At steady state: dC_i/dt = 0 => C_i = beta_i * n / (Lambda * lambda_i)
