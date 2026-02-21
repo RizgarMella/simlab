@@ -1,8 +1,14 @@
 """SimLab entry point - launches terminal interface or test harness.
 
 Usage:
-    python -m simlab          Launch the interactive terminal interface
-    python -m simlab --test   Run Phase 1 & 2 physics test scenarios
+    python -m simlab               Launch sandbox mode (default)
+    python -m simlab --scenario N  Launch scenario N (1-3)
+    python -m simlab --test        Run Phase 1 & 2 physics test scenarios
+
+Scenarios:
+    1  Startup to Power    - Cold shutdown to 50% power
+    2  Xenon Transient     - Power reduction with xenon management
+    3  Emergency Shutdown  - SCRAM and cooldown
 
 The terminal interface provides real-time reactor control with ASCII
 gauges, keyboard input, and an event log. The test harness runs
@@ -425,13 +431,40 @@ def run_tests() -> None:
 
 
 def main() -> None:
-    """SimLab entry point: terminal interface or test harness.
+    """SimLab entry point: terminal interface, scenario mode, or test harness.
 
-    Without arguments: launches the interactive terminal interface.
+    Without arguments: launches sandbox mode (default).
+    With --scenario N: launches scenario N (1-3).
     With --test: runs Phase 1 & 2 physics test scenarios.
     """
     if "--test" in sys.argv:
         run_tests()
+    elif "--scenario" in sys.argv:
+        from simlab.scenarios import SCENARIOS, SimMode
+
+        idx = sys.argv.index("--scenario")
+        if idx + 1 >= len(sys.argv):
+            print("Error: --scenario requires a number (1-3)")
+            print("Available scenarios:")
+            for i, sc in enumerate(SCENARIOS, 1):
+                print(f"  {i}  {sc.name}")
+            sys.exit(1)
+
+        try:
+            n = int(sys.argv[idx + 1])
+        except ValueError:
+            print(f"Error: invalid scenario number '{sys.argv[idx + 1]}'")
+            sys.exit(1)
+
+        if n < 1 or n > len(SCENARIOS):
+            print(f"Error: scenario {n} does not exist. Valid range: 1-{len(SCENARIOS)}")
+            print("Available scenarios:")
+            for i, sc in enumerate(SCENARIOS, 1):
+                print(f"  {i}  {sc.name}")
+            sys.exit(1)
+
+        from simlab.terminal.app import run
+        run(mode=SimMode.SCENARIO, scenario=SCENARIOS[n - 1])
     else:
         from simlab.terminal.app import run
         run()

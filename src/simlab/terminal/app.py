@@ -1,18 +1,27 @@
 """Main curses application loop for the SIMLAB reactor terminal interface.
 
-Wires together the Simulator, DisplayLayout, EventLog, and InputHandler
-into a single-threaded real-time loop running at ~10 FPS. The loop uses
-curses non-blocking input (stdscr.timeout) for frame pacing.
+Wires together the Simulator, DisplayLayout, EventLog, InputHandler,
+GoCriticalAutomaton, and Scenario system into a single-threaded real-time
+loop running at ~10 FPS. The loop uses curses non-blocking input
+(stdscr.timeout) for frame pacing.
 
 Single-threaded design: curses is NOT thread-safe. All input, physics,
-and rendering happen on the same thread in sequence each frame.
+automation, scenario checking, and rendering happen on the same thread
+in sequence each frame.
 
 Frame sequence:
     1. Measure wall-clock delta (time.perf_counter)
     2. Advance physics (sim.step)
-    3. Process input (stdscr.getch -> handle_input)
-    4. Handle terminal resize (KEY_RESIZE -> layout.recreate)
-    5. Render display (render_frame)
+    3. Step go-critical automation (if active)
+    4. Check scenario objective (if scenario mode)
+    5. Process input (stdscr.getch -> handle_input)
+    6. Handle terminal resize (KEY_RESIZE -> layout.recreate)
+    7. Build mode_text string for display
+    8. Render display (render_frame)
+
+Supports two modes:
+    SANDBOX  - Default mode with manual control and go-critical automation
+    SCENARIO - Mission mode with initial conditions, objectives, and win/lose
 
 Exports:
     run  - Entry point that launches curses.wrapper(main_loop)
@@ -25,15 +34,22 @@ from __future__ import annotations
 import curses
 import sys
 import time
+from functools import partial
 
+from simlab.automation.go_critical import GoCriticalAutomaton, GoCriticalPhase
 from simlab.engine.simulation import Simulator
+from simlab.scenarios.base import ObjectiveStatus, ScenarioDefinition, SimMode
 from simlab.terminal.display import DisplayLayout, TerminalTooSmall, render_frame
 from simlab.terminal.event_log import EventLog
 from simlab.terminal.gauges import init_colors
 from simlab.terminal.input_handler import handle_input
 
 
-def main_loop(stdscr: curses.window) -> None:
+def main_loop(
+    stdscr: curses.window,
+    mode: SimMode = SimMode.SANDBOX,
+    scenario: ScenarioDefinition | None = None,
+) -> None:
     """Main curses application loop.
 
     Sets up the display, creates simulator and event log, then runs
@@ -41,6 +57,8 @@ def main_loop(stdscr: curses.window) -> None:
 
     Args:
         stdscr: The curses standard screen from curses.wrapper().
+        mode: Simulation mode (SANDBOX or SCENARIO).
+        scenario: Optional scenario definition for SCENARIO mode.
 
     Raises:
         TerminalTooSmall: If terminal is below minimum dimensions.
@@ -57,6 +75,15 @@ def main_loop(stdscr: curses.window) -> None:
     # Create event log
     event_log = EventLog()
 
+    # Create go-critical automation
+    go_critical = GoCriticalAutomaton()
+
+    # Scenario setup: configure initial conditions and log objectives
+    if mode == SimMode.SCENARIO and scenario is not None:
+        scenario.setup(sim)
+        event_log.add(sim.state.sim_time, f"SCENARIO: {scenario.name}")
+        event_log.add(sim.state.sim_time, f"OBJECTIVE: {scenario.objective_text}")
+
     # Create display layout (may raise TerminalTooSmall)
     layout = DisplayLayout(stdscr)
 
@@ -65,6 +92,10 @@ def main_loop(stdscr: curses.window) -> None:
 
     # Startup event
     event_log.add(sim.state.sim_time, "SIMLAB REACTOR CONTROL ONLINE")
+
+    # Scenario completion flags (log success/failure only once)
+    mission_complete_logged = False
+    mission_failed_logged = False
 
     # --- Main loop ---
     while sim.running:
@@ -76,13 +107,27 @@ def main_loop(stdscr: curses.window) -> None:
         # 2. Advance physics
         sim.step(wall_dt)
 
-        # 3. Process input
+        # 3. Step go-critical automation (if active)
+        if go_critical.is_active:
+            go_critical.step(sim, wall_dt, event_log)
+
+        # 4. Check scenario objective (if scenario mode)
+        if mode == SimMode.SCENARIO and scenario is not None:
+            status = scenario.check_objective(sim)
+            if status == ObjectiveStatus.SUCCESS and not mission_complete_logged:
+                event_log.add(sim.state.sim_time, "*** MISSION COMPLETE ***")
+                mission_complete_logged = True
+            elif status == ObjectiveStatus.FAILED and not mission_failed_logged:
+                event_log.add(sim.state.sim_time, "*** MISSION FAILED ***")
+                mission_failed_logged = True
+
+        # 5. Process input
         key = stdscr.getch()
         if key != -1:
-            if not handle_input(key, sim, event_log, wall_dt):
+            if not handle_input(key, sim, event_log, wall_dt, go_critical):
                 break  # User pressed quit
 
-        # 4. Handle terminal resize
+        # 6. Handle terminal resize
         if key == curses.KEY_RESIZE:
             stdscr.clear()
             try:
@@ -92,22 +137,44 @@ def main_loop(stdscr: curses.window) -> None:
                 # next frame when user may have finished resizing
                 pass
 
-        # 5. Render display
+        # 7. Build mode_text string for header display
+        mode_text = ""
+        if mode == SimMode.SCENARIO and scenario is not None:
+            status_text = scenario.get_status_text()
+            mode_text = f"SCENARIO: {scenario.name}  |  {scenario.objective_text}"
+            if status_text:
+                mode_text += f"  |  {status_text}"
+
+        if go_critical.is_active:
+            auto_suffix = "  [AUTO: GO CRITICAL]"
+            if mode_text:
+                mode_text += auto_suffix
+            else:
+                mode_text = auto_suffix.strip()
+
+        # 8. Render display
         try:
-            render_frame(layout, sim, event_log)
+            render_frame(layout, sim, event_log, mode_text)
         except curses.error:
             # Transient boundary issues during resize -- skip frame
             pass
 
 
-def run() -> None:
+def run(
+    mode: SimMode = SimMode.SANDBOX,
+    scenario: ScenarioDefinition | None = None,
+) -> None:
     """Launch the SIMLAB terminal interface.
 
     Entry point called from main.py. Wraps main_loop in
     curses.wrapper() for proper terminal initialization and cleanup.
+
+    Args:
+        mode: Simulation mode (SANDBOX or SCENARIO).
+        scenario: Optional scenario definition for SCENARIO mode.
     """
     try:
-        curses.wrapper(main_loop)
+        curses.wrapper(partial(main_loop, mode=mode, scenario=scenario))
     except TerminalTooSmall as e:
         print(
             f"Error: {e}",
