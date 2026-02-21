@@ -5,34 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 2: Transient Physics and Instruments
+**Current focus:** Phase 2 complete. Ready for Phase 3: Terminal Interface and Controls
 
 ## Current Position
 
-Phase: 2 of 4 (Transient Physics and Instruments)
-Plan: 1 of 2 in current phase -- COMPLETE
-Status: Plan 02-01 complete, ready for Plan 02-02
-Last activity: 2026-02-21 -- Completed 02-01 (Transient Physics Data Foundation)
+Phase: 2 of 4 (Transient Physics and Instruments) -- COMPLETE
+Plan: 2 of 2 in current phase -- COMPLETE
+Status: Phase 2 complete, ready for Phase 3
+Last activity: 2026-02-21 -- Completed 02-02 (Transient Physics Integration)
 
-Progress: [########..] 38%
+Progress: [##########] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 6min
-- Total execution time: 0.53 hours
+- Total plans completed: 6
+- Average duration: 7min
+- Total execution time: 0.77 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 - Reactor Physics Engine | 4 | 27min | 7min |
-| 2 - Transient Physics & Instruments | 1 | 5min | 5min |
+| 2 - Transient Physics & Instruments | 2 | 19min | 10min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (2min), 01-03 (4min), 01-04 (18min), 02-01 (5min)
-- Trend: Data foundation plan executed cleanly with no deviations
+- Last 5 plans: 01-03 (4min), 01-04 (18min), 02-01 (5min), 02-02 (14min)
+- Trend: Integration plans take longer due to cross-module wiring and scenario testing
 
 *Updated after each plan completion*
 
@@ -61,6 +61,10 @@ Recent decisions affecting current work:
 - 02-01: Xenon normalization: gamma_I_eff = lambda_I so I_eq=1.0 at n=1.0, sigma_eff derived to make Xe_eq=1.0 -- clean rho_xenon = -0.025 * Xe_135 mapping
 - 02-01: Magic time scaler applies to ALL rate constants (production AND removal) to preserve equilibrium at any speed factor
 - 02-01: Detector ranges use simple threshold/overlap model with no gaps across full operating range (1e-8 to 1.2)
+- 02-02: Xe_135 passed as explicit parameter to compute_reactivity (not from global state) -- ensures ODE integrator uses current step value
+- 02-02: Decay heat as watts (Q_decay = fraction * P_rated) passed to thermal_derivatives -- single-responsibility, caller computes
+- 02-02: initialize_at_power includes rho_xenon in rod balance: required_worth = -(core_excess + feedback + rho_xenon)
+- 02-02: Dead time check uses regulating rod worth only (realistic restart constraint -- shutdown rods reserved for safety)
 
 ### Pending Todos
 
@@ -75,5 +79,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 02-01-PLAN.md (Transient Physics Data Foundation)
+Stopped at: Completed 02-02-PLAN.md (Transient Physics Integration) -- Phase 2 complete
 Resume file: None
