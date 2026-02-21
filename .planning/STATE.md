@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 3 complete -- ready for Phase 4: Operations
+**Current focus:** Phase 4: Operations -- automation and scenarios
 
 ## Current Position
 
-Phase: 3 of 4 (Terminal Interface and Controls) -- COMPLETE
-Plan: 3 of 3 in current phase (all complete)
-Status: Phase 3 complete, ready for Phase 4
-Last activity: 2026-02-21 -- Completed 03-03 (Terminal Interface Verification)
+Phase: 4 of 4 (Operations)
+Plan: 1 of 2 in current phase (04-01 complete)
+Status: Executing Phase 4
+Last activity: 2026-02-21 -- Completed 04-01 (Go-Critical Automation & Scenarios)
 
-Progress: [################--] 75%
+Progress: [##################-] 91%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 6min
-- Total execution time: 0.95 hours
+- Total execution time: 1.03 hours
 
 **By Phase:**
 
@@ -30,10 +30,11 @@ Progress: [################--] 75%
 | 1 - Reactor Physics Engine | 4 | 27min | 7min |
 | 2 - Transient Physics & Instruments | 2 | 19min | 10min |
 | 3 - Terminal Interface & Controls | 3 | 11min | 4min |
+| 4 - Operations | 1 | 5min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (14min), 03-01 (5min), 03-02 (5min), 03-03 (1min)
-- Trend: Phase 3 complete. Verification checkpoint approved quickly after manual testing.
+- Last 5 plans: 03-01 (5min), 03-02 (5min), 03-03 (1min), 04-01 (5min)
+- Trend: Phase 4 in progress. Go-critical automation and scenario system completed.
 
 *Updated after each plan completion*
 
@@ -76,6 +77,9 @@ Recent decisions affecting current work:
 - 03-02: Rod movement logged only on actual position change to avoid event log spam
 - 03-02: Test harness preserved as run_tests() accessible via --test flag
 - 03-03: User approved terminal interface as functional and visually correct after hands-on testing
+- 04-01: Automation rod stepping uses sim_dt (wall_dt * time_warp) so automated startup scales with time warp
+- 04-01: ScenarioDefinition is regular class (not dataclass) for inheritance convenience
+- 04-01: All scenario timing uses sim.state.sim_time exclusively, never wall-clock time
 
 ### Pending Todos
 
@@ -90,5 +94,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 03-03-PLAN.md (Terminal Interface Verification) -- Phase 3 complete
+Stopped at: Completed 04-01-PLAN.md (Go-Critical Automation & Scenario System)
 Resume file: None

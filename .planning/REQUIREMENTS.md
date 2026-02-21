@@ -67,9 +67,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Automation & Scenarios
 
-- [ ] **AUTO-01**: "Go critical" automated script -- gently withdraws rods monitoring neutron count rate until criticality achieved
-- [ ] **AUTO-02**: Sandbox mode -- free operation with no objectives
-- [ ] **AUTO-03**: Scenario mode -- predefined missions (startup to power, xenon transient, emergency shutdown)
+- [x] **AUTO-01**: "Go critical" automated script -- gently withdraws rods monitoring neutron count rate until criticality achieved
+- [x] **AUTO-02**: Sandbox mode -- free operation with no objectives
+- [x] **AUTO-03**: Scenario mode -- predefined missions (startup to power, xenon transient, emergency shutdown)
 
 ### Simulation Engine
 
@@ -156,9 +156,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | CTRL-05 | Phase 3 | Complete |
 | STEM-02 | Phase 3 | Complete |
 | STEM-03 | Phase 3 | Complete |
-| AUTO-01 | Phase 4 | Pending |
-| AUTO-02 | Phase 4 | Pending |
-| AUTO-03 | Phase 4 | Pending |
+| AUTO-01 | Phase 4 | Complete |
+| AUTO-02 | Phase 4 | Complete |
+| AUTO-03 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 40 total

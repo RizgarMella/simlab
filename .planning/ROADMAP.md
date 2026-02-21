@@ -76,10 +76,11 @@ Plans:
   1. The "go critical" automated script gently withdraws rods while monitoring neutron count rate and successfully achieves criticality without operator intervention
   2. Sandbox mode allows free operation with no objectives -- the operator can explore any reactor state without failure conditions
   3. Scenario mode offers at least three predefined missions (startup to power, xenon transient management, emergency shutdown) with defined initial conditions and objectives
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: TBD
+- [ ] 04-01-PLAN.md -- Go-critical automation state machine and scenario system with 3 predefined missions
+- [ ] 04-02-PLAN.md -- Integration: wire automation and scenarios into terminal app, CLI args, display, and key bindings
 
 ## Progress
 
@@ -91,4 +92,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Reactor Physics Engine | 4/4 | Complete    | 2026-02-21 |
 | 2. Transient Physics and Instruments | 2/2 | Complete    | 2026-02-21 |
 | 3. Terminal Interface | 3/3 | Complete    | 2026-02-21 |
-| 4. Operations | 0/? | Not started | - |
+| 4. Operations | 0/2 | Not started | - |
