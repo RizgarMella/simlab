@@ -87,7 +87,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Reactor Physics Engine | 4/4 | Complete | 2026-02-21 |
+| 1. Reactor Physics Engine | 4/4 | Complete    | 2026-02-21 |
 | 2. Transient Physics and Instruments | 0/? | Not started | - |
 | 3. Terminal Interface | 0/? | Not started | - |
 | 4. Operations | 0/? | Not started | - |
