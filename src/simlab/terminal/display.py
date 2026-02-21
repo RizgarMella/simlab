@@ -188,11 +188,13 @@ def _render_header(
     win: curses.window,
     sim_time: float,
     time_warp: int,
+    mode_text: str = "",
 ) -> None:
-    """Render the header region: title, clock, and time warp.
+    """Render the header region: title, clock, time warp, and mode/scenario.
 
     DISP-01: Retro aesthetic with uppercase title.
     DISP-06: Simulation clock and warp factor.
+    Row 2: Mode and scenario status text (if any).
     """
     win.erase()
     _, width = win.getmaxyx()
@@ -215,6 +217,13 @@ def _render_header(
         win.addnstr(1, info_col, info, width - info_col - 1, header_attr)
     except curses.error:
         pass
+
+    # Mode/scenario status on row 2
+    if mode_text:
+        try:
+            win.addnstr(2, 2, mode_text, width - 4, header_attr)
+        except curses.error:
+            pass
 
     win.noutrefresh()
 
@@ -490,6 +499,7 @@ def render_frame(
     layout: DisplayLayout,
     sim: Simulator,
     event_log: EventLog,
+    mode_text: str = "",
 ) -> None:
     """Render one complete frame of the reactor display.
 
@@ -503,6 +513,7 @@ def render_frame(
         layout: DisplayLayout with all curses windows.
         sim: Simulator instance with current reactor state.
         event_log: EventLog with recent events.
+        mode_text: Optional mode/scenario status text for header row 2.
     """
     # Extract all display values from the simulator
     state = sim.state
@@ -540,7 +551,7 @@ def render_frame(
     time_warp = sim.time_warp
 
     # Render each region
-    _render_header(layout.header_win, sim_time, time_warp)
+    _render_header(layout.header_win, sim_time, time_warp, mode_text)
     _render_power(layout.power_win, power_n, params)
     _render_temperatures(layout.temp_win, T_fuel, T_hot, T_cold, T_ave, T_secondary)
     _render_rods(layout.rod_win, rod1_pos, rod1_total, rod1_scrammed,

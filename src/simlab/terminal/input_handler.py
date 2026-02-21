@@ -1,18 +1,22 @@
 """Keyboard input handler for the reactor terminal interface.
 
 Maps keyboard keys to simulator commands (rod control, throttle, SCRAM,
-time warp) and dispatches actions through the Simulator API. Logs
-operator actions to the event log.
+time warp, go-critical automation) and dispatches actions through the
+Simulator API. Logs operator actions to the event log.
 
 Key bindings (left-hand ergonomic layout):
     W/S  - Rod Group 1 raise/lower
     E/D  - Rod Group 2 raise/lower
     R/F  - Throttle open/close (5% steps)
     T    - Time warp cycle (1x -> 10x -> 100x -> 1x)
+    G    - Go-critical automation toggle (start/abort)
     SPACE - SCRAM (immediate, no confirmation)
     Q    - Quit
 
 Both uppercase and lowercase versions are handled for each letter key.
+
+Manual rod or SCRAM keys abort any active go-critical automation
+(operator interlock -- research Pitfall 3).
 
 Exports:
     KEY_MAP          - Dict mapping key codes to (label, action) tuples
@@ -22,8 +26,13 @@ Exports:
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from simlab.engine.simulation import Simulator
 from simlab.terminal.event_log import EventLog
+
+if TYPE_CHECKING:
+    from simlab.automation.go_critical import GoCriticalAutomaton
 
 # ---------------------------------------------------------------------------
 # Key mapping: ord(key) -> (display_label, action_name)
@@ -37,6 +46,7 @@ KEY_MAP: dict[int, tuple[str, str]] = {
     ord('r'): ("THROTTLE OPEN", "throttle_up"),
     ord('f'): ("THROTTLE CLOSE", "throttle_down"),
     ord('t'): ("TIME WARP", "time_warp"),
+    ord('g'): ("GO CRITICAL", "go_critical"),
     ord(' '): ("SCRAM", "scram"),
     ord('q'): ("QUIT", "quit"),
 }
@@ -64,6 +74,7 @@ def handle_input(
     sim: Simulator,
     event_log: EventLog,
     wall_dt: float,
+    go_critical: GoCriticalAutomaton | None = None,
 ) -> bool:
     """Process a keypress and dispatch the corresponding simulator command.
 
@@ -76,11 +87,15 @@ def handle_input(
     for rod movement are throttled to avoid flooding the event log
     on key repeat.
 
+    Manual rod keys (W/S/E/D) and SCRAM (SPACE) abort any active
+    go-critical automation before processing the rod/scram command.
+
     Args:
         key: Key code from stdscr.getch(). -1 means no input.
         sim: Simulator instance to dispatch commands to.
         event_log: EventLog for recording operator actions.
         wall_dt: Wall-clock time since last frame (for rod stepping).
+        go_critical: Optional GoCriticalAutomaton for G key and interlock.
 
     Returns:
         True to continue running, False to quit.
@@ -97,8 +112,19 @@ def handle_input(
     label, action = entry
     sim_time = sim.state.sim_time
 
+    # --- Go-Critical Automation ---
+    if action == "go_critical":
+        if go_critical is not None:
+            if go_critical.is_active:
+                go_critical.abort(event_log, sim_time)
+            else:
+                go_critical.start(event_log, sim_time)
+        return True
+
     # --- Rod Group 1 ---
     if action == "rod1_out":
+        if go_critical is not None and go_critical.is_active:
+            go_critical.abort(event_log, sim_time)
         old_pos = sim.rod1.position
         sim.rod1.step_out(wall_dt)
         new_pos = sim.rod1.position
@@ -111,6 +137,8 @@ def handle_input(
         return True
 
     if action == "rod1_in":
+        if go_critical is not None and go_critical.is_active:
+            go_critical.abort(event_log, sim_time)
         old_pos = sim.rod1.position
         sim.rod1.step_in(wall_dt)
         new_pos = sim.rod1.position
@@ -123,6 +151,8 @@ def handle_input(
 
     # --- Rod Group 2 ---
     if action == "rod2_out":
+        if go_critical is not None and go_critical.is_active:
+            go_critical.abort(event_log, sim_time)
         old_pos = sim.rod2.position
         sim.rod2.step_out(wall_dt)
         new_pos = sim.rod2.position
@@ -134,6 +164,8 @@ def handle_input(
         return True
 
     if action == "rod2_in":
+        if go_critical is not None and go_critical.is_active:
+            go_critical.abort(event_log, sim_time)
         old_pos = sim.rod2.position
         sim.rod2.step_in(wall_dt)
         new_pos = sim.rod2.position
@@ -175,6 +207,8 @@ def handle_input(
 
     # --- SCRAM ---
     if action == "scram":
+        if go_critical is not None and go_critical.is_active:
+            go_critical.abort(event_log, sim_time)
         sim.scram()
         event_log.add(sim_time, "*** SCRAM INITIATED ***")
         _last_rod_action.clear()
@@ -195,4 +229,4 @@ def format_key_legend() -> str:
     Returns:
         Formatted legend string showing all key bindings.
     """
-    return "[W/S] ROD1 [E/D] ROD2 [R/F] THROT [T] WARP [SPACE] SCRAM [Q] QUIT"
+    return "[W/S] ROD1 [E/D] ROD2 [R/F] THROT [T] WARP [G] AUTO [SPACE] SCRAM [Q] QUIT"
