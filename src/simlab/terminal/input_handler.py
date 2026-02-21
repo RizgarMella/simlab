@@ -1,0 +1,198 @@
+"""Keyboard input handler for the reactor terminal interface.
+
+Maps keyboard keys to simulator commands (rod control, throttle, SCRAM,
+time warp) and dispatches actions through the Simulator API. Logs
+operator actions to the event log.
+
+Key bindings (left-hand ergonomic layout):
+    W/S  - Rod Group 1 raise/lower
+    E/D  - Rod Group 2 raise/lower
+    R/F  - Throttle open/close (5% steps)
+    T    - Time warp cycle (1x -> 10x -> 100x -> 1x)
+    SPACE - SCRAM (immediate, no confirmation)
+    Q    - Quit
+
+Both uppercase and lowercase versions are handled for each letter key.
+
+Exports:
+    KEY_MAP          - Dict mapping key codes to (label, action) tuples
+    handle_input     - Process a keypress and dispatch to simulator
+    format_key_legend - Return compact key bindings string for display
+"""
+
+from __future__ import annotations
+
+from simlab.engine.simulation import Simulator
+from simlab.terminal.event_log import EventLog
+
+# ---------------------------------------------------------------------------
+# Key mapping: ord(key) -> (display_label, action_name)
+# ---------------------------------------------------------------------------
+
+KEY_MAP: dict[int, tuple[str, str]] = {
+    ord('w'): ("ROD 1 RAISE", "rod1_out"),
+    ord('s'): ("ROD 1 LOWER", "rod1_in"),
+    ord('e'): ("ROD 2 RAISE", "rod2_out"),
+    ord('d'): ("ROD 2 LOWER", "rod2_in"),
+    ord('r'): ("THROTTLE OPEN", "throttle_up"),
+    ord('f'): ("THROTTLE CLOSE", "throttle_down"),
+    ord('t'): ("TIME WARP", "time_warp"),
+    ord(' '): ("SCRAM", "scram"),
+    ord('q'): ("QUIT", "quit"),
+}
+
+# Add uppercase versions for caps-lock tolerance
+_uppercase_entries: dict[int, tuple[str, str]] = {}
+for _key, _val in KEY_MAP.items():
+    _char = chr(_key)
+    if _char.isalpha():
+        _uppercase_entries[ord(_char.upper())] = _val
+KEY_MAP.update(_uppercase_entries)
+
+# Throttle step size: 5% per keypress (0.05 fraction)
+_THROTTLE_STEP: float = 0.05
+
+# Time warp cycle sequence
+_WARP_CYCLE: list[int] = [1, 10, 100]
+
+# Rod action log throttling: track last logged action to avoid spam
+_last_rod_action: dict[str, str] = {}
+
+
+def handle_input(
+    key: int,
+    sim: Simulator,
+    event_log: EventLog,
+    wall_dt: float,
+) -> bool:
+    """Process a keypress and dispatch the corresponding simulator command.
+
+    Returns False if the user pressed quit, True otherwise. For
+    unrecognized keys or -1 (timeout / no input), does nothing and
+    returns True.
+
+    Rod movement keys call step_out/step_in which are internally
+    rate-limited by the ControlRodGroup (72 steps/min). Log entries
+    for rod movement are throttled to avoid flooding the event log
+    on key repeat.
+
+    Args:
+        key: Key code from stdscr.getch(). -1 means no input.
+        sim: Simulator instance to dispatch commands to.
+        event_log: EventLog for recording operator actions.
+        wall_dt: Wall-clock time since last frame (for rod stepping).
+
+    Returns:
+        True to continue running, False to quit.
+    """
+    global _last_rod_action
+
+    if key == -1:
+        return True
+
+    entry = KEY_MAP.get(key)
+    if entry is None:
+        return True
+
+    label, action = entry
+    sim_time = sim.state.sim_time
+
+    # --- Rod Group 1 ---
+    if action == "rod1_out":
+        old_pos = sim.rod1.position
+        sim.rod1.step_out(wall_dt)
+        new_pos = sim.rod1.position
+        if new_pos != old_pos and _last_rod_action.get("rod1") != "out":
+            event_log.add(sim_time, f"ROD 1 RAISING  step {new_pos}")
+            _last_rod_action["rod1"] = "out"
+        elif new_pos != old_pos:
+            # Update position in log periodically (every step change)
+            event_log.add(sim_time, f"ROD 1 RAISING  step {new_pos}")
+        return True
+
+    if action == "rod1_in":
+        old_pos = sim.rod1.position
+        sim.rod1.step_in(wall_dt)
+        new_pos = sim.rod1.position
+        if new_pos != old_pos and _last_rod_action.get("rod1") != "in":
+            event_log.add(sim_time, f"ROD 1 LOWERING step {new_pos}")
+            _last_rod_action["rod1"] = "in"
+        elif new_pos != old_pos:
+            event_log.add(sim_time, f"ROD 1 LOWERING step {new_pos}")
+        return True
+
+    # --- Rod Group 2 ---
+    if action == "rod2_out":
+        old_pos = sim.rod2.position
+        sim.rod2.step_out(wall_dt)
+        new_pos = sim.rod2.position
+        if new_pos != old_pos and _last_rod_action.get("rod2") != "out":
+            event_log.add(sim_time, f"ROD 2 RAISING  step {new_pos}")
+            _last_rod_action["rod2"] = "out"
+        elif new_pos != old_pos:
+            event_log.add(sim_time, f"ROD 2 RAISING  step {new_pos}")
+        return True
+
+    if action == "rod2_in":
+        old_pos = sim.rod2.position
+        sim.rod2.step_in(wall_dt)
+        new_pos = sim.rod2.position
+        if new_pos != old_pos and _last_rod_action.get("rod2") != "in":
+            event_log.add(sim_time, f"ROD 2 LOWERING step {new_pos}")
+            _last_rod_action["rod2"] = "in"
+        elif new_pos != old_pos:
+            event_log.add(sim_time, f"ROD 2 LOWERING step {new_pos}")
+        return True
+
+    # --- Throttle ---
+    if action == "throttle_up":
+        old_val = sim.sg_heat_fraction
+        sim.sg_heat_fraction = min(sim.sg_heat_fraction + _THROTTLE_STEP, 1.0)
+        new_val = sim.sg_heat_fraction
+        if new_val != old_val:
+            event_log.add(sim_time, f"THROTTLE OPEN  {new_val * 100:.0f}%")
+        return True
+
+    if action == "throttle_down":
+        old_val = sim.sg_heat_fraction
+        sim.sg_heat_fraction = max(sim.sg_heat_fraction - _THROTTLE_STEP, 0.0)
+        new_val = sim.sg_heat_fraction
+        if new_val != old_val:
+            event_log.add(sim_time, f"THROTTLE CLOSE {new_val * 100:.0f}%")
+        return True
+
+    # --- Time Warp ---
+    if action == "time_warp":
+        current = sim.time_warp
+        try:
+            idx = _WARP_CYCLE.index(current)
+            next_warp = _WARP_CYCLE[(idx + 1) % len(_WARP_CYCLE)]
+        except ValueError:
+            next_warp = _WARP_CYCLE[0]
+        sim.set_time_warp(next_warp)
+        event_log.add(sim_time, f"TIME WARP {next_warp}X")
+        return True
+
+    # --- SCRAM ---
+    if action == "scram":
+        sim.scram()
+        event_log.add(sim_time, "*** SCRAM INITIATED ***")
+        _last_rod_action.clear()
+        return True
+
+    # --- Quit ---
+    if action == "quit":
+        return False
+
+    return True
+
+
+def format_key_legend() -> str:
+    """Return a compact key bindings string for the bottom legend strip.
+
+    Fits within 80 columns for minimum terminal width compatibility.
+
+    Returns:
+        Formatted legend string showing all key bindings.
+    """
+    return "[W/S] ROD1 [E/D] ROD2 [R/F] THROT [T] WARP [SPACE] SCRAM [Q] QUIT"
