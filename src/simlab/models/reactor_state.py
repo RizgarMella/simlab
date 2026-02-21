@@ -107,16 +107,18 @@ class ReactorState:
         At steady state all time derivatives are zero:
           - dn/dt = 0  =>  rho = 0 (criticality)
           - dC_i/dt = 0  =>  C_i = beta_i * n / (Lambda * lambda_i)
-          - dT/dt = 0  =>  heat generation = heat removal
+          - dTf/dt = 0  =>  Q_fission = h_fc * (T_fuel - T_ave)
+          - dTh/dt = 0  =>  Q_fc = W * cp * (T_hot - T_cold)
+          - dTc/dt = 0  =>  Q_sg = W * cp * (T_hot - T_cold) = P
 
-        Temperature profile follows from thermal equilibrium:
-          T_fuel = T_coolant + P / h_fc
-          delta_T_coolant = P / (W * cp)
-          T_hot = T_coolant_avg + delta_T / 2
-          T_cold = T_coolant_avg - delta_T / 2
+        The equilibrium temperatures are uniquely determined by three
+        simultaneous constraints:
+          1. P = UA_sg * sg_frac * (T_hot - T_secondary)  => T_hot
+          2. P = W * cp * (T_hot - T_cold)                 => T_cold
+          3. P = h_fc * (T_fuel - T_ave)                   => T_fuel
 
-        The coolant average temperature is taken as T_cool_ref for the
-        reference case. For non-zero power, temperatures shift upward.
+        At zero power, all temperatures equal T_cool_ref. If the SG is
+        inactive (sg_heat_fraction=0 or power=0), T_cool_ref is used.
 
         Args:
             power_fraction: Fraction of rated power (0.0 to 1.0).
@@ -136,17 +138,32 @@ class ReactorState:
         # Thermal equilibrium
         power = n * params.rated_power  # watts
 
-        # Coolant temperature rise across the core
+        if power == 0.0 or params.sg_heat_fraction == 0.0:
+            # Zero power or no SG: all temperatures at reference
+            return cls(
+                n=n,
+                precursors=precursors,
+                T_fuel=params.T_cool_ref,
+                T_hot=params.T_cool_ref,
+                T_cold=params.T_cool_ref,
+                sim_time=0.0,
+            )
+
+        # At steady state the SG must remove all fission power:
+        #   P = UA_sg * sg_frac * (T_hot - T_secondary)
+        UA_eff = params.UA_sg * params.sg_heat_fraction
+        T_hot = params.T_secondary + power / UA_eff
+
+        # Coolant temperature rise across the core:
+        #   P = W * cp * (T_hot - T_cold)
         delta_T_coolant = power / (params.coolant_flow * params.cp_coolant)
+        T_cold = T_hot - delta_T_coolant
 
-        # Average coolant temperature (use reference as baseline)
-        T_cool_avg = params.T_cool_ref
+        # Average coolant temperature
+        T_cool_avg = (T_hot + T_cold) / 2.0
 
-        # Hot and cold leg temperatures
-        T_hot = T_cool_avg + delta_T_coolant / 2.0
-        T_cold = T_cool_avg - delta_T_coolant / 2.0
-
-        # Fuel temperature: coolant average + fuel-to-coolant delta
+        # Fuel temperature from fuel-to-coolant balance:
+        #   P = h_fc * (T_fuel - T_ave)
         T_fuel = T_cool_avg + power / params.h_fc
 
         return cls(
