@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Reactor Physics Engine** - Simulation loop, neutronics, control rods, thermal-hydraulics, and primary-to-secondary heat transfer
 - [x] **Phase 2: Transient Physics and Instruments** - Xenon-135 dynamics, decay heat, and neutron detector instrumentation (completed 2026-02-21)
-- [ ] **Phase 3: Terminal Interface** - 1970s mainframe display, ASCII gauges, full keyboard controls, and steam throttle operation
+- [x] **Phase 3: Terminal Interface** - 1970s mainframe display, ASCII gauges, full keyboard controls, and steam throttle operation (completed 2026-02-21)
 - [ ] **Phase 4: Operations** - Go-critical automation, sandbox mode, and predefined scenario missions
 
 ## Phase Details
@@ -49,8 +49,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md -- Data models and pure physics modules: xenon/iodine ODEs, decay heat groups, detector instrumentation, expanded constants/parameters/state
-- [ ] 02-02-PLAN.md -- Integration: wire xenon into reactivity, decay heat into thermal balance, expand coupled ODE system to 15 elements, test scenarios
+- [x] 02-01-PLAN.md -- Data models and pure physics modules: xenon/iodine ODEs, decay heat groups, detector instrumentation, expanded constants/parameters/state
+- [x] 02-02-PLAN.md -- Integration: wire xenon into reactivity, decay heat into thermal balance, expand coupled ODE system to 15 elements, test scenarios
 
 ### Phase 3: Terminal Interface
 **Goal**: Operators interact with the reactor through a 1970s mainframe terminal -- reading live ASCII gauges, controlling rods and throttle via keyboard, and watching the simulation clock tick at adjustable speed
@@ -64,9 +64,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md -- Terminal display framework: gauges, layout, event log, and all visual rendering
-- [ ] 03-02-PLAN.md -- Keyboard controls, main loop, and entry point wiring
-- [ ] 03-03-PLAN.md -- Human verification checkpoint: visual and functional testing
+- [x] 03-01-PLAN.md -- Terminal display framework: gauges, layout, event log, and all visual rendering
+- [x] 03-02-PLAN.md -- Keyboard controls, main loop, and entry point wiring
+- [x] 03-03-PLAN.md -- Human verification checkpoint: visual and functional testing
 
 ### Phase 4: Operations
 **Goal**: The simulator offers both free exploration and structured missions -- operators can practice in sandbox mode or tackle predefined scenarios with specific objectives
@@ -89,6 +89,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Reactor Physics Engine | 4/4 | Complete    | 2026-02-21 |
-| 2. Transient Physics and Instruments | 0/2 | Complete    | 2026-02-21 |
-| 3. Terminal Interface | 0/? | Not started | - |
+| 2. Transient Physics and Instruments | 2/2 | Complete    | 2026-02-21 |
+| 3. Terminal Interface | 3/3 | Complete    | 2026-02-21 |
 | 4. Operations | 0/? | Not started | - |
