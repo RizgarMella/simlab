@@ -9,8 +9,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Neutronics
 
-- [ ] **NEUT-01**: Point kinetics model with 6 delayed neutron precursor groups solving coupled ODEs
-- [ ] **NEUT-02**: Minor neutron source term enabling subcritical multiplication during startup
+- [x] **NEUT-01**: Point kinetics model with 6 delayed neutron precursor groups solving coupled ODEs
+- [x] **NEUT-02**: Minor neutron source term enabling subcritical multiplication during startup
 - [x] **NEUT-03**: Reactivity calculated as sum of rod worth, temperature feedback, and xenon contributions
 - [ ] **NEUT-04**: Neutron detector instruments -- source range, intermediate range, power range with appropriate overlap and transitions
 
@@ -30,15 +30,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Thermal-Hydraulics
 
-- [ ] **THML-01**: Lumped fuel temperature model with heat generation and fuel-to-coolant transfer
-- [ ] **THML-02**: Primary coolant loop with hot leg, cold leg, and average temperature (Tave)
-- [ ] **THML-03**: Negative Moderator Temperature Coefficient (MTC) feedback on reactivity
-- [ ] **THML-04**: Negative Doppler/Fuel Temperature Coefficient (FTC) feedback on reactivity
-- [ ] **THML-05**: Primary coolant mass flow (simplified constant-speed pump)
+- [x] **THML-01**: Lumped fuel temperature model with heat generation and fuel-to-coolant transfer
+- [x] **THML-02**: Primary coolant loop with hot leg, cold leg, and average temperature (Tave)
+- [x] **THML-03**: Negative Moderator Temperature Coefficient (MTC) feedback on reactivity
+- [x] **THML-04**: Negative Doppler/Fuel Temperature Coefficient (FTC) feedback on reactivity
+- [x] **THML-05**: Primary coolant mass flow (simplified constant-speed pump)
 
 ### Steam Generator
 
-- [ ] **STEM-01**: Primary-to-secondary heat transfer model (lumped steam generator)
+- [x] **STEM-01**: Primary-to-secondary heat transfer model (lumped steam generator)
 - [ ] **STEM-02**: Operator-controlled steam throttle valve -- opening increases heat removal
 - [ ] **STEM-03**: Secondary side steam temperature indication
 
@@ -122,19 +122,19 @@ Deferred to future release. Tracked but not in current roadmap.
 | ENGN-01 | Phase 1 | Complete |
 | ENGN-02 | Phase 1 | Complete |
 | ENGN-03 | Phase 1 | Pending |
-| NEUT-01 | Phase 1 | Pending |
-| NEUT-02 | Phase 1 | Pending |
+| NEUT-01 | Phase 1 | Complete |
+| NEUT-02 | Phase 1 | Complete |
 | NEUT-03 | Phase 1 | Complete |
 | RODS-01 | Phase 1 | Complete |
 | RODS-02 | Phase 1 | Complete |
 | RODS-03 | Phase 1 | Complete |
 | RODS-04 | Phase 1 | Complete |
-| THML-01 | Phase 1 | Pending |
-| THML-02 | Phase 1 | Pending |
-| THML-03 | Phase 1 | Pending |
-| THML-04 | Phase 1 | Pending |
-| THML-05 | Phase 1 | Pending |
-| STEM-01 | Phase 1 | Pending |
+| THML-01 | Phase 1 | Complete |
+| THML-02 | Phase 1 | Complete |
+| THML-03 | Phase 1 | Complete |
+| THML-04 | Phase 1 | Complete |
+| THML-05 | Phase 1 | Complete |
+| STEM-01 | Phase 1 | Complete |
 | XENO-01 | Phase 2 | Pending |
 | XENO-02 | Phase 2 | Pending |
 | XENO-03 | Phase 2 | Pending |

@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 ## Current Position
 
 Phase: 1 of 4 (Reactor Physics Engine)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: Executing phase 1
-Last activity: 2026-02-21 -- Completed 01-02 (Control Rods & Reactivity)
+Last activity: 2026-02-21 -- Completed 01-03 (Physics Derivatives)
 
-Progress: [###.......] 12%
+Progress: [####......] 19%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 2.5min
-- Total execution time: 0.08 hours
+- Total plans completed: 3
+- Average duration: 3min
+- Total execution time: 0.15 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1 - Reactor Physics Engine | 2 | 5min | 2.5min |
+| 1 - Reactor Physics Engine | 3 | 9min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3min), 01-02 (2min)
+- Last 5 plans: 01-01 (3min), 01-02 (2min), 01-03 (4min)
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -51,6 +51,9 @@ Recent decisions affecting current work:
 - 01-02: sin^2(pi*x) differential worth with analytical S-curve integral -- exact endpoints with no numerical integration error
 - 01-02: Time-accumulator pattern for step rate enforcement -- handles variable-rate calling without drift
 - 01-02: Quadratic SCRAM model (1-t/T)^2 for gravity-driven rod drop
+- 01-03: Neutron source normalized to fractional power (S = source/rated_power) for unit consistency
+- 01-03: SG determines T_hot at equilibrium: T_hot = T_secondary + P/UA_sg (fixes steady_state initialization)
+- 01-03: Thermal model does NOT compute feedback reactivity; coupling through reactivity module
 
 ### Pending Todos
 
@@ -65,5 +68,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 01-02-PLAN.md (Control Rods & Reactivity)
+Stopped at: Completed 01-03-PLAN.md (Physics Derivatives)
 Resume file: None
