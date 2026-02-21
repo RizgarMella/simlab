@@ -37,6 +37,7 @@ from simlab.physics.instruments import (
 )
 from simlab.physics.reactivity import to_pcm
 from simlab.terminal.event_log import EventLog
+from simlab.terminal.input_handler import format_key_legend
 from simlab.terminal.gauges import (
     ALARM,
     DEFAULT,
@@ -465,13 +466,13 @@ def _render_event_log(
 def _render_legend(win: curses.window) -> None:
     """Render the key bindings legend strip.
 
-    Plan 02 will fill in actual key bindings. For now, shows placeholder.
+    Displays actual key bindings from the input handler module.
     """
     win.erase()
     _, width = win.getmaxyx()
     legend_attr = curses.color_pair(HEADER)
 
-    legend_text = "[Keys will be shown here]"
+    legend_text = format_key_legend()
     try:
         win.addnstr(0, 1, legend_text, width - 2, legend_attr)
     except curses.error:
