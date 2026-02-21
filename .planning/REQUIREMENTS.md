@@ -11,15 +11,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **NEUT-01**: Point kinetics model with 6 delayed neutron precursor groups solving coupled ODEs
 - [ ] **NEUT-02**: Minor neutron source term enabling subcritical multiplication during startup
-- [ ] **NEUT-03**: Reactivity calculated as sum of rod worth, temperature feedback, and xenon contributions
+- [x] **NEUT-03**: Reactivity calculated as sum of rod worth, temperature feedback, and xenon contributions
 - [ ] **NEUT-04**: Neutron detector instruments -- source range, intermediate range, power range with appropriate overlap and transitions
 
 ### Control Rods
 
-- [ ] **RODS-01**: Two control rod groups -- Group 1 (startup/full shutdown) and Group 2 (partial insertion for load follow)
-- [ ] **RODS-02**: Nonlinear differential rod worth curves (bell-shaped, peaking near core midplane)
-- [ ] **RODS-03**: Discrete rod stepping (not continuous) at realistic step rate
-- [ ] **RODS-04**: Reactor trip (SCRAM) -- all rods drop by gravity in ~2-4 seconds
+- [x] **RODS-01**: Two control rod groups -- Group 1 (startup/full shutdown) and Group 2 (partial insertion for load follow)
+- [x] **RODS-02**: Nonlinear differential rod worth curves (bell-shaped, peaking near core midplane)
+- [x] **RODS-03**: Discrete rod stepping (not continuous) at realistic step rate
+- [x] **RODS-04**: Reactor trip (SCRAM) -- all rods drop by gravity in ~2-4 seconds
 
 ### Xenon
 
@@ -124,11 +124,11 @@ Deferred to future release. Tracked but not in current roadmap.
 | ENGN-03 | Phase 1 | Pending |
 | NEUT-01 | Phase 1 | Pending |
 | NEUT-02 | Phase 1 | Pending |
-| NEUT-03 | Phase 1 | Pending |
-| RODS-01 | Phase 1 | Pending |
-| RODS-02 | Phase 1 | Pending |
-| RODS-03 | Phase 1 | Pending |
-| RODS-04 | Phase 1 | Pending |
+| NEUT-03 | Phase 1 | Complete |
+| RODS-01 | Phase 1 | Complete |
+| RODS-02 | Phase 1 | Complete |
+| RODS-03 | Phase 1 | Complete |
+| RODS-04 | Phase 1 | Complete |
 | THML-01 | Phase 1 | Pending |
 | THML-02 | Phase 1 | Pending |
 | THML-03 | Phase 1 | Pending |

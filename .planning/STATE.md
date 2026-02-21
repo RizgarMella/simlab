@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 ## Current Position
 
 Phase: 1 of 4 (Reactor Physics Engine)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: Executing phase 1
-Last activity: 2026-02-21 -- Completed 01-01 (Foundation)
+Last activity: 2026-02-21 -- Completed 01-02 (Control Rods & Reactivity)
 
-Progress: [##........] 6%
+Progress: [###.......] 12%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 3min
-- Total execution time: 0.05 hours
+- Total plans completed: 2
+- Average duration: 2.5min
+- Total execution time: 0.08 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1 - Reactor Physics Engine | 1 | 3min | 3min |
+| 1 - Reactor Physics Engine | 2 | 5min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3min)
-- Trend: First plan
+- Last 5 plans: 01-01 (3min), 01-02 (2min)
+- Trend: Stable
 
 *Updated after each plan completion*
 
@@ -48,6 +48,9 @@ Recent decisions affecting current work:
 - 01-01: Pure Python lists for vector math (no numpy) -- 10-element state vector makes list comprehensions adequate
 - 01-01: Lambda = 1e-4 s (simulator-friendly) to allow 5ms timestep with RK4 stability
 - 01-01: Normalized neutron population (0=shutdown, 1=full power) to avoid large number scaling
+- 01-02: sin^2(pi*x) differential worth with analytical S-curve integral -- exact endpoints with no numerical integration error
+- 01-02: Time-accumulator pattern for step rate enforcement -- handles variable-rate calling without drift
+- 01-02: Quadratic SCRAM model (1-t/T)^2 for gravity-driven rod drop
 
 ### Pending Todos
 
@@ -62,5 +65,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 01-01-PLAN.md (Foundation)
+Stopped at: Completed 01-02-PLAN.md (Control Rods & Reactivity)
 Resume file: None
