@@ -39,7 +39,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Steam Generator
 
 - [x] **STEM-01**: Primary-to-secondary heat transfer model (lumped steam generator)
-- [ ] **STEM-02**: Operator-controlled steam throttle valve -- opening increases heat removal
+- [x] **STEM-02**: Operator-controlled steam throttle valve -- opening increases heat removal
 - [x] **STEM-03**: Secondary side steam temperature indication
 
 ### Decay Heat
@@ -59,11 +59,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Controls
 
-- [ ] **CTRL-01**: Keyboard controls for Rod Group 1 raise/lower
-- [ ] **CTRL-02**: Keyboard controls for Rod Group 2 raise/lower
-- [ ] **CTRL-03**: Keyboard controls for steam throttle open/close
-- [ ] **CTRL-04**: Time warp toggle (1x / 10x / 100x)
-- [ ] **CTRL-05**: Manual SCRAM key
+- [x] **CTRL-01**: Keyboard controls for Rod Group 1 raise/lower
+- [x] **CTRL-02**: Keyboard controls for Rod Group 2 raise/lower
+- [x] **CTRL-03**: Keyboard controls for steam throttle open/close
+- [x] **CTRL-04**: Time warp toggle (1x / 10x / 100x)
+- [x] **CTRL-05**: Manual SCRAM key
 
 ### Automation & Scenarios
 
@@ -149,12 +149,12 @@ Deferred to future release. Tracked but not in current roadmap.
 | DISP-04 | Phase 3 | Complete |
 | DISP-05 | Phase 3 | Complete |
 | DISP-06 | Phase 3 | Complete |
-| CTRL-01 | Phase 3 | Pending |
-| CTRL-02 | Phase 3 | Pending |
-| CTRL-03 | Phase 3 | Pending |
-| CTRL-04 | Phase 3 | Pending |
-| CTRL-05 | Phase 3 | Pending |
-| STEM-02 | Phase 3 | Pending |
+| CTRL-01 | Phase 3 | Complete |
+| CTRL-02 | Phase 3 | Complete |
+| CTRL-03 | Phase 3 | Complete |
+| CTRL-04 | Phase 3 | Complete |
+| CTRL-05 | Phase 3 | Complete |
+| STEM-02 | Phase 3 | Complete |
 | STEM-03 | Phase 3 | Complete |
 | AUTO-01 | Phase 4 | Pending |
 | AUTO-02 | Phase 4 | Pending |

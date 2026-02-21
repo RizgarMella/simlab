@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 3: Terminal Interface and Controls -- Plan 01 complete
+**Current focus:** Phase 3: Terminal Interface and Controls -- Plan 02 complete
 
 ## Current Position
 
 Phase: 3 of 4 (Terminal Interface and Controls)
-Plan: 1 of 3 in current phase
-Status: Plan 03-01 complete, ready for Plan 03-02
-Last activity: 2026-02-21 -- Completed 03-01 (Terminal Display Framework)
+Plan: 2 of 3 in current phase
+Status: Plan 03-02 complete, ready for Plan 03-03
+Last activity: 2026-02-21 -- Completed 03-02 (Keyboard Controls and Main Loop)
 
-Progress: [############------] 58%
+Progress: [##############----] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 7min
-- Total execution time: 0.85 hours
+- Total execution time: 0.93 hours
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [############------] 58%
 |-------|-------|-------|----------|
 | 1 - Reactor Physics Engine | 4 | 27min | 7min |
 | 2 - Transient Physics & Instruments | 2 | 19min | 10min |
-| 3 - Terminal Interface & Controls | 1 | 5min | 5min |
+| 3 - Terminal Interface & Controls | 2 | 10min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-04 (18min), 02-01 (5min), 02-02 (14min), 03-01 (5min)
-- Trend: Display framework quick due to clean Simulator API surface; no physics debugging needed
+- Last 5 plans: 02-01 (5min), 02-02 (14min), 03-01 (5min), 03-02 (5min)
+- Trend: Terminal plans consistently fast due to clean Simulator API surface and straightforward curses wiring
 
 *Updated after each plan completion*
 
@@ -71,6 +71,10 @@ Recent decisions affecting current work:
 - 03-01: Event log renders most-recent-at-bottom with top-padding for natural scroll feel
 - 03-01: Temperature gauges use 0-400 degC range for T_hot/T_cold to show meaningful fill at operating temps
 - 03-01: Xenon worth threshold colors at abs(2000) pcm warning and abs(3000) pcm alarm
+- 03-02: Key bindings W/S/E/D/R/F/T/SPACE/Q for left-hand ergonomic layout
+- 03-02: Throttle closed at startup (sg_heat_fraction=0.0) -- operator must manually open
+- 03-02: Rod movement logged only on actual position change to avoid event log spam
+- 03-02: Test harness preserved as run_tests() accessible via --test flag
 
 ### Pending Todos
 
@@ -85,5 +89,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 03-01-PLAN.md (Terminal Display Framework)
+Stopped at: Completed 03-02-PLAN.md (Keyboard Controls and Main Loop)
 Resume file: None
