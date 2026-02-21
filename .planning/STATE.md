@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 2 complete. Ready for Phase 3: Terminal Interface and Controls
+**Current focus:** Phase 3: Terminal Interface and Controls -- Plan 01 complete
 
 ## Current Position
 
-Phase: 2 of 4 (Transient Physics and Instruments) -- COMPLETE
-Plan: 2 of 2 in current phase -- COMPLETE
-Status: Phase 2 complete, ready for Phase 3
-Last activity: 2026-02-21 -- Completed 02-02 (Transient Physics Integration)
+Phase: 3 of 4 (Terminal Interface and Controls)
+Plan: 1 of 3 in current phase
+Status: Plan 03-01 complete, ready for Plan 03-02
+Last activity: 2026-02-21 -- Completed 03-01 (Terminal Display Framework)
 
-Progress: [##########] 50%
+Progress: [############------] 58%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 7min
-- Total execution time: 0.77 hours
+- Total execution time: 0.85 hours
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [##########] 50%
 |-------|-------|-------|----------|
 | 1 - Reactor Physics Engine | 4 | 27min | 7min |
 | 2 - Transient Physics & Instruments | 2 | 19min | 10min |
+| 3 - Terminal Interface & Controls | 1 | 5min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (4min), 01-04 (18min), 02-01 (5min), 02-02 (14min)
-- Trend: Integration plans take longer due to cross-module wiring and scenario testing
+- Last 5 plans: 01-04 (18min), 02-01 (5min), 02-02 (14min), 03-01 (5min)
+- Trend: Display framework quick due to clean Simulator API surface; no physics debugging needed
 
 *Updated after each plan completion*
 
@@ -65,6 +66,11 @@ Recent decisions affecting current work:
 - 02-02: Decay heat as watts (Q_decay = fraction * P_rated) passed to thermal_derivatives -- single-responsibility, caller computes
 - 02-02: initialize_at_power includes rho_xenon in rod balance: required_worth = -(core_excess + feedback + rho_xenon)
 - 02-02: Dead time check uses regulating rod worth only (realistic restart constraint -- shutdown rods reserved for safety)
+- 03-01: Color pairs use use_default_colors() with -1 background for terminal transparency support
+- 03-01: Gauge bars use # fill and . empty with [] brackets -- clean ASCII, no box-drawing
+- 03-01: Event log renders most-recent-at-bottom with top-padding for natural scroll feel
+- 03-01: Temperature gauges use 0-400 degC range for T_hot/T_cold to show meaningful fill at operating temps
+- 03-01: Xenon worth threshold colors at abs(2000) pcm warning and abs(3000) pcm alarm
 
 ### Pending Todos
 
@@ -79,5 +85,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 02-02-PLAN.md (Transient Physics Integration) -- Phase 2 complete
+Stopped at: Completed 03-01-PLAN.md (Terminal Display Framework)
 Resume file: None

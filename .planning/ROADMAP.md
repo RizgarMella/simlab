@@ -13,7 +13,7 @@ SimLab delivers a physically-grounded pressurized water reactor simulator in fou
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Reactor Physics Engine** - Simulation loop, neutronics, control rods, thermal-hydraulics, and primary-to-secondary heat transfer
-- [ ] **Phase 2: Transient Physics and Instruments** - Xenon-135 dynamics, decay heat, and neutron detector instrumentation
+- [x] **Phase 2: Transient Physics and Instruments** - Xenon-135 dynamics, decay heat, and neutron detector instrumentation (completed 2026-02-21)
 - [ ] **Phase 3: Terminal Interface** - 1970s mainframe display, ASCII gauges, full keyboard controls, and steam throttle operation
 - [ ] **Phase 4: Operations** - Go-critical automation, sandbox mode, and predefined scenario missions
 
@@ -61,11 +61,12 @@ Plans:
   2. Live ASCII bar gauges update in real-time showing reactor power, fuel temperature, hot leg/cold leg/Tave temperatures, rod positions, xenon worth, and steam parameters
   3. Keyboard controls allow the operator to raise/lower each rod group independently, open/close the steam throttle, trigger a manual SCRAM, and toggle time warp between 1x/10x/100x
   4. The simulation clock and current time warp factor are visible at all times
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md -- Terminal display framework: gauges, layout, event log, and all visual rendering
+- [ ] 03-02-PLAN.md -- Keyboard controls, main loop, and entry point wiring
+- [ ] 03-03-PLAN.md -- Human verification checkpoint: visual and functional testing
 
 ### Phase 4: Operations
 **Goal**: The simulator offers both free exploration and structured missions -- operators can practice in sandbox mode or tackle predefined scenarios with specific objectives
@@ -88,6 +89,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Reactor Physics Engine | 4/4 | Complete    | 2026-02-21 |
-| 2. Transient Physics and Instruments | 0/2 | Not started | - |
+| 2. Transient Physics and Instruments | 0/2 | Complete    | 2026-02-21 |
 | 3. Terminal Interface | 0/? | Not started | - |
 | 4. Operations | 0/? | Not started | - |

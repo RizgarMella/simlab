@@ -40,7 +40,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **STEM-01**: Primary-to-secondary heat transfer model (lumped steam generator)
 - [ ] **STEM-02**: Operator-controlled steam throttle valve -- opening increases heat removal
-- [ ] **STEM-03**: Secondary side steam temperature indication
+- [x] **STEM-03**: Secondary side steam temperature indication
 
 ### Decay Heat
 
@@ -50,12 +50,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Display
 
-- [ ] **DISP-01**: 1970s mainframe terminal aesthetic -- uppercase headers, sparse text
-- [ ] **DISP-02**: Live ASCII bar gauges for reactor power, temperatures, rod positions, xenon worth
-- [ ] **DISP-03**: Hot leg, cold leg, and Tave temperature display
-- [ ] **DISP-04**: Neutron detector level readout (source/intermediate/power range)
-- [ ] **DISP-05**: Steam temperature and throttle position display
-- [ ] **DISP-06**: Time display showing simulation clock and time warp factor
+- [x] **DISP-01**: 1970s mainframe terminal aesthetic -- uppercase headers, sparse text
+- [x] **DISP-02**: Live ASCII bar gauges for reactor power, temperatures, rod positions, xenon worth
+- [x] **DISP-03**: Hot leg, cold leg, and Tave temperature display
+- [x] **DISP-04**: Neutron detector level readout (source/intermediate/power range)
+- [x] **DISP-05**: Steam temperature and throttle position display
+- [x] **DISP-06**: Time display showing simulation clock and time warp factor
 
 ### Controls
 
@@ -143,19 +143,19 @@ Deferred to future release. Tracked but not in current roadmap.
 | DHEAT-02 | Phase 2 | Complete |
 | DHEAT-03 | Phase 2 | Complete |
 | NEUT-04 | Phase 2 | Complete |
-| DISP-01 | Phase 3 | Pending |
-| DISP-02 | Phase 3 | Pending |
-| DISP-03 | Phase 3 | Pending |
-| DISP-04 | Phase 3 | Pending |
-| DISP-05 | Phase 3 | Pending |
-| DISP-06 | Phase 3 | Pending |
+| DISP-01 | Phase 3 | Complete |
+| DISP-02 | Phase 3 | Complete |
+| DISP-03 | Phase 3 | Complete |
+| DISP-04 | Phase 3 | Complete |
+| DISP-05 | Phase 3 | Complete |
+| DISP-06 | Phase 3 | Complete |
 | CTRL-01 | Phase 3 | Pending |
 | CTRL-02 | Phase 3 | Pending |
 | CTRL-03 | Phase 3 | Pending |
 | CTRL-04 | Phase 3 | Pending |
 | CTRL-05 | Phase 3 | Pending |
 | STEM-02 | Phase 3 | Pending |
-| STEM-03 | Phase 3 | Pending |
+| STEM-03 | Phase 3 | Complete |
 | AUTO-01 | Phase 4 | Pending |
 | AUTO-02 | Phase 4 | Pending |
 | AUTO-03 | Phase 4 | Pending |
