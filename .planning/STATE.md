@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 1: Reactor Physics Engine
+**Current focus:** Phase 2: Transient Physics and Instruments
 
 ## Current Position
 
-Phase: 1 of 4 (Reactor Physics Engine) -- COMPLETE
-Plan: 4 of 4 in current phase -- ALL PLANS COMPLETE
-Status: Phase 1 complete, ready for Phase 2
-Last activity: 2026-02-21 -- Completed 01-04 (Simulation Integration)
+Phase: 2 of 4 (Transient Physics and Instruments)
+Plan: 1 of 2 in current phase -- COMPLETE
+Status: Plan 02-01 complete, ready for Plan 02-02
+Last activity: 2026-02-21 -- Completed 02-01 (Transient Physics Data Foundation)
 
-Progress: [######....] 25%
+Progress: [########..] 38%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 7min
-- Total execution time: 0.45 hours
+- Total plans completed: 5
+- Average duration: 6min
+- Total execution time: 0.53 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 - Reactor Physics Engine | 4 | 27min | 7min |
+| 2 - Transient Physics & Instruments | 1 | 5min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3min), 01-02 (2min), 01-03 (4min), 01-04 (18min)
-- Trend: Integration plan took longer due to physics coupling and numerical stability
+- Last 5 plans: 01-02 (2min), 01-03 (4min), 01-04 (18min), 02-01 (5min)
+- Trend: Data foundation plan executed cleanly with no deviations
 
 *Updated after each plan completion*
 
@@ -57,6 +58,9 @@ Recent decisions affecting current work:
 - 01-04: Added core_excess reactivity (-1000 pcm) for shutdown margin -- without it rho=0 with all rods in
 - 01-04: Adaptive sub-stepping for RK4 stability during deep shutdown (SCRAM)
 - 01-04: SCRAM power reduction governed by delayed neutron physics: 100% to ~25% in 5s (physically correct)
+- 02-01: Xenon normalization: gamma_I_eff = lambda_I so I_eq=1.0 at n=1.0, sigma_eff derived to make Xe_eq=1.0 -- clean rho_xenon = -0.025 * Xe_135 mapping
+- 02-01: Magic time scaler applies to ALL rate constants (production AND removal) to preserve equilibrium at any speed factor
+- 02-01: Detector ranges use simple threshold/overlap model with no gaps across full operating range (1e-8 to 1.2)
 
 ### Pending Todos
 
@@ -71,5 +75,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 01-04-PLAN.md (Simulation Integration) -- Phase 1 complete
+Stopped at: Completed 02-01-PLAN.md (Transient Physics Data Foundation)
 Resume file: None

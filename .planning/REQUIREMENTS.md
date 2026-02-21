@@ -12,7 +12,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **NEUT-01**: Point kinetics model with 6 delayed neutron precursor groups solving coupled ODEs
 - [x] **NEUT-02**: Minor neutron source term enabling subcritical multiplication during startup
 - [x] **NEUT-03**: Reactivity calculated as sum of rod worth, temperature feedback, and xenon contributions
-- [ ] **NEUT-04**: Neutron detector instruments -- source range, intermediate range, power range with appropriate overlap and transitions
+- [x] **NEUT-04**: Neutron detector instruments -- source range, intermediate range, power range with appropriate overlap and transitions
 
 ### Control Rods
 
@@ -23,8 +23,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Xenon
 
-- [ ] **XENO-01**: I-135 / Xe-135 coupled ODE chain (production, decay, neutron absorption burnup)
-- [ ] **XENO-02**: "Magic xenon" adjustable time scaler that compresses Xe/I half-lives for interactive play
+- [x] **XENO-01**: I-135 / Xe-135 coupled ODE chain (production, decay, neutron absorption burnup)
+- [x] **XENO-02**: "Magic xenon" adjustable time scaler that compresses Xe/I half-lives for interactive play
 - [ ] **XENO-03**: Xenon buildup after power reduction and xenon burnout after power increase
 - [ ] **XENO-04**: Xenon dead time -- reactor cannot restart for a period after trip from high power
 
@@ -44,8 +44,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Decay Heat
 
-- [ ] **DHEAT-01**: Decay heat model using multi-exponential approximation (3-5 groups)
-- [ ] **DHEAT-02**: Decay heat persists after shutdown proportional to prior operating history
+- [x] **DHEAT-01**: Decay heat model using multi-exponential approximation (3-5 groups)
+- [x] **DHEAT-02**: Decay heat persists after shutdown proportional to prior operating history
 - [ ] **DHEAT-03**: Decay heat contributes to thermal-hydraulic energy balance
 
 ### Display
@@ -135,14 +135,14 @@ Deferred to future release. Tracked but not in current roadmap.
 | THML-04 | Phase 1 | Complete |
 | THML-05 | Phase 1 | Complete |
 | STEM-01 | Phase 1 | Complete |
-| XENO-01 | Phase 2 | Pending |
-| XENO-02 | Phase 2 | Pending |
+| XENO-01 | Phase 2 | Complete |
+| XENO-02 | Phase 2 | Complete |
 | XENO-03 | Phase 2 | Pending |
 | XENO-04 | Phase 2 | Pending |
-| DHEAT-01 | Phase 2 | Pending |
-| DHEAT-02 | Phase 2 | Pending |
+| DHEAT-01 | Phase 2 | Complete |
+| DHEAT-02 | Phase 2 | Complete |
 | DHEAT-03 | Phase 2 | Pending |
-| NEUT-04 | Phase 2 | Pending |
+| NEUT-04 | Phase 2 | Complete |
 | DISP-01 | Phase 3 | Pending |
 | DISP-02 | Phase 3 | Pending |
 | DISP-03 | Phase 3 | Pending |

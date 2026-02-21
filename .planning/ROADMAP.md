@@ -46,11 +46,11 @@ Plans:
   2. The magic xenon time scaler compresses real xenon timescales so operators can experience a full xenon transient in minutes rather than hours
   3. After shutdown, decay heat persists proportional to prior operating history and continues heating coolant even with no fission power
   4. Neutron detectors transition through source range, intermediate range, and power range with appropriate overlap as reactor power increases from shutdown to full power
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md -- Data models and pure physics modules: xenon/iodine ODEs, decay heat groups, detector instrumentation, expanded constants/parameters/state
+- [ ] 02-02-PLAN.md -- Integration: wire xenon into reactivity, decay heat into thermal balance, expand coupled ODE system to 15 elements, test scenarios
 
 ### Phase 3: Terminal Interface
 **Goal**: Operators interact with the reactor through a 1970s mainframe terminal -- reading live ASCII gauges, controlling rods and throttle via keyboard, and watching the simulation clock tick at adjustable speed
@@ -88,6 +88,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Reactor Physics Engine | 4/4 | Complete    | 2026-02-21 |
-| 2. Transient Physics and Instruments | 0/? | Not started | - |
+| 2. Transient Physics and Instruments | 0/2 | Not started | - |
 | 3. Terminal Interface | 0/? | Not started | - |
 | 4. Operations | 0/? | Not started | - |
