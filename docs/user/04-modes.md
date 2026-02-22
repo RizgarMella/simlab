@@ -30,7 +30,7 @@ Sandbox mode imposes no constraints:
 - **No objectives** -- there is nothing to achieve or fail
 - **No win/lose conditions** -- you cannot "lose" in sandbox mode
 - **No time limits** -- run as long as you want
-- **All controls available** -- manual rod control (W/S/E/D), throttle (R/F), SCRAM (SPACE), go-critical automation (G), time warp (T)
+- **All controls available** -- manual rod control (W/S/E/D), throttle (R/F), SCRAM (SPACE), go-critical automation (G), time warp (T). See the [Controls Reference](02-controls.md) for the complete key binding table.
 
 ### When to Use Sandbox Mode
 
@@ -141,6 +141,8 @@ The time warp system multiplies the simulation time step, making the simulated r
 - **1x (default):** Real-time simulation. One real second equals one simulated second.
 - **10x:** Moderate acceleration. One real second equals 10 simulated seconds.
 - **100x:** Maximum acceleration. One real second equals 100 simulated seconds.
+
+For a full list of all keyboard controls, see the [Controls Reference](02-controls.md).
 
 ### Display Indicators
 
