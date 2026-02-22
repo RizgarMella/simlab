@@ -93,6 +93,10 @@ def samarium_equilibrium(
     if n <= 0.0:
         return 0.0, 0.0
 
+    # When samarium is disabled via coefficient zeroing, return zero equilibrium
+    if params.gamma_Pm_eff == 0.0 or params.sigma_Sm_eff == 0.0:
+        return 0.0, 0.0
+
     Pm_eq = params.gamma_Pm_eff * n / params.lambda_Pm
     Sm_eq = params.gamma_Pm_eff / params.sigma_Sm_eff
     return Pm_eq, Sm_eq

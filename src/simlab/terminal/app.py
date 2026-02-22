@@ -37,6 +37,7 @@ import time
 from functools import partial
 
 from simlab.automation.go_critical import GoCriticalAutomaton, GoCriticalPhase
+from simlab.config import SimConfig
 from simlab.engine.simulation import Simulator
 from simlab.scenarios.base import ObjectiveStatus, ScenarioDefinition, SimMode
 from simlab.terminal.display import DisplayLayout, TerminalTooSmall, render_frame
@@ -49,6 +50,7 @@ def main_loop(
     stdscr: curses.window,
     mode: SimMode = SimMode.SANDBOX,
     scenario: ScenarioDefinition | None = None,
+    config: SimConfig | None = None,
 ) -> None:
     """Main curses application loop.
 
@@ -59,6 +61,7 @@ def main_loop(
         stdscr: The curses standard screen from curses.wrapper().
         mode: Simulation mode (SANDBOX or SCENARIO).
         scenario: Optional scenario definition for SCENARIO mode.
+        config: Feature toggle configuration. Uses all-v2 defaults if None.
 
     Raises:
         TerminalTooSmall: If terminal is below minimum dimensions.
@@ -69,7 +72,7 @@ def main_loop(
     stdscr.timeout(100)  # 10 FPS frame pacing, non-blocking input
 
     # Create simulator at cold shutdown
-    sim = Simulator()
+    sim = Simulator(config=config)
     sim.sg_heat_fraction = 0.0  # Throttle starts closed -- operator must open it
 
     # Create event log
@@ -163,6 +166,7 @@ def main_loop(
 def run(
     mode: SimMode = SimMode.SANDBOX,
     scenario: ScenarioDefinition | None = None,
+    config: SimConfig | None = None,
 ) -> None:
     """Launch the SIMLAB terminal interface.
 
@@ -172,9 +176,10 @@ def run(
     Args:
         mode: Simulation mode (SANDBOX or SCENARIO).
         scenario: Optional scenario definition for SCENARIO mode.
+        config: Feature toggle configuration. Uses all-v2 defaults if None.
     """
     try:
-        curses.wrapper(partial(main_loop, mode=mode, scenario=scenario))
+        curses.wrapper(partial(main_loop, mode=mode, scenario=scenario, config=config))
     except TerminalTooSmall as e:
         print(
             f"Error: {e}",
