@@ -19,6 +19,7 @@ Key exports:
 """
 
 from simlab.physics.control_rods import ControlRodGroup
+from simlab.physics.samarium import samarium_reactivity
 from simlab.physics.xenon import xenon_reactivity
 from simlab.models.parameters import ReactorParams
 
@@ -54,11 +55,13 @@ def compute_reactivity(
     T_coolant: float,
     Xe_135: float,
     params: ReactorParams,
+    Sm_149: float = 0.0,
+    boron_ppm: float = 0.0,
 ) -> float:
     """Compute total reactivity from all contributions.
 
     Called at every RK4 sub-step. Sums rod worth, temperature feedback,
-    and xenon poisoning.
+    xenon poisoning, samarium poisoning, and boron worth.
 
     Args:
         rod1: Control rod group 1 (shutdown rods).
@@ -67,6 +70,8 @@ def compute_reactivity(
         T_coolant: Current coolant temperature (degC).
         Xe_135: Xenon-135 normalized concentration (0=none, 1=full-power equilibrium).
         params: Reactor parameters with feedback coefficients and reference temps.
+        Sm_149: Samarium-149 normalized concentration (default 0.0 for backward compat).
+        boron_ppm: Boron concentration in ppm (default 0.0 for backward compat).
 
     Returns:
         Total reactivity (dk/k).
@@ -85,7 +90,16 @@ def compute_reactivity(
     # Xenon-135 poisoning
     rho_xenon = xenon_reactivity(Xe_135, params)
 
-    return rho_core + rho_rod1 + rho_rod2 + rho_fuel + rho_mod + rho_xenon
+    # Samarium-149 poisoning
+    rho_samarium = samarium_reactivity(Sm_149, params)
+
+    # Boron reactivity (boron_worth_coeff defaults to 0.0 until Plan 02)
+    rho_boron = params.boron_worth_coeff * boron_ppm
+
+    return (
+        rho_core + rho_rod1 + rho_rod2 + rho_fuel + rho_mod
+        + rho_xenon + rho_samarium + rho_boron
+    )
 
 
 def reactivity_breakdown(
@@ -95,6 +109,8 @@ def reactivity_breakdown(
     T_coolant: float,
     Xe_135: float,
     params: ReactorParams,
+    Sm_149: float = 0.0,
+    boron_ppm: float = 0.0,
 ) -> dict[str, float]:
     """Return individual reactivity contributions for diagnostics.
 
@@ -108,9 +124,12 @@ def reactivity_breakdown(
         T_coolant: Current coolant temperature (degC).
         Xe_135: Xenon-135 normalized concentration (0=none, 1=full-power equilibrium).
         params: Reactor parameters with feedback coefficients and reference temps.
+        Sm_149: Samarium-149 normalized concentration (default 0.0 for backward compat).
+        boron_ppm: Boron concentration in ppm (default 0.0 for backward compat).
 
     Returns:
-        Dict with keys: core, rod1, rod2, doppler, moderator, xenon, total. All in dk/k.
+        Dict with keys: core, rod1, rod2, doppler, moderator, xenon, samarium,
+        boron, total. All in dk/k.
     """
     rho_core = params.core_excess
     rho_rod1 = rod1.get_worth()
@@ -118,8 +137,13 @@ def reactivity_breakdown(
     rho_fuel = params.alpha_fuel * (T_fuel - params.T_fuel_ref)
     rho_mod = params.alpha_mod * (T_coolant - params.T_cool_ref)
     rho_xenon = xenon_reactivity(Xe_135, params)
+    rho_samarium = samarium_reactivity(Sm_149, params)
+    rho_boron = params.boron_worth_coeff * boron_ppm
 
-    total = rho_core + rho_rod1 + rho_rod2 + rho_fuel + rho_mod + rho_xenon
+    total = (
+        rho_core + rho_rod1 + rho_rod2 + rho_fuel + rho_mod
+        + rho_xenon + rho_samarium + rho_boron
+    )
 
     return {
         "core": rho_core,
@@ -128,6 +152,8 @@ def reactivity_breakdown(
         "doppler": rho_fuel,
         "moderator": rho_mod,
         "xenon": rho_xenon,
+        "samarium": rho_samarium,
+        "boron": rho_boron,
         "total": total,
     }
 
@@ -214,6 +240,25 @@ if __name__ == "__main__":
     # Verify compute_reactivity matches breakdown total (with xenon)
     total_with_xe = compute_reactivity(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 1.0, params)
     assert abs(total_with_xe - bd5["total"]) < 1e-15, "compute_reactivity must match breakdown total with xenon"
+
+    # Case 6: Samarium at Sm_149=1.0 should add -700 pcm
+    print(f"\nCase 6: Samarium at full-power equilibrium (Sm_149=1.0)")
+    bd6 = reactivity_breakdown(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, Sm_149=1.0)
+    for k, v in bd6.items():
+        print(f"  {k:>12s}: {v:+.6f} dk/k ({to_pcm(v):+.1f} pcm)")
+    rho_sm = bd6["samarium"]
+    assert abs(to_pcm(rho_sm) - (-700.0)) < 1.0, f"Expected -700 pcm samarium, got {to_pcm(rho_sm):.1f}"
+    assert "samarium" in bd6, "Missing 'samarium' key in breakdown"
+    assert "boron" in bd6, "Missing 'boron' key in breakdown"
+    print(f"  Samarium at Sm=1.0: {to_pcm(rho_sm):+.1f} pcm (expected -700)")
+
+    # Case 7: Boron at 0 ppm should have zero effect (boron_worth_coeff defaults to 0.0)
+    assert bd6["boron"] == 0.0, f"Boron at 0 ppm should be 0, got {bd6['boron']}"
+    print(f"  Boron at 0 ppm: {to_pcm(bd6['boron']):+.1f} pcm (expected 0)")
+
+    # Verify compute_reactivity matches breakdown total (with samarium)
+    total_with_sm = compute_reactivity(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, Sm_149=1.0)
+    assert abs(total_with_sm - bd6["total"]) < 1e-15, "compute_reactivity must match breakdown total with samarium"
 
     print("  All assertions passed!")
     print(f"\n  to_pcm(0.0065) = {to_pcm(0.0065):.0f} pcm (expected 650)")
