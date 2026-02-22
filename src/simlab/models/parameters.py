@@ -23,10 +23,12 @@ from simlab.constants import (
     IR_UPPER,
     LAMBDA_I,
     LAMBDA_IODINE,
+    LAMBDA_PM149,
     LAMBDA_XENON,
     NUM_DECAY_GROUPS,
     PR_LOWER,
     PR_UPPER,
+    SM149_WORTH_FULL_POWER,
     SR_CPS_AT_SOURCE,
     SR_CPS_AT_UPPER,
     SR_LOWER,
@@ -175,6 +177,28 @@ class ReactorParams:
     Compresses xenon/iodine timescales without changing equilibrium values.
     60x compresses ~11hr xenon peak to ~11 minutes.
     """
+
+    # --- Samarium ---
+    lambda_Pm: float = LAMBDA_PM149
+    """Promethium-149 decay constant (1/s)."""
+
+    gamma_Pm_eff: float = LAMBDA_PM149
+    """Effective normalized Pm-149 production rate (1/s).
+    Calibrated so Pm_eq=1.0 at n=1.0: gamma_Pm_eff = lambda_Pm."""
+
+    sigma_Sm_eff: float = LAMBDA_PM149
+    """Effective Sm-149 neutron absorption rate (1/s).
+    Calibrated so Sm_eq=1.0 at n=1.0: sigma_Sm_eff = lambda_Pm.
+    (From dSm/dt=0: lambda_Pm * Pm_eq = sigma_Sm_eff * n * Sm_eq)"""
+
+    sm_worth_coefficient: float = SM149_WORTH_FULL_POWER
+    """Maps normalized Sm to dk/k. rho_samarium = -sm_worth_coefficient * Sm_149.
+    At equilibrium (Sm_149=1.0), rho_samarium = -0.007 dk/k = -700 pcm."""
+
+    samarium_speed: float = 360.0
+    """Magic samarium time scaler (default 360x).
+    Compresses Pm/Sm timescales without changing equilibrium values.
+    360x compresses ~500hr Sm equilibrium to ~1.4hr."""
 
     # --- Decay Heat ---
     n_decay_groups: int = NUM_DECAY_GROUPS
