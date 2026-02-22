@@ -5,17 +5,17 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 5: Theory Manual (v1.1 Documentation Suite)
+**Current focus:** Phase 6: Developer Manual (v1.1 Documentation Suite)
 
 ## Current Position
 
 Milestone: v1.1 Documentation Suite
-Phase: 5 of 8 (Theory Manual)
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-02-22 -- Completed 05-01-PLAN.md (foundational theory chapters)
+Phase: 6 of 8 (Developer Manual)
+Plan: 1 of 2 in current phase
+Status: In progress
+Last activity: 2026-02-22 -- Completed 06-01-PLAN.md (architecture, module reference, data flow)
 
-Progress: [██████████████░░░░░░] 70% (14/20 plans across all milestones)
+Progress: [███████████████░░░░░] 75% (15/20 plans across all milestones)
 
 ## Performance Metrics
 
@@ -34,6 +34,7 @@ Progress: [██████████████░░░░░░] 70% (14
 | 4 - Operations | 2 | 12min | 6min |
 
 | 5 - Theory Manual | 3 | 10min | 3min |
+| 6 - Developer Manual | 1 | 8min | 8min |
 
 *Updated after each plan completion*
 
@@ -53,6 +54,9 @@ Recent decisions affecting current work:
 - [05-03]: Coupling paths documented with ASCII flow diagram between all subsystems
 - [05-01]: End-of-section mapping tables for code traceability (equation -> function -> file)
 - [05-01]: Notation conventions table in README maps LaTeX symbols to code variable names
+- [06-01]: Module reference ordered by dependency (leaf modules first, top-level wiring last)
+- [06-01]: ASCII diagrams for component and coupling diagrams (matching theory manual style)
+- [06-01]: Self-test commands documented as primary validation mechanism (no formal test framework)
 
 ### Pending Todos
 
@@ -65,5 +69,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 05-01-PLAN.md -- Phase 5 (Theory Manual) all plans complete
+Stopped at: Completed 06-01-PLAN.md -- architecture, module reference, data flow docs
 Resume file: None

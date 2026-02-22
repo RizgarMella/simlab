@@ -24,13 +24,13 @@ Requirements for the documentation suite milestone. Each maps to roadmap phases.
 
 ### Developer Manual
 
-- [ ] **DEVL-01**: Developer manual provides high-level architecture overview with component diagram
-- [ ] **DEVL-02**: Developer manual documents each module with purpose, key classes/functions, and interfaces
-- [ ] **DEVL-03**: Developer manual documents data flow from physics engine through state update to terminal rendering
+- [x] **DEVL-01**: Developer manual provides high-level architecture overview with component diagram
+- [x] **DEVL-02**: Developer manual documents each module with purpose, key classes/functions, and interfaces
+- [x] **DEVL-03**: Developer manual documents data flow from physics engine through state update to terminal rendering
 - [ ] **DEVL-04**: Developer manual includes extension guide for adding new physics models
 - [ ] **DEVL-05**: Developer manual includes extension guide for adding new scenarios
 - [ ] **DEVL-06**: Developer manual includes extension guide for extending the terminal UI
-- [ ] **DEVL-07**: Developer manual includes build, install, and test instructions
+- [x] **DEVL-07**: Developer manual includes build, install, and test instructions
 
 ### User Manual
 
@@ -105,13 +105,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | THRY-10 | Phase 5 | Complete |
 | THRY-11 | Phase 5 | Complete |
 | THRY-12 | Phase 5 | Complete |
-| DEVL-01 | Phase 6 | Pending |
-| DEVL-02 | Phase 6 | Pending |
-| DEVL-03 | Phase 6 | Pending |
+| DEVL-01 | Phase 6 | Complete |
+| DEVL-02 | Phase 6 | Complete |
+| DEVL-03 | Phase 6 | Complete |
 | DEVL-04 | Phase 6 | Pending |
 | DEVL-05 | Phase 6 | Pending |
 | DEVL-06 | Phase 6 | Pending |
-| DEVL-07 | Phase 6 | Pending |
+| DEVL-07 | Phase 6 | Complete |
 | USER-01 | Phase 7 | Pending |
 | USER-02 | Phase 7 | Pending |
 | USER-03 | Phase 7 | Pending |

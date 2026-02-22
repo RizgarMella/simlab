@@ -56,11 +56,11 @@ Plans:
   2. Developer manual documents every module with its purpose, key classes/functions, interfaces, and the data flow from physics engine through state update to terminal rendering
   3. Developer manual provides step-by-step extension guides for adding new physics models, new scenarios, and new terminal UI elements
   4. Developer manual includes working build, install, and test instructions
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [x] 06-01-PLAN.md — Architecture overview, module reference, data flow, and build/install/test instructions
+- [ ] 06-02-PLAN.md — Extension guides for adding physics models, scenarios, and terminal UI elements
 
 ### Phase 7: User Manual
 **Goal**: A new user can install the simulator, learn all controls and displays, and successfully complete every scenario mission
@@ -104,6 +104,6 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 3. Terminal Interface | v1.0 | 3/3 | Complete | 2026-02-21 |
 | 4. Operations | v1.0 | 2/2 | Complete | 2026-02-22 |
 | 5. Theory Manual | v1.1 | Complete    | 2026-02-22 | 2026-02-22 |
-| 6. Developer Manual | v1.1 | 0/2 | Not started | - |
+| 6. Developer Manual | v1.1 | 1/2 | In progress | - |
 | 7. User Manual | v1.1 | 0/2 | Not started | - |
 | 8. Lesson Plans and Student Sheets | v1.1 | 0/2 | Not started | - |
