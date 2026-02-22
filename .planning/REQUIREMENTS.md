@@ -49,13 +49,13 @@ Requirements for the documentation suite milestone. Each maps to roadmap phases.
 
 - [x] **LSSN-01**: Instructor lesson plan for Experiment 1: Cold Startup to Full Power (objectives, theory background, expected results, discussion prompts)
 - [x] **LSSN-02**: Instructor lesson plan for Experiment 2: Xenon Transient & Power Recovery
-- [ ] **LSSN-03**: Instructor lesson plan for Experiment 3: Emergency Shutdown & Decay Heat
+- [x] **LSSN-03**: Instructor lesson plan for Experiment 3: Emergency Shutdown & Decay Heat
 
 ### Student Sheets
 
 - [x] **STUD-01**: Student lab sheet for Experiment 1: Cold Startup to Full Power (pre-lab questions, step-by-step procedure, data tables, analysis questions, post-lab discussion)
 - [x] **STUD-02**: Student lab sheet for Experiment 2: Xenon Transient & Power Recovery
-- [ ] **STUD-03**: Student lab sheet for Experiment 3: Emergency Shutdown & Decay Heat
+- [x] **STUD-03**: Student lab sheet for Experiment 3: Emergency Shutdown & Decay Heat
 
 ## v3 Requirements
 
@@ -124,10 +124,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | USER-10 | Phase 7 | Complete |
 | LSSN-01 | Phase 8 | Complete |
 | LSSN-02 | Phase 8 | Complete |
-| LSSN-03 | Phase 8 | Pending |
+| LSSN-03 | Phase 8 | Complete |
 | STUD-01 | Phase 8 | Complete |
 | STUD-02 | Phase 8 | Complete |
-| STUD-03 | Phase 8 | Pending |
+| STUD-03 | Phase 8 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 35 total
