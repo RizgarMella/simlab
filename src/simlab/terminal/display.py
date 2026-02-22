@@ -9,9 +9,9 @@ Screen regions (top to bottom):
     Power           - Log-scale power gauge, detector range readout
     Temperatures    - T_fuel, T_hot, T_cold, T_ave bar gauges, steam temp
     Rods            - Group 1 and Group 2 position gauges with step counts
-    Steam/Xenon     - Throttle gauge, xenon worth, decay heat
+    Systems         - Throttle, xenon worth, decay heat, boron, samarium
     Event Log       - Scrolling timestamped event messages
-    Key Legend      - Key bindings strip (placeholder for Plan 02)
+    Key Legend      - Key bindings strip
 
 Layout uses whitespace and alignment for separation -- no box-drawing
 characters. Uppercase headers for retro feel. Color for status indication.
@@ -56,7 +56,7 @@ from simlab.terminal.gauges import (
 # Minimum terminal dimensions
 # ---------------------------------------------------------------------------
 
-MIN_HEIGHT: int = 24
+MIN_HEIGHT: int = 26
 MIN_WIDTH: int = 80
 
 # ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ HEADER_H: int = 3
 POWER_H: int = 4
 TEMP_H: int = 5
 ROD_H: int = 4
-STEAM_XENON_H: int = 4
+STEAM_XENON_H: int = 6
 LEGEND_H: int = 2
 
 # Minimum space for event log (remaining rows)
@@ -397,31 +397,36 @@ def _render_steam_xenon(
     throttle_pct: float,
     xenon_worth_pcm: float,
     decay_heat_pct: float,
+    boron_ppm: float,
+    boron_worth_pcm: float,
+    boron_active: bool,
+    samarium_worth_pcm: float,
 ) -> None:
-    """Render the steam/xenon region: throttle gauge, xenon worth, decay heat.
+    """Render the systems region: throttle, xenon, decay heat, boron, samarium.
 
     DISP-05: Throttle position gauge.
     Xenon worth in pcm with color thresholds.
     Decay heat as percentage.
+    Boron PPM and worth with active-change highlighting.
+    Samarium worth in pcm.
     """
     win.erase()
     _, width = win.getmaxyx()
     header_attr = curses.color_pair(HEADER) | curses.A_BOLD
 
     try:
-        win.addnstr(0, 1, "STEAM / XENON / DECAY HEAT", width - 2, header_attr)
+        win.addnstr(0, 1, "SYSTEMS", width - 2, header_attr)
     except curses.error:
         pass
 
     bar_w = min(BAR_WIDTH, width - LABEL_WIDTH - 20)
 
-    # Throttle position (0-100%)
+    # Row 1: Throttle position (0-100%)
     throttle_color = curses.color_pair(NORMAL)
     draw_bar(win, 1, 1, "THROTTLE", throttle_pct, 100.0, bar_w, throttle_color,
              f"{throttle_pct:5.1f} %")
 
-    # Xenon worth (pcm, negative value) -- warn at -2000, alarm at -3000
-    # Note: xenon_worth_pcm is negative, so we compare with abs value
+    # Row 2: Xenon worth (pcm, negative value) -- warn at -2000, alarm at -3000
     abs_xe = abs(xenon_worth_pcm)
     if abs_xe >= 3000.0:
         xe_color = curses.color_pair(ALARM) | curses.A_BOLD
@@ -431,9 +436,23 @@ def _render_steam_xenon(
         xe_color = curses.color_pair(NORMAL)
     draw_value(win, 2, 1, "XENON WORTH", xenon_worth_pcm, "{:+8.1f} PCM", xe_color)
 
-    # Decay heat (%)
+    # Row 3: Decay heat (%)
     dh_attr = curses.color_pair(DEFAULT)
     draw_value(win, 3, 1, "DECAY HEAT", decay_heat_pct, "{:6.2f} %", dh_attr)
+
+    # Row 4: Boron (PPM + worth in pcm, WARNING color when actively changing)
+    boron_attr = curses.color_pair(WARNING) if boron_active else curses.color_pair(NORMAL)
+    boron_label = f"{'BORON':>{LABEL_WIDTH}s}"
+    boron_val = f" {boron_ppm:6.0f} PPM  {boron_worth_pcm:+8.0f} PCM"
+    try:
+        win.addnstr(4, 1, boron_label, LABEL_WIDTH, boron_attr)
+        win.addnstr(4, 1 + LABEL_WIDTH, boron_val, width - LABEL_WIDTH - 2, boron_attr)
+    except curses.error:
+        pass
+
+    # Row 5: Samarium worth (pcm)
+    sm_attr = curses.color_pair(NORMAL)
+    draw_value(win, 5, 1, "SAMARIUM", samarium_worth_pcm, "{:+8.1f} PCM", sm_attr)
 
     win.noutrefresh()
 
@@ -546,6 +565,14 @@ def render_frame(
     # Decay heat (percentage)
     decay_heat_pct = sim.get_decay_heat_fraction() * 100.0
 
+    # Boron
+    boron_ppm = sim.boron_ppm
+    boron_worth_pcm = to_pcm(sim.get_boron_worth())
+    boron_active = sim.boron_rate != 0.0
+
+    # Samarium worth
+    samarium_worth_pcm = to_pcm(sim.get_samarium_worth())
+
     # Time
     sim_time = state.sim_time
     time_warp = sim.time_warp
@@ -557,7 +584,8 @@ def render_frame(
     _render_rods(layout.rod_win, rod1_pos, rod1_total, rod1_scrammed,
                  rod2_pos, rod2_total, rod2_scrammed)
     _render_steam_xenon(layout.steam_xenon_win, throttle_pct, xenon_worth_pcm,
-                        decay_heat_pct)
+                        decay_heat_pct, boron_ppm, boron_worth_pcm, boron_active,
+                        samarium_worth_pcm)
     _render_event_log(layout.event_win, event_log)
     _render_legend(layout.legend_win)
 
