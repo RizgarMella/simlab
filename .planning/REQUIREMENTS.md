@@ -39,11 +39,11 @@ Requirements for the documentation suite milestone. Each maps to roadmap phases.
 - [ ] **USER-03**: User manual explains all display elements (gauges, indicators, status fields)
 - [ ] **USER-04**: User manual documents sandbox mode operation
 - [ ] **USER-05**: User manual documents scenario mode and mission selection
-- [ ] **USER-06**: User manual includes detailed Scenario 1: Startup to Power walkthrough
-- [ ] **USER-07**: User manual includes detailed Scenario 2: Xenon Transient walkthrough
-- [ ] **USER-08**: User manual includes detailed Scenario 3: Emergency Shutdown walkthrough
+- [x] **USER-06**: User manual includes detailed Scenario 1: Startup to Power walkthrough
+- [x] **USER-07**: User manual includes detailed Scenario 2: Xenon Transient walkthrough
+- [x] **USER-08**: User manual includes detailed Scenario 3: Emergency Shutdown walkthrough
 - [ ] **USER-09**: User manual documents time warp controls and behavior
-- [ ] **USER-10**: User manual includes troubleshooting and common issues section
+- [x] **USER-10**: User manual includes troubleshooting and common issues section
 
 ### Lesson Plans
 
@@ -117,11 +117,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | USER-03 | Phase 7 | Pending |
 | USER-04 | Phase 7 | Pending |
 | USER-05 | Phase 7 | Pending |
-| USER-06 | Phase 7 | Pending |
-| USER-07 | Phase 7 | Pending |
-| USER-08 | Phase 7 | Pending |
+| USER-06 | Phase 7 | Complete |
+| USER-07 | Phase 7 | Complete |
+| USER-08 | Phase 7 | Complete |
 | USER-09 | Phase 7 | Pending |
-| USER-10 | Phase 7 | Pending |
+| USER-10 | Phase 7 | Complete |
 | LSSN-01 | Phase 8 | Pending |
 | LSSN-02 | Phase 8 | Pending |
 | LSSN-03 | Phase 8 | Pending |

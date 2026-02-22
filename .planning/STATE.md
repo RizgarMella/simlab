@@ -5,17 +5,17 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 6: Developer Manual (v1.1 Documentation Suite)
+**Current focus:** Phase 7: User Manual (v1.1 Documentation Suite)
 
 ## Current Position
 
 Milestone: v1.1 Documentation Suite
-Phase: 6 of 8 (Developer Manual) -- COMPLETE
+Phase: 7 of 8 (User Manual)
 Plan: 2 of 2 in current phase
-Status: Phase complete
-Last activity: 2026-02-22 -- Completed 06-02-PLAN.md (extension guides)
+Status: Executing
+Last activity: 2026-02-22 -- Completed 07-01-PLAN.md (user manual foundation chapters 1-4)
 
-Progress: [████████████████░░░░] 80% (16/20 plans across all milestones)
+Progress: [█████████████████░░░] 85% (17/20 plans across all milestones)
 
 ## Performance Metrics
 
@@ -35,8 +35,10 @@ Progress: [████████████████░░░░] 80% (16
 
 | 5 - Theory Manual | 3 | 10min | 3min |
 | 6 - Developer Manual | 2 | 13min | 7min |
+| 7 - User Manual | 2 | 9min | 5min |
 
 *Updated after each plan completion*
+| Phase 07 P02 | 4min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -60,6 +62,13 @@ Recent decisions affecting current work:
 - [06-02]: Samarium-149 used as worked example for physics extension (realistic fission product, different behavior from Xe-135)
 - [06-02]: Load Following used as worked example for scenario extension (intermediate complexity, requires operator skill)
 - [06-02]: Terminal UI guide split into three sub-guides (gauge, region, key binding) matching different extension scales
+- [07-01]: Chapter structure mirrors developer and theory manual style for consistency across documentation suite
+- [07-01]: Controls and display references sourced directly from source code (KEY_MAP, render functions) for accuracy
+- [07-01]: Scenario details sourced from actual scenario class implementations (objective text, success/fail conditions)
+- [07-02]: All scenario numerical values sourced directly from Python source code for accuracy
+- [07-02]: Troubleshooting organized into 4 categories (terminal, installation, simulation, scenario) with 17 entries
+- [07-02]: Xenon Transient chapter includes physics background; Emergency Shutdown includes decay heat table
+- [Phase 07]: All scenario numerical values sourced directly from Python source code for accuracy
 
 ### Pending Todos
 
@@ -72,5 +81,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 06-02-PLAN.md -- extension guides (physics, scenarios, terminal UI)
+Stopped at: Completed 07-01-PLAN.md -- user manual foundation (README, installation, controls, display, modes)
 Resume file: None

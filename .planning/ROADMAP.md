@@ -72,11 +72,11 @@ Plans:
   3. User manual documents sandbox mode, scenario mode, time warp controls, and mode selection
   4. User manual includes detailed step-by-step walkthroughs for all three scenarios (Startup to Power, Xenon Transient, Emergency Shutdown) with expected behaviors at each step
   5. User manual includes a troubleshooting section covering common issues
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [ ] 07-01-PLAN.md — Installation, quick start, keyboard controls reference, display elements reference, operating modes
+- [ ] 07-02-PLAN.md — Scenario walkthroughs (Startup to Power, Xenon Transient, Emergency Shutdown) and troubleshooting
 
 ### Phase 8: Lesson Plans and Student Sheets
 **Goal**: An instructor can run three complete reactor lab experiments using the simulator, and students can follow structured lab sheets with pre-lab, procedure, data collection, and analysis
