@@ -179,6 +179,12 @@ Use these questions to guide post-lab discussion:
 | **Analysis** | Xenon transient plotted accurately; quantitative comparison of buildup vs. decay phases; insightful discussion of compensation strategy | Xenon trend described qualitatively; basic analysis of rod adjustments | Minimal analysis; did not connect observations to xenon physics |
 | **Post-Lab** | Connects experiment to real-world PWR operations; discusses limitations and extensions | Provides reasonable answers to discussion prompts | Does not engage with broader implications |
 
+## References
+
+- [Theory Manual -- Chapter 6: Xenon-Iodine Dynamics](../theory/06-xenon-iodine.md)
+- [User Manual -- Chapter 2: Keyboard Controls Reference](../user/02-controls.md)
+- [User Manual -- Chapter 6: Scenario 2 -- Xenon Transient](../user/06-xenon-transient.md)
+
 ## Navigation
 
 *Previous: [Experiment 1: Cold Startup to Full Power](lesson-01-startup-to-power.md) | Next: [Experiment 3: Emergency Shutdown and Decay Heat](lesson-03-emergency-shutdown.md)*
