@@ -11,16 +11,16 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v2.0 Advanced Reactor Systems
 Phase: 9 of 13 (Reactor Physics and Feature Toggle)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: Executing
-Last activity: 2026-02-22 -- Completed 09-01-PLAN.md
+Last activity: 2026-02-22 -- Completed 09-02-PLAN.md
 
-Progress: [████████████████░░░░░░░░] 68% (23/? plans -- v2.0 plans TBD)
+Progress: [█████████████████░░░░░░░] 70% (24/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 23 (v1.0: 11, v1.1: 11, v2.0: 1)
+- Total plans completed: 24 (v1.0: 11, v1.1: 11, v2.0: 2)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -36,7 +36,7 @@ Progress: [████████████████░░░░░░░
 | 6 - Developer Manual | 2 | 13min | 7min |
 | 7 - User Manual | 3 | 10min | 3min |
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
-| 9 - Reactor Physics & Feature Toggle | 1/3 | 8min | 8min |
+| 9 - Reactor Physics & Feature Toggle | 2/3 | 15min | 8min |
 
 ## Accumulated Context
 
@@ -52,8 +52,10 @@ Key context for v2.0:
 - ODE vector appends only (y[15]=Pm_149, y[16]=Sm_149), existing indices untouched
 - Pressurizer is auxiliary state (outside RK4), not ODE-coupled
 - samarium_speed defaults to 360x (vs xenon 60x) due to longer timescale
-- boron_worth_coeff=0.0 placeholder until Plan 02 configures actual value
+- boron_worth_coeff=-1.0e-4 (-10 pcm/ppm), configured in Plan 02 with 800 ppm initial
+- Boron is auxiliary state (pre-RK4), not ODE-coupled -- asymmetric rates (10/5 ppm/min borate/dilute)
 - New reactivity params use keyword args with defaults for backward compatibility
+- SYSTEMS display region: 6 rows (throttle, xenon, decay heat, boron, samarium), MIN_HEIGHT=26
 
 ### Pending Todos
 
@@ -67,5 +69,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 09-01-PLAN.md (samarium physics and ODE vector expansion)
+Stopped at: Completed 09-02-PLAN.md (boron concentration control and terminal display)
 Resume file: None

@@ -9,9 +9,9 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 ### Reactor Physics
 
-- [ ] **PHYS-01**: Operator can command boration (add boron to primary coolant) to insert negative reactivity at a configurable rate
-- [ ] **PHYS-02**: Operator can command dilution (remove boron from primary coolant) to insert positive reactivity at a configurable rate
-- [ ] **PHYS-03**: Boron concentration contributes to total reactivity proportional to ppm with configurable worth coefficient
+- [x] **PHYS-01**: Operator can command boration (add boron to primary coolant) to insert negative reactivity at a configurable rate
+- [x] **PHYS-02**: Operator can command dilution (remove boron from primary coolant) to insert positive reactivity at a configurable rate
+- [x] **PHYS-03**: Boron concentration contributes to total reactivity proportional to ppm with configurable worth coefficient
 - [x] **PHYS-04**: Samarium-149 and Promethium-149 concentrations evolve via Bateman equations coupled to neutron population
 - [x] **PHYS-05**: Samarium-149 equilibrium worth is independent of power level (unlike xenon)
 - [x] **PHYS-06**: Samarium-149 builds up monotonically after shutdown (no peak-then-decay like xenon)
@@ -97,9 +97,9 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PHYS-01 | Phase 9 | Pending |
-| PHYS-02 | Phase 9 | Pending |
-| PHYS-03 | Phase 9 | Pending |
+| PHYS-01 | Phase 9 | Complete |
+| PHYS-02 | Phase 9 | Complete |
+| PHYS-03 | Phase 9 | Complete |
 | PHYS-04 | Phase 9 | Complete |
 | PHYS-05 | Phase 9 | Complete |
 | PHYS-06 | Phase 9 | Complete |
