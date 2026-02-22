@@ -200,6 +200,12 @@ class ReactorParams:
     Compresses Pm/Sm timescales without changing equilibrium values.
     360x compresses ~500hr Sm equilibrium to ~1.4hr."""
 
+    # --- Boron (placeholder, properly configured in Plan 02) ---
+    boron_worth_coeff: float = 0.0
+    """Boron reactivity worth coefficient (dk/k per ppm).
+    Default 0.0: boron has zero effect until Plan 02 configures it.
+    Typical value: -1.0e-4 dk/k per ppm (-10 pcm/ppm)."""
+
     # --- Decay Heat ---
     n_decay_groups: int = NUM_DECAY_GROUPS
     """Number of decay heat exponential groups."""

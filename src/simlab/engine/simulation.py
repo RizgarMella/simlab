@@ -1,9 +1,10 @@
 """Coupled ODE system and real-time simulation loop.
 
 Wires all physics modules (neutronics, thermal, control rods, reactivity,
-steam generator, xenon/iodine, and decay heat) into a single 15-element
-state vector integrated by RK4. The simulation loop implements the
-"Fix Your Timestep" accumulator pattern for frame-rate-independent physics.
+steam generator, xenon/iodine, samarium/promethium, and decay heat) into a
+single 17-element state vector integrated by RK4. The simulation loop
+implements the "Fix Your Timestep" accumulator pattern for frame-rate-
+independent physics.
 
 The state vector layout:
     y[0]     = n           neutron population (normalized)
@@ -14,6 +15,8 @@ The state vector layout:
     y[10]    = I_135       iodine-135 normalized concentration
     y[11]    = Xe_135      xenon-135 normalized concentration
     y[12:15] = D[1..3]     decay heat group inventories (normalized)
+    y[15]    = Pm_149      promethium-149 normalized concentration
+    y[16]    = Sm_149      samarium-149 normalized concentration
 
 Key concepts:
     - coupled_derivatives: single function computing dy/dt for the full system
@@ -23,11 +26,14 @@ Key concepts:
     - Neutron clamping: n >= 1e-15 after each step (prevents negative values)
     - Rod SCRAM updates happen BEFORE each RK4 step
     - Xenon speed: magic time scaler compresses xenon transient timescales
+    - Samarium speed: magic time scaler compresses samarium transient timescales
 
 Coupling paths:
     - Xe_135 -> compute_reactivity: xenon poisoning affects reactivity
+    - Sm_149 -> compute_reactivity: samarium poisoning affects reactivity
     - decay_heat -> thermal_derivatives: Q_decay adds to fission heat in fuel node
     - n -> xenon_derivatives: fission rate drives iodine/xenon production
+    - n -> samarium_derivatives: fission rate drives promethium/samarium production
     - n -> decay_heat_derivatives: fission rate drives decay heat accumulation
 
 Exports:
@@ -48,6 +54,7 @@ from simlab.physics.control_rods import ControlRodGroup, integral_worth
 from simlab.physics.decay_heat import decay_heat_derivatives, total_decay_heat_fraction
 from simlab.physics.neutronics import neutronics_derivatives, precursor_equilibrium
 from simlab.physics.reactivity import compute_reactivity, reactivity_breakdown
+from simlab.physics.samarium import samarium_derivatives, samarium_reactivity
 from simlab.physics.steam_generator import sg_heat_removal
 from simlab.physics.thermal import thermal_derivatives
 from simlab.physics.xenon import xenon_derivatives, xenon_reactivity
@@ -67,6 +74,8 @@ class SimContext:
         rod2: Control rod group 2 (regulating rods).
         sg_heat_fraction: Fraction of SG heat removal active (0.0 to 1.0).
         xenon_speed: Magic xenon time scaler (1=real-time, 60=compress to minutes).
+        samarium_speed: Magic samarium time scaler (1=real-time, 360=compress).
+        boron_ppm: Current boron concentration (ppm). Auxiliary state, not ODE-coupled.
     """
 
     params: ReactorParams
@@ -74,6 +83,8 @@ class SimContext:
     rod2: ControlRodGroup
     sg_heat_fraction: float = 1.0
     xenon_speed: float = 60.0
+    samarium_speed: float = 360.0
+    boron_ppm: float = 0.0
 
 
 def coupled_derivatives(
@@ -85,32 +96,34 @@ def coupled_derivatives(
 
     This is the right-hand side function f(t, y, ctx) for the RK4 integrator.
     It wires together neutronics, thermal, steam generator, xenon/iodine,
-    and decay heat physics into a single 15-element derivative vector.
+    samarium/promethium, and decay heat physics into a single 17-element
+    derivative vector.
 
     The coupling path:
-        1. Unpack 15-element state vector into physical variables
-        2. Compute reactivity from rod positions, temperature feedback, and xenon
+        1. Unpack 17-element state vector into physical variables
+        2. Compute reactivity from rod positions, temperature feedback, xenon, samarium, boron
         3. Compute neutronics derivatives (dn/dt, dC/dt) using reactivity
         4. Compute xenon/iodine derivatives (dI/dt, dXe/dt) driven by power
-        5. Compute decay heat derivatives (dD/dt) driven by power
-        6. Compute total decay heat power from decay heat groups
-        7. Compute SG heat removal from hot leg temperature
-        8. Compute thermal derivatives (dTf/dt, dTh/dt, dTc/dt) with fission + decay heat
-        9. Pack derivatives back into 15-element vector
+        5. Compute samarium/promethium derivatives (dPm/dt, dSm/dt) driven by power
+        6. Compute decay heat derivatives (dD/dt) driven by power
+        7. Compute total decay heat power from decay heat groups
+        8. Compute SG heat removal from hot leg temperature
+        9. Compute thermal derivatives (dTf/dt, dTh/dt, dTc/dt) with fission + decay heat
+       10. Pack derivatives back into 17-element vector
 
     Args:
         t: Current simulation time (s). Not used directly but required by RK4.
-        y: 15-element state vector
-           [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3].
-        sim_context: SimContext with params, rod groups, SG fraction, xenon speed.
+        y: 17-element state vector
+           [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3, Pm_149, Sm_149].
+        sim_context: SimContext with params, rod groups, SG fraction, xenon/samarium speed.
 
     Returns:
-        15-element derivative vector
-        [dn/dt, dC1..dC6, dTf/dt, dTh/dt, dTc/dt, dI/dt, dXe/dt, dD1..dD3].
+        17-element derivative vector
+        [dn/dt, dC1..dC6, dTf/dt, dTh/dt, dTc/dt, dI/dt, dXe/dt, dD1..dD3, dPm/dt, dSm/dt].
     """
     params = sim_context.params
 
-    # Unpack state vector
+    # Unpack state vector -- ALL 17 elements
     n = y[0]
     precursors = y[1:7]
     T_fuel = y[7]
@@ -119,11 +132,14 @@ def coupled_derivatives(
     I_135 = y[10]
     Xe_135 = y[11]
     decay_groups = y[12 : 12 + params.n_decay_groups]
+    Pm_149 = y[15]
+    Sm_149 = y[16]
     T_ave = (T_hot + T_cold) / 2.0
 
-    # Compute total reactivity from rod positions + temperature feedback + xenon
+    # Compute total reactivity (includes samarium + boron)
     rho = compute_reactivity(
-        sim_context.rod1, sim_context.rod2, T_fuel, T_ave, Xe_135, params
+        sim_context.rod1, sim_context.rod2, T_fuel, T_ave, Xe_135, params,
+        Sm_149=Sm_149, boron_ppm=sim_context.boron_ppm,
     )
 
     # Neutronics: point kinetics with 6 delayed groups
@@ -132,6 +148,11 @@ def coupled_derivatives(
     # Xenon/Iodine: coupled Bateman equations with magic time scaler
     dI_dt, dXe_dt = xenon_derivatives(
         n, I_135, Xe_135, params, sim_context.xenon_speed
+    )
+
+    # Samarium/Promethium: coupled Bateman equations with magic time scaler
+    dPm_dt, dSm_dt = samarium_derivatives(
+        n, Pm_149, Sm_149, params, sim_context.samarium_speed
     )
 
     # Decay heat: 3-group exponential model
@@ -150,8 +171,11 @@ def coupled_derivatives(
         n, T_fuel, T_hot, T_cold, Q_sg, Q_decay, params
     )
 
-    # Pack into 15-element derivative vector
-    return [dn_dt] + dC_dt + [dTf_dt, dTh_dt, dTc_dt] + [dI_dt, dXe_dt] + dD_dt
+    # Pack into 17-element derivative vector
+    return (
+        [dn_dt] + dC_dt + [dTf_dt, dTh_dt, dTc_dt]
+        + [dI_dt, dXe_dt] + dD_dt + [dPm_dt, dSm_dt]
+    )
 
 
 class Simulator:
@@ -171,12 +195,13 @@ class Simulator:
 
     Attributes:
         state: Current ReactorState (neutron pop, precursors, temperatures,
-               xenon/iodine, decay heat groups).
+               xenon/iodine, samarium/promethium, decay heat groups).
         rod1: Control rod group 1 (shutdown, 8000 pcm total worth).
         rod2: Control rod group 2 (regulating, 1000 pcm total worth).
         params: ReactorParams with all physical constants.
         time_warp: Simulation speed multiplier (1, 10, or 100).
         xenon_speed: Magic xenon time scaler (1=real-time, 60=compress).
+        samarium_speed: Magic samarium time scaler (1=real-time, 360=compress).
         sg_heat_fraction: Fraction of SG cooling active (0.0 to 1.0).
         running: Whether simulation is active.
         dt: Fixed physics timestep (s).
@@ -216,6 +241,7 @@ class Simulator:
         self.sg_heat_fraction: float = 1.0
         self.time_warp: int = 1
         self.xenon_speed: float = 60.0
+        self.samarium_speed: float = 360.0
         self.dt: float = DEFAULT_DT
         self.accumulator: float = 0.0
         self.running: bool = True
@@ -227,6 +253,8 @@ class Simulator:
             rod2=self.rod2,
             sg_heat_fraction=self.sg_heat_fraction,
             xenon_speed=self.xenon_speed,
+            samarium_speed=self.samarium_speed,
+            boron_ppm=0.0,
         )
 
     def _compute_substeps(self) -> int:
@@ -245,7 +273,8 @@ class Simulator:
         T_ave = (self.state.T_hot + self.state.T_cold) / 2.0
         rho = compute_reactivity(
             self.rod1, self.rod2, self.state.T_fuel, T_ave,
-            self.state.Xe_135, self.params
+            self.state.Xe_135, self.params,
+            Sm_149=self.state.Sm_149, boron_ppm=0.0,
         )
         eigenvalue = abs(rho - self.params.beta_total) / self.params.Lambda
         # RK4 stability limit on real axis: dt * eigenvalue < 2.785
@@ -286,9 +315,10 @@ class Simulator:
             self.rod1.update_scram(self.dt)
             self.rod2.update_scram(self.dt)
 
-            # Update sim_context with current sg_heat_fraction and xenon_speed
+            # Update sim_context with current sg_heat_fraction and speed scalers
             self.sim_context.sg_heat_fraction = self.sg_heat_fraction
             self.sim_context.xenon_speed = self.xenon_speed
+            self.sim_context.samarium_speed = self.samarium_speed
 
             # Determine sub-step count for stability
             n_sub = self._compute_substeps()
@@ -338,26 +368,27 @@ class Simulator:
         """Return breakdown of individual reactivity contributions.
 
         Returns:
-            Dict with keys: core, rod1, rod2, doppler, moderator, xenon, total.
-            All values in dk/k.
+            Dict with keys: core, rod1, rod2, doppler, moderator, xenon,
+            samarium, boron, total. All values in dk/k.
         """
         T_ave = (self.state.T_hot + self.state.T_cold) / 2.0
         return reactivity_breakdown(
             self.rod1, self.rod2, self.state.T_fuel, T_ave,
-            self.state.Xe_135, self.params
+            self.state.Xe_135, self.params,
+            Sm_149=self.state.Sm_149, boron_ppm=0.0,
         )
 
     def initialize_at_power(self, power_fraction: float) -> None:
         """Reset the simulator to steady-state at the given power level.
 
         Sets reactor state to thermal and neutronic equilibrium, including
-        xenon/iodine and decay heat at equilibrium.
+        xenon/iodine, samarium/promethium, and decay heat at equilibrium.
         Adjusts rod positions so that total reactivity is approximately zero
-        (rod worth balances core_excess + temperature feedback + xenon).
+        (rod worth balances core_excess + temperature feedback + xenon + samarium).
 
         At steady state, rho = 0 requires:
-            core_excess + rod1_worth + rod2_worth + feedback + rho_xenon = 0
-            rod_worth_needed = -(core_excess + feedback + rho_xenon)
+            core_excess + rod_worth + feedback + rho_xenon + rho_samarium = 0
+            rod_worth_needed = -(core_excess + feedback + rho_xenon + rho_samarium)
 
         Strategy: Withdraw rod1 fully (228 steps) providing its full worth
         (8000 pcm). Then set rod2 at the position where total rho ~ 0.
@@ -367,7 +398,7 @@ class Simulator:
             power_fraction: Target power level (0.0 to 1.0).
         """
         # Reset state to steady-state thermal equilibrium
-        # (steady_state already sets xenon/iodine and decay heat at equilibrium)
+        # (steady_state already sets xenon/iodine, samarium, and decay heat at equilibrium)
         self.state = ReactorState.steady_state(power_fraction, self.params)
 
         # Compute temperature feedback at this power level
@@ -379,10 +410,13 @@ class Simulator:
         # Xenon reactivity at equilibrium
         rho_xenon = xenon_reactivity(self.state.Xe_135, self.params)
 
+        # Samarium reactivity at equilibrium
+        rho_samarium = samarium_reactivity(self.state.Sm_149, self.params)
+
         # Required total rod worth to achieve rho=0:
-        # core_excess + rod_worth + feedback + rho_xenon = 0
-        # rod_worth = -(core_excess + feedback + rho_xenon)
-        required_worth = -(self.params.core_excess + total_feedback + rho_xenon)
+        # core_excess + rod_worth + feedback + rho_xenon + rho_samarium = 0
+        # rod_worth = -(core_excess + feedback + rho_xenon + rho_samarium)
+        required_worth = -(self.params.core_excess + total_feedback + rho_xenon + rho_samarium)
 
         # Strategy: find rod1 position that provides required_worth.
         # Rod2 stays at 0 for simplicity. If rod1 alone can't provide
@@ -446,6 +480,8 @@ class Simulator:
             rod2=self.rod2,
             sg_heat_fraction=self.sg_heat_fraction,
             xenon_speed=self.xenon_speed,
+            samarium_speed=self.samarium_speed,
+            boron_ppm=0.0,
         )
 
     def set_xenon_speed(self, factor: float) -> None:
@@ -467,6 +503,25 @@ class Simulator:
             rho_xenon in dk/k (always negative or zero).
         """
         return xenon_reactivity(self.state.Xe_135, self.params)
+
+    def get_samarium_worth(self) -> float:
+        """Return current samarium reactivity in dk/k.
+
+        Returns:
+            rho_samarium in dk/k (always negative or zero).
+        """
+        return samarium_reactivity(self.state.Sm_149, self.params)
+
+    def set_samarium_speed(self, factor: float) -> None:
+        """Set the magic samarium time scaler.
+
+        Compresses samarium/promethium transient timescales without changing
+        equilibrium concentrations.
+
+        Args:
+            factor: Speed factor (1=real-time, 360=compress ~500hr to ~1.4hr).
+        """
+        self.samarium_speed = factor
 
     def get_decay_heat_fraction(self) -> float:
         """Return current decay heat as fraction of rated power.

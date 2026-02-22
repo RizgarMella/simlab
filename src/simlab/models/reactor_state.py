@@ -9,6 +9,8 @@ The state vector contains all variables integrated by the ODE solver:
   y[10]   = I_135       iodine-135 normalized concentration
   y[11]   = Xe_135      xenon-135 normalized concentration
   y[12:15] = D[1..3]    decay heat group inventories (normalized)
+  y[15]   = Pm_149      promethium-149 normalized concentration
+  y[16]   = Sm_149      samarium-149 normalized concentration
 
 sim_time is tracked separately (not part of the ODE state vector).
 """
@@ -18,11 +20,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from simlab.models.parameters import ReactorParams
+from simlab.physics.samarium import samarium_equilibrium
 
 
 @dataclass
 class ReactorState:
     """Complete dynamic state of the reactor at a single point in time.
+
+    The ODE state vector is 17 elements:
+      y[0]=n, y[1:7]=C[1..6], y[7]=T_fuel, y[8]=T_hot, y[9]=T_cold,
+      y[10]=I_135, y[11]=Xe_135, y[12:15]=D[1..3], y[15]=Pm_149, y[16]=Sm_149
 
     Attributes:
         n: Neutron population normalized to rated power.
@@ -34,6 +41,8 @@ class ReactorState:
         I_135: Iodine-135 normalized concentration. 1.0 at full-power equilibrium.
         Xe_135: Xenon-135 normalized concentration. 1.0 at full-power equilibrium.
         decay_groups: Decay heat group inventories (normalized). One per group.
+        Pm_149: Promethium-149 normalized concentration. 1.0 at full-power equilibrium.
+        Sm_149: Samarium-149 normalized concentration. 1.0 at any-power equilibrium.
         sim_time: Simulation clock time (s). Not part of ODE state vector.
     """
 
@@ -45,14 +54,16 @@ class ReactorState:
     I_135: float = 0.0
     Xe_135: float = 0.0
     decay_groups: list[float] = field(default_factory=lambda: [0.0] * 3)
+    Pm_149: float = 0.0
+    Sm_149: float = 0.0
     sim_time: float = 0.0
 
     def to_vector(self) -> list[float]:
         """Pack state into a flat list for the ODE solver.
 
         Returns:
-            15-element list:
-              [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3]
+            17-element list:
+              [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3, Pm_149, Sm_149]
             sim_time is excluded (not an ODE variable).
         """
         return (
@@ -61,6 +72,7 @@ class ReactorState:
             + [self.T_fuel, self.T_hot, self.T_cold]
             + [self.I_135, self.Xe_135]
             + list(self.decay_groups)
+            + [self.Pm_149, self.Sm_149]
         )
 
     @classmethod
@@ -70,11 +82,11 @@ class ReactorState:
         sim_time: float = 0.0,
         n_decay_groups: int = 3,
     ) -> ReactorState:
-        """Unpack a flat 15-element vector back into a ReactorState.
+        """Unpack a flat 17-element vector back into a ReactorState.
 
         Args:
-            vec: 15-element list
-              [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3].
+            vec: 17-element list
+              [n, C1..C6, T_fuel, T_hot, T_cold, I_135, Xe_135, D1..D3, Pm_149, Sm_149].
             sim_time: Current simulation time (s).
             n_decay_groups: Number of decay heat groups (default 3).
 
@@ -90,6 +102,8 @@ class ReactorState:
             I_135=vec[10],
             Xe_135=vec[11],
             decay_groups=list(vec[12 : 12 + n_decay_groups]),
+            Pm_149=vec[15],
+            Sm_149=vec[16],
             sim_time=sim_time,
         )
 
@@ -134,6 +148,8 @@ class ReactorState:
             I_135=0.0,
             Xe_135=0.0,
             decay_groups=[0.0] * params.n_decay_groups,
+            Pm_149=0.0,
+            Sm_149=0.0,
             sim_time=0.0,
         )
 
@@ -186,6 +202,8 @@ class ReactorState:
                 I_135=0.0,
                 Xe_135=0.0,
                 decay_groups=[0.0] * params.n_decay_groups,
+                Pm_149=0.0,
+                Sm_149=0.0,
                 sim_time=0.0,
             )
 
@@ -220,6 +238,9 @@ class ReactorState:
             for i in range(params.n_decay_groups)
         ]
 
+        # Samarium/Promethium equilibrium (infinite prior operation at this power)
+        Pm_eq, Sm_eq = samarium_equilibrium(n, params)
+
         return cls(
             n=n,
             precursors=precursors,
@@ -229,6 +250,8 @@ class ReactorState:
             I_135=I_eq,
             Xe_135=Xe_eq,
             decay_groups=decay_eq,
+            Pm_149=Pm_eq,
+            Sm_149=Sm_eq,
             sim_time=0.0,
         )
 
