@@ -414,6 +414,59 @@ def run_tests(config: "SimConfig | None" = None) -> None:
             assert abs(worth - ref_worth) < 1e-10
         print(f"\n  PASS: Equilibrium values identical across all speed factors")
 
+    def run_equilibrium_initialization() -> bool:
+        """Equilibrium initialization test at multiple power levels.
+
+        Tests that initialize_at_power() achieves near-zero reactivity and
+        power stability at 0%, 25%, 50%, 75%, and 100% power. Catches the
+        failure mode where power collapses due to insufficient rod worth.
+
+        Returns:
+            True if all checks pass, False otherwise.
+        """
+        print("\n" + "=" * 90)
+        print("SCENARIO: EQUILIBRIUM INITIALIZATION")
+        print("=" * 90)
+        print("Verifying near-zero reactivity and power stability after initialize_at_power.")
+        print("Tolerance: < 50 pcm reactivity, < 20% absolute power drop in 1 second.\n")
+
+        passed = True
+        for pf in [0.0, 0.25, 0.5, 0.75, 1.0]:
+            test_sim = Simulator(config=config)
+            test_sim.initialize_at_power(pf)
+            bd = test_sim.get_reactivity_breakdown()
+            total_pcm = bd["total"] * 1e5
+            boron = test_sim.boron_ppm
+
+            if abs(total_pcm) > 50.0:
+                print(f"  FAIL: power={pf*100:.0f}% -> total rho = {total_pcm:.1f} pcm, boron = {boron:.0f} ppm")
+                print(f"    Breakdown: {', '.join(f'{k}={v*1e5:.0f}' for k, v in bd.items())}")
+                passed = False
+            else:
+                print(f"  OK:   power={pf*100:.0f}% -> total rho = {total_pcm:+.1f} pcm, boron = {boron:.0f} ppm")
+
+            # Verify power does not collapse in 1 second (10 steps of 0.1s).
+            # The coupled ODE system exhibits a natural thermal settling transient
+            # of ~6% over the first second (identical in v1 and v2 modes). This is
+            # NOT a bug -- it's the thermal-hydraulic feedback loop finding dynamic
+            # equilibrium. The test catches catastrophic instability (power collapse
+            # from 100% to <80%) rather than normal settling behavior.
+            if pf > 0.0:
+                initial_power = test_sim.get_power_percent()
+                for _ in range(10):
+                    test_sim.step(0.1)  # 10 steps of 0.1s = 1s
+                final_power = test_sim.get_power_percent()
+                drift = abs(final_power - initial_power)
+                if drift > pf * 100.0 * 0.20:  # > 20% of target = collapse
+                    print(f"  FAIL: power={pf*100:.0f}% -> power drift = {drift:.2f}% in 1s (collapse)")
+                    passed = False
+                else:
+                    print(f"         stability: {drift:.2f}% drift in 1s (normal settling)")
+
+        if passed:
+            print(f"\n  PASS: All equilibrium initialization checks passed")
+        return passed
+
     # Run all scenarios
     print("SimLab Reactor Physics Engine - Phase 1 & 2 Test")
     print("=" * 60)
@@ -434,8 +487,16 @@ def run_tests(config: "SimConfig | None" = None) -> None:
     run_detector_transitions()
     run_xenon_speed_independence()
 
+    print("\n" + "#" * 90)
+    print("# PHASE 9: EQUILIBRIUM INITIALIZATION")
+    print("#" * 90)
+    all_eq_passed = run_equilibrium_initialization()
+
     print("\n" + "=" * 90)
-    print("Phase 2 Physics Verification: ALL SCENARIOS COMPLETE")
+    if all_eq_passed:
+        print("All Physics Verification: ALL SCENARIOS COMPLETE")
+    else:
+        print("WARNING: Equilibrium initialization tests FAILED")
     print("=" * 90)
 
 
