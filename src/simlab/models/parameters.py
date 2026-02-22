@@ -215,9 +215,11 @@ class ReactorParams:
     boron_max_ppm: float = 2000.0
     """Maximum boron concentration (ppm)."""
 
-    boron_initial_ppm: float = 800.0
-    """Default boron concentration for scenario initialization (ppm).
-    800 ppm provides ~-8000 pcm, representative of mid-cycle PWR."""
+    boron_initial_ppm: float = 0.0
+    """Default boron concentration for cold shutdown initialization (ppm).
+    Set to 0 at cold startup. initialize_at_power() computes the equilibrium
+    boron concentration based on power level and available rod worth.
+    Operator can then adjust via borate/dilute commands."""
 
     # --- Decay Heat ---
     n_decay_groups: int = NUM_DECAY_GROUPS
