@@ -54,11 +54,12 @@ Full details: .planning/milestones/v1.1-ROADMAP.md
   3. Running with `--v1` flag produces a simulator with no boron controls and no samarium dynamics -- identical to v1.0 physics behavior
   4. Per-feature flags (`--no-boron`, `--no-samarium`) allow granular control, and feature toggle works through coefficient zeroing with zero runtime branching
   5. Simulator starts in stable equilibrium at any power level with new reactivity terms (total reactivity sums to near zero at initialization)
-**Plans**: 3 plans
+**Plans**: 4 plans
 Plans:
 - [ ] 09-01-PLAN.md — Samarium-149 physics module and ODE vector expansion (15->17)
 - [ ] 09-02-PLAN.md — Boron reactivity control, operator commands, and terminal display
 - [ ] 09-03-PLAN.md — SimConfig feature toggle with CLI flags and coefficient zeroing
+- [ ] 09-04-PLAN.md — Gap closure: equilibrium boron computation in initialize_at_power
 
 ### Phase 10: Plant Systems and Monitoring
 **Goal**: Operators can manage pressurizer pressure and level via heater/spray controls and receive color-coded alarm notifications for off-normal reactor conditions
