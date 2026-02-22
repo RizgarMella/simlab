@@ -441,7 +441,35 @@ class Simulator:
         # Samarium reactivity at equilibrium
         rho_samarium = samarium_reactivity(self.state.Sm_149, self.params)
 
-        # Boron reactivity
+        # Compute equilibrium boron concentration.
+        # At equilibrium: core_excess + feedback + rho_xenon + rho_samarium + rho_boron + rod_worth = 0
+        # Available rod worth is limited to rod1_total_worth + rod2_total_worth.
+        # Strategy: Set boron so that required rod worth is achievable.
+        #
+        # non_boron_rho = core_excess + total_feedback + rho_xenon + rho_samarium
+        # required_worth = -(non_boron_rho + rho_boron)
+        # rho_boron = boron_worth_coeff * boron_ppm
+        #
+        # For rods to achieve equilibrium, we need:
+        #   required_worth <= max_rod_worth  (rod1 + rod2)
+        #
+        # Target: place rods at ~70% of max worth (leaves headroom for operator maneuvering)
+        # target_rod_worth = 0.7 * max_rod_worth
+        # -(non_boron_rho + boron_worth_coeff * boron_ppm) = target_rod_worth
+        # boron_ppm = -(non_boron_rho + target_rod_worth) / boron_worth_coeff
+        #
+        # Clamp to [0, boron_max_ppm]. If boron_worth_coeff == 0, skip (boron disabled).
+
+        non_boron_rho = self.params.core_excess + total_feedback + rho_xenon + rho_samarium
+
+        if self.params.boron_worth_coeff != 0.0:
+            max_rod_worth = self.params.rod1_total_worth + self.params.rod2_total_worth
+            # Target 70% rod insertion to leave maneuvering margin
+            target_rod_worth = 0.7 * max_rod_worth
+            equilibrium_boron_ppm = -(non_boron_rho + target_rod_worth) / self.params.boron_worth_coeff
+            self.boron_ppm = max(0.0, min(equilibrium_boron_ppm, self.params.boron_max_ppm))
+
+        # Boron reactivity with computed equilibrium concentration
         rho_boron = self.params.boron_worth_coeff * self.boron_ppm
 
         # Required total rod worth to achieve rho=0:
@@ -499,6 +527,18 @@ class Simulator:
             scram_time=self.params.scram_time,
             initial_position=rod2_pos,
         )
+
+        # Verify equilibrium was achieved
+        actual_rod_worth = integral_worth(rod1_pos, steps, self.params.rod1_total_worth) + \
+                           integral_worth(rod2_pos, steps, self.params.rod2_total_worth)
+        residual_rho = self.params.core_excess + total_feedback + rho_xenon + rho_samarium + rho_boron + actual_rod_worth
+        if abs(residual_rho) > 0.005:  # > 500 pcm residual -- something is wrong
+            import warnings
+            warnings.warn(
+                f"initialize_at_power({power_fraction}): could not achieve equilibrium. "
+                f"Residual rho = {residual_rho * 1e5:.0f} pcm. "
+                f"Boron = {self.boron_ppm:.0f} ppm, rod1 = {rod1_pos}/{steps}, rod2 = {rod2_pos}/{steps}."
+            )
 
         # Reset simulation state
         self.sg_heat_fraction = 1.0
