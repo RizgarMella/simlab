@@ -1,170 +1,139 @@
-# Requirements: SimLab -- Command-Line PWR Simulator
+# Requirements: SimLab PWR Simulator
 
-**Defined:** 2026-02-21
-**Core Value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
+**Defined:** 2026-02-22
+**Core Value:** The reactor physics must feel real — operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
 
-## v1 Requirements
+## v1.1 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+Requirements for the documentation suite milestone. Each maps to roadmap phases.
 
-### Neutronics
+### Theory Manual
 
-- [x] **NEUT-01**: Point kinetics model with 6 delayed neutron precursor groups solving coupled ODEs
-- [x] **NEUT-02**: Minor neutron source term enabling subcritical multiplication during startup
-- [x] **NEUT-03**: Reactivity calculated as sum of rod worth, temperature feedback, and xenon contributions
-- [x] **NEUT-04**: Neutron detector instruments -- source range, intermediate range, power range with appropriate overlap and transitions
+- [ ] **THRY-01**: Theory manual documents point kinetics model with 6 delayed neutron group parameters and full derivation from the Boltzmann transport equation
+- [ ] **THRY-02**: Theory manual documents reactivity feedback (fuel temperature coefficient, moderator temperature coefficient) with derivations
+- [ ] **THRY-03**: Theory manual documents subcritical multiplication and neutron source modeling
+- [x] **THRY-04**: Theory manual documents neutron detector ranges (source, intermediate, power) and transition logic
+- [x] **THRY-05**: Theory manual documents Xe-135/I-135 fission product chain with equilibrium derivations and magic time scaler
+- [x] **THRY-06**: Theory manual documents decay heat model (3-group multi-exponential approximation) with derivation
+- [x] **THRY-07**: Theory manual documents control rod worth curves (differential sin^2 and integral S-curve) with derivations
+- [ ] **THRY-08**: Theory manual documents thermal-hydraulic model: fuel temperature, coolant temperature, heat transfer coefficients
+- [ ] **THRY-09**: Theory manual documents primary coolant loop (hot leg, cold leg, average temp, mass flow)
+- [ ] **THRY-10**: Theory manual documents steam generator primary-to-secondary heat transfer model
+- [ ] **THRY-11**: Theory manual documents the coupled ODE system and RK4 integration approach
+- [ ] **THRY-12**: Theory manual documents core excess reactivity and total reactivity balance
 
-### Control Rods
+### Developer Manual
 
-- [x] **RODS-01**: Two control rod groups -- Group 1 (startup/full shutdown) and Group 2 (partial insertion for load follow)
-- [x] **RODS-02**: Nonlinear differential rod worth curves (bell-shaped, peaking near core midplane)
-- [x] **RODS-03**: Discrete rod stepping (not continuous) at realistic step rate
-- [x] **RODS-04**: Reactor trip (SCRAM) -- all rods drop by gravity in ~2-4 seconds
+- [ ] **DEVL-01**: Developer manual provides high-level architecture overview with component diagram
+- [ ] **DEVL-02**: Developer manual documents each module with purpose, key classes/functions, and interfaces
+- [ ] **DEVL-03**: Developer manual documents data flow from physics engine through state update to terminal rendering
+- [ ] **DEVL-04**: Developer manual includes extension guide for adding new physics models
+- [ ] **DEVL-05**: Developer manual includes extension guide for adding new scenarios
+- [ ] **DEVL-06**: Developer manual includes extension guide for extending the terminal UI
+- [ ] **DEVL-07**: Developer manual includes build, install, and test instructions
 
-### Xenon
+### User Manual
 
-- [x] **XENO-01**: I-135 / Xe-135 coupled ODE chain (production, decay, neutron absorption burnup)
-- [x] **XENO-02**: "Magic xenon" adjustable time scaler that compresses Xe/I half-lives for interactive play
-- [x] **XENO-03**: Xenon buildup after power reduction and xenon burnout after power increase
-- [x] **XENO-04**: Xenon dead time -- reactor cannot restart for a period after trip from high power
+- [ ] **USER-01**: User manual provides installation and quick start guide
+- [ ] **USER-02**: User manual provides complete keyboard controls reference
+- [ ] **USER-03**: User manual explains all display elements (gauges, indicators, status fields)
+- [ ] **USER-04**: User manual documents sandbox mode operation
+- [ ] **USER-05**: User manual documents scenario mode and mission selection
+- [ ] **USER-06**: User manual includes detailed Scenario 1: Startup to Power walkthrough
+- [ ] **USER-07**: User manual includes detailed Scenario 2: Xenon Transient walkthrough
+- [ ] **USER-08**: User manual includes detailed Scenario 3: Emergency Shutdown walkthrough
+- [ ] **USER-09**: User manual documents time warp controls and behavior
+- [ ] **USER-10**: User manual includes troubleshooting and common issues section
 
-### Thermal-Hydraulics
+### Lesson Plans
 
-- [x] **THML-01**: Lumped fuel temperature model with heat generation and fuel-to-coolant transfer
-- [x] **THML-02**: Primary coolant loop with hot leg, cold leg, and average temperature (Tave)
-- [x] **THML-03**: Negative Moderator Temperature Coefficient (MTC) feedback on reactivity
-- [x] **THML-04**: Negative Doppler/Fuel Temperature Coefficient (FTC) feedback on reactivity
-- [x] **THML-05**: Primary coolant mass flow (simplified constant-speed pump)
+- [ ] **LSSN-01**: Instructor lesson plan for Experiment 1: Cold Startup to Full Power (objectives, theory background, expected results, discussion prompts)
+- [ ] **LSSN-02**: Instructor lesson plan for Experiment 2: Xenon Transient & Power Recovery
+- [ ] **LSSN-03**: Instructor lesson plan for Experiment 3: Emergency Shutdown & Decay Heat
 
-### Steam Generator
+### Student Sheets
 
-- [x] **STEM-01**: Primary-to-secondary heat transfer model (lumped steam generator)
-- [x] **STEM-02**: Operator-controlled steam throttle valve -- opening increases heat removal
-- [x] **STEM-03**: Secondary side steam temperature indication
+- [ ] **STUD-01**: Student lab sheet for Experiment 1: Cold Startup to Full Power (pre-lab questions, step-by-step procedure, data tables, analysis questions, post-lab discussion)
+- [ ] **STUD-02**: Student lab sheet for Experiment 2: Xenon Transient & Power Recovery
+- [ ] **STUD-03**: Student lab sheet for Experiment 3: Emergency Shutdown & Decay Heat
 
-### Decay Heat
+## v3 Requirements
 
-- [x] **DHEAT-01**: Decay heat model using multi-exponential approximation (3-5 groups)
-- [x] **DHEAT-02**: Decay heat persists after shutdown proportional to prior operating history
-- [x] **DHEAT-03**: Decay heat contributes to thermal-hydraulic energy balance
+Deferred to future release (code features). Not in current roadmap.
 
-### Display
+### Reactor Systems
 
-- [x] **DISP-01**: 1970s mainframe terminal aesthetic -- uppercase headers, sparse text
-- [x] **DISP-02**: Live ASCII bar gauges for reactor power, temperatures, rod positions, xenon worth
-- [x] **DISP-03**: Hot leg, cold leg, and Tave temperature display
-- [x] **DISP-04**: Neutron detector level readout (source/intermediate/power range)
-- [x] **DISP-05**: Steam temperature and throttle position display
-- [x] **DISP-06**: Time display showing simulation clock and time warp factor
+- **RXSYS-01**: Boron concentration control (boration/dilution)
+- **RXSYS-02**: Samarium-149 fission product poisoning
+- **RXSYS-03**: Pressurizer level and pressure modeling
 
-### Controls
+### Operations
 
-- [x] **CTRL-01**: Keyboard controls for Rod Group 1 raise/lower
-- [x] **CTRL-02**: Keyboard controls for Rod Group 2 raise/lower
-- [x] **CTRL-03**: Keyboard controls for steam throttle open/close
-- [x] **CTRL-04**: Time warp toggle (1x / 10x / 100x)
-- [x] **CTRL-05**: Manual SCRAM key
+- **OPER-01**: Alarm/annunciator system
+- **OPER-02**: Additional automated scripts (power ascension, load follow)
+- **OPER-03**: Save/load reactor state
 
-### Automation & Scenarios
+### Interface
 
-- [x] **AUTO-01**: "Go critical" automated script -- gently withdraws rods monitoring neutron count rate until criticality achieved
-- [x] **AUTO-02**: Sandbox mode -- free operation with no objectives
-- [x] **AUTO-03**: Scenario mode -- predefined missions (startup to power, xenon transient, emergency shutdown)
-
-### Simulation Engine
-
-- [x] **ENGN-01**: Fixed-timestep simulation loop with physics decoupled from display refresh
-- [x] **ENGN-02**: Real-time operation at 1x with smooth physics at sub-second intervals
-- [x] **ENGN-03**: Time warp implemented as additional physics steps per frame (not larger dt)
-
-## v2 Requirements
-
-Deferred to future release. Tracked but not in current roadmap.
-
-### Chemistry
-
-- **CHEM-01**: Boron concentration control (boration/dilution for reactivity management)
-- **CHEM-02**: CVCS simplified flow model for boron changes
-
-### Instruments
-
-- **INST-01**: Samarium-149 fission product poisoning
-- **INST-02**: Alarm/annunciator system with threshold-based warnings
-- **INST-03**: Historical data trending with ASCII strip charts
-
-### Advanced
-
-- **ADVN-01**: Pressurizer level and pressure modeling
-- **ADVN-02**: Additional automated scripts (power ascension, load follow)
-- **ADVN-03**: Scenario scoring and performance metrics
-- **ADVN-04**: Save/load reactor state
+- **INTF-01**: Historical data trending (ASCII strip charts)
+- **INTF-02**: Scenario scoring and performance metrics
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Multi-dimensional neutronics | Point kinetics sufficient; spatial models add enormous complexity |
-| Detailed fuel pin thermal model | Lumped fuel temp captures FTC without radial profile complexity |
-| Full NSSS piping | Only model components that affect reactivity and power |
-| Containment modeling | Beyond scope of operational simulator |
-| Electrical systems | Irrelevant to reactor physics education |
-| Boron control (v1) | Rods-only simplifies v1; boron adds CVCS complexity -- deferred to v2 |
-| Pressurizer (v1) | Primary pressure assumed constant for v1 |
-| Full secondary loop | Single throttle valve sufficient for heat removal control |
-| Accident/severe accident | Would require RELAP-class thermal-hydraulic codes |
-| GUI or web interface | Terminal only -- retro aesthetic is the point |
-| Multi-group energy spectrum | One-group parameters sufficient for point kinetics |
+| PDF generation pipeline | Deferred — write Markdown with LaTeX math notation first, PDF toolchain later |
+| Video tutorials | Text documentation sufficient for v1.1 |
+| Interactive web-based docs | Markdown files readable on GitHub and in editors |
+| Localization/translation | English only for now |
 
 ## Traceability
 
+Which phases cover which requirements. Updated during roadmap creation.
+
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENGN-01 | Phase 1 | Complete |
-| ENGN-02 | Phase 1 | Complete |
-| ENGN-03 | Phase 1 | Complete |
-| NEUT-01 | Phase 1 | Complete |
-| NEUT-02 | Phase 1 | Complete |
-| NEUT-03 | Phase 1 | Complete |
-| RODS-01 | Phase 1 | Complete |
-| RODS-02 | Phase 1 | Complete |
-| RODS-03 | Phase 1 | Complete |
-| RODS-04 | Phase 1 | Complete |
-| THML-01 | Phase 1 | Complete |
-| THML-02 | Phase 1 | Complete |
-| THML-03 | Phase 1 | Complete |
-| THML-04 | Phase 1 | Complete |
-| THML-05 | Phase 1 | Complete |
-| STEM-01 | Phase 1 | Complete |
-| XENO-01 | Phase 2 | Complete |
-| XENO-02 | Phase 2 | Complete |
-| XENO-03 | Phase 2 | Complete |
-| XENO-04 | Phase 2 | Complete |
-| DHEAT-01 | Phase 2 | Complete |
-| DHEAT-02 | Phase 2 | Complete |
-| DHEAT-03 | Phase 2 | Complete |
-| NEUT-04 | Phase 2 | Complete |
-| DISP-01 | Phase 3 | Complete |
-| DISP-02 | Phase 3 | Complete |
-| DISP-03 | Phase 3 | Complete |
-| DISP-04 | Phase 3 | Complete |
-| DISP-05 | Phase 3 | Complete |
-| DISP-06 | Phase 3 | Complete |
-| CTRL-01 | Phase 3 | Complete |
-| CTRL-02 | Phase 3 | Complete |
-| CTRL-03 | Phase 3 | Complete |
-| CTRL-04 | Phase 3 | Complete |
-| CTRL-05 | Phase 3 | Complete |
-| STEM-02 | Phase 3 | Complete |
-| STEM-03 | Phase 3 | Complete |
-| AUTO-01 | Phase 4 | Complete |
-| AUTO-02 | Phase 4 | Complete |
-| AUTO-03 | Phase 4 | Complete |
+| THRY-01 | Phase 5 | Pending |
+| THRY-02 | Phase 5 | Pending |
+| THRY-03 | Phase 5 | Pending |
+| THRY-04 | Phase 5 | Complete |
+| THRY-05 | Phase 5 | Complete |
+| THRY-06 | Phase 5 | Complete |
+| THRY-07 | Phase 5 | Complete |
+| THRY-08 | Phase 5 | Pending |
+| THRY-09 | Phase 5 | Pending |
+| THRY-10 | Phase 5 | Pending |
+| THRY-11 | Phase 5 | Pending |
+| THRY-12 | Phase 5 | Pending |
+| DEVL-01 | Phase 6 | Pending |
+| DEVL-02 | Phase 6 | Pending |
+| DEVL-03 | Phase 6 | Pending |
+| DEVL-04 | Phase 6 | Pending |
+| DEVL-05 | Phase 6 | Pending |
+| DEVL-06 | Phase 6 | Pending |
+| DEVL-07 | Phase 6 | Pending |
+| USER-01 | Phase 7 | Pending |
+| USER-02 | Phase 7 | Pending |
+| USER-03 | Phase 7 | Pending |
+| USER-04 | Phase 7 | Pending |
+| USER-05 | Phase 7 | Pending |
+| USER-06 | Phase 7 | Pending |
+| USER-07 | Phase 7 | Pending |
+| USER-08 | Phase 7 | Pending |
+| USER-09 | Phase 7 | Pending |
+| USER-10 | Phase 7 | Pending |
+| LSSN-01 | Phase 8 | Pending |
+| LSSN-02 | Phase 8 | Pending |
+| LSSN-03 | Phase 8 | Pending |
+| STUD-01 | Phase 8 | Pending |
+| STUD-02 | Phase 8 | Pending |
+| STUD-03 | Phase 8 | Pending |
 
 **Coverage:**
-- v1 requirements: 40 total
-- Mapped to phases: 40
+- v1.1 requirements: 35 total
+- Mapped to phases: 35
 - Unmapped: 0
 
 ---
-*Requirements defined: 2026-02-21*
-*Last updated: 2026-02-21 after roadmap creation*
+*Requirements defined: 2026-02-22*
+*Last updated: 2026-02-22 after roadmap creation*
