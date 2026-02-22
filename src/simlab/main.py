@@ -1,9 +1,14 @@
 """SimLab entry point - launches terminal interface or test harness.
 
 Usage:
-    python -m simlab               Launch sandbox mode (default)
+    python -m simlab               Launch sandbox mode (v2 features enabled)
+    python -m simlab --v1          Launch with v1.0 physics only (no boron/samarium)
+    python -m simlab --no-boron    Launch without boron control
+    python -m simlab --no-samarium Launch without samarium dynamics
     python -m simlab --scenario N  Launch scenario N (1-3)
     python -m simlab --test        Run Phase 1 & 2 physics test scenarios
+
+Flags can be combined: python -m simlab --scenario 1 --v1
 
 Scenarios:
     1  Startup to Power    - Cold shutdown to 50% power
@@ -20,12 +25,16 @@ from __future__ import annotations
 import sys
 
 
-def run_tests() -> None:
+def run_tests(config: "SimConfig | None" = None) -> None:
     """Run Phase 1 & 2 physics test scenarios.
 
     This is the original main.py content preserved for backward
     compatibility via the --test flag.
+
+    Args:
+        config: Feature toggle configuration. Uses all-v2 defaults if None.
     """
+    from simlab.config import SimConfig as _SimConfig
     from simlab.engine.simulation import Simulator
     from simlab.physics.decay_heat import total_decay_heat_fraction
     from simlab.physics.instruments import (
@@ -60,7 +69,7 @@ def run_tests() -> None:
         print("Withdrawing Group 1 to observe subcritical multiplication.")
         print("Expected: n increases as rods withdraw, accelerating near criticality.\n")
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         sim.sg_heat_fraction = 1.0
         print_state(sim, "INIT")
 
@@ -92,7 +101,7 @@ def run_tests() -> None:
         print("Starting at 50% power. Inserting positive reactivity, then reducing SG cooling.")
         print("Expected: power peaks then self-limits (feedback). Temps rise when SG reduced.\n")
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         sim.initialize_at_power(0.5)
         print_state(sim, "INIT")
 
@@ -131,7 +140,7 @@ def run_tests() -> None:
         print("Starting at 100% power. Triggering SCRAM.")
         print("Expected: rods drop in ~2.5s, rapid power drop from delayed neutron decay.\n")
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         sim.initialize_at_power(1.0)
         print_state(sim, "INIT")
 
@@ -159,7 +168,7 @@ def run_tests() -> None:
         print("Starting at cold shutdown with time_warp=100.")
         print("Expected: 100 simulated seconds pass in 1 wall-clock second of frames.\n")
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         sim.set_time_warp(100)
         initial_time = sim.state.sim_time
 
@@ -184,7 +193,7 @@ def run_tests() -> None:
         print("Initialize at 100% power, SCRAM, observe xenon buildup and dead time.")
         print("Xenon speed=360 (compress 48hr to ~8min), time_warp=100.\n")
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         sim.initialize_at_power(1.0)
         sim.set_xenon_speed(360.0)
         sim.set_time_warp(100)
@@ -297,7 +306,7 @@ def run_tests() -> None:
         print("Initialize at 100% power, SCRAM, observe decay heat persistence.")
         print("SG heat fraction reduced to 0.1. Time_warp=100.\n")
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         sim.initialize_at_power(1.0)
         sim.set_time_warp(100)
         params = sim.params
@@ -357,7 +366,7 @@ def run_tests() -> None:
         print("SCENARIO: DETECTOR RANGE TRANSITIONS DURING STARTUP")
         print("=" * 90)
 
-        sim = Simulator()
+        sim = Simulator(config=config)
         params = sim.params
 
         print(f"{'Power (n)':>12s}  {'SR (CPS)':>12s}  {'IR (dec)':>10s}  "
@@ -389,7 +398,7 @@ def run_tests() -> None:
 
         results: list[tuple[float, float, float]] = []
         for speed in [1.0, 60.0, 360.0]:
-            sim = Simulator()
+            sim = Simulator(config=config)
             sim.set_xenon_speed(speed)
             sim.initialize_at_power(1.0)
             xe = sim.state.Xe_135
@@ -433,12 +442,28 @@ def run_tests() -> None:
 def main() -> None:
     """SimLab entry point: terminal interface, scenario mode, or test harness.
 
-    Without arguments: launches sandbox mode (default).
+    Without arguments: launches sandbox mode (default, all v2 features).
+    With --v1: launch with v1.0 physics (no boron/samarium).
+    With --no-boron: launch without boron control.
+    With --no-samarium: launch without samarium dynamics.
     With --scenario N: launches scenario N (1-3).
     With --test: runs Phase 1 & 2 physics test scenarios.
     """
+    # Parse feature toggle flags
+    from simlab.config import SimConfig
+
+    if "--v1" in sys.argv:
+        config = SimConfig.v1_mode()
+    elif "--no-boron" in sys.argv or "--no-samarium" in sys.argv:
+        config = SimConfig(
+            enable_boron="--no-boron" not in sys.argv,
+            enable_samarium="--no-samarium" not in sys.argv,
+        )
+    else:
+        config = SimConfig()  # All v2 features enabled (default)
+
     if "--test" in sys.argv:
-        run_tests()
+        run_tests(config=config)
     elif "--scenario" in sys.argv:
         from simlab.scenarios import SCENARIOS, SimMode
 
@@ -464,10 +489,10 @@ def main() -> None:
             sys.exit(1)
 
         from simlab.terminal.app import run
-        run(mode=SimMode.SCENARIO, scenario=SCENARIOS[n - 1])
+        run(mode=SimMode.SCENARIO, scenario=SCENARIOS[n - 1], config=config)
     else:
         from simlab.terminal.app import run
-        run()
+        run(config=config)
 
 
 if __name__ == "__main__":
