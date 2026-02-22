@@ -11,11 +11,11 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v1.1 Documentation Suite
 Phase: 7 of 8 (User Manual)
-Plan: 2 of 2 in current phase
-Status: Executing
-Last activity: 2026-02-22 -- Completed 07-01-PLAN.md (user manual foundation chapters 1-4)
+Plan: 3 of 3 in current phase
+Status: Phase Complete
+Last activity: 2026-02-22 -- Completed 07-03-PLAN.md (gap closure: cross-reference links)
 
-Progress: [█████████████████░░░] 85% (17/20 plans across all milestones)
+Progress: [██████████████████░░] 90% (18/20 plans across all milestones)
 
 ## Performance Metrics
 
@@ -35,10 +35,10 @@ Progress: [█████████████████░░░] 85% (17
 
 | 5 - Theory Manual | 3 | 10min | 3min |
 | 6 - Developer Manual | 2 | 13min | 7min |
-| 7 - User Manual | 2 | 9min | 5min |
+| 7 - User Manual | 3 | 10min | 3min |
 
 *Updated after each plan completion*
-| Phase 07 P02 | 4min | 2 tasks | 4 files |
+| Phase 07 P03 | 1min | 1 task | 1 file |
 
 ## Accumulated Context
 
@@ -69,6 +69,7 @@ Recent decisions affecting current work:
 - [07-02]: Troubleshooting organized into 4 categories (terminal, installation, simulation, scenario) with 17 entries
 - [07-02]: Xenon Transient chapter includes physics background; Emergency Shutdown includes decay heat table
 - [Phase 07]: All scenario numerical values sourced directly from Python source code for accuracy
+- [07-03]: Two cross-reference points chosen: sandbox mode (all controls listed) and time warp (T key discussed)
 
 ### Pending Todos
 
@@ -81,5 +82,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 07-01-PLAN.md -- user manual foundation (README, installation, controls, display, modes)
+Stopped at: Completed 07-03-PLAN.md -- gap closure (cross-reference links from modes to controls)
 Resume file: None
