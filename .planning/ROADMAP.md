@@ -71,7 +71,11 @@ Plans:
   3. Alarms trigger with color-coded severity (WARNING/ALARM) when reactor parameters exceed configurable thresholds, and do not flood during normal operational transients (fewer than 3 simultaneous during standard scenarios)
   4. Operator can acknowledge active alarms, and the alarm system never modifies reactor state (pure observer)
   5. Terminal display accommodates all new parameters in a redesigned SYSTEMS panel without overflow on an 80x32 terminal
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 10-01-PLAN.md — Pressurizer physics module, Simulator integration, and feature toggle
+- [ ] 10-02-PLAN.md — Alarm system module with configurable thresholds and pure observer pattern
+- [ ] 10-03-PLAN.md — Terminal display expansion, key bindings, and alarm system wiring
 
 ### Phase 11: Automation and Evaluation
 **Goal**: Operators can automate power ascension and load-follow maneuvers, and receive multi-metric performance scores after completing scenario missions
