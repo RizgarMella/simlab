@@ -10,12 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 ## Current Position
 
 Milestone: v1.1 Documentation Suite
-Phase: 6 of 8 (Developer Manual)
-Plan: 1 of 2 in current phase
-Status: In progress
-Last activity: 2026-02-22 -- Completed 06-01-PLAN.md (architecture, module reference, data flow)
+Phase: 6 of 8 (Developer Manual) -- COMPLETE
+Plan: 2 of 2 in current phase
+Status: Phase complete
+Last activity: 2026-02-22 -- Completed 06-02-PLAN.md (extension guides)
 
-Progress: [███████████████░░░░░] 75% (15/20 plans across all milestones)
+Progress: [████████████████░░░░] 80% (16/20 plans across all milestones)
 
 ## Performance Metrics
 
@@ -34,7 +34,7 @@ Progress: [███████████████░░░░░] 75% (15
 | 4 - Operations | 2 | 12min | 6min |
 
 | 5 - Theory Manual | 3 | 10min | 3min |
-| 6 - Developer Manual | 1 | 8min | 8min |
+| 6 - Developer Manual | 2 | 13min | 7min |
 
 *Updated after each plan completion*
 
@@ -57,6 +57,9 @@ Recent decisions affecting current work:
 - [06-01]: Module reference ordered by dependency (leaf modules first, top-level wiring last)
 - [06-01]: ASCII diagrams for component and coupling diagrams (matching theory manual style)
 - [06-01]: Self-test commands documented as primary validation mechanism (no formal test framework)
+- [06-02]: Samarium-149 used as worked example for physics extension (realistic fission product, different behavior from Xe-135)
+- [06-02]: Load Following used as worked example for scenario extension (intermediate complexity, requires operator skill)
+- [06-02]: Terminal UI guide split into three sub-guides (gauge, region, key binding) matching different extension scales
 
 ### Pending Todos
 
@@ -69,5 +72,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 06-01-PLAN.md -- architecture, module reference, data flow docs
+Stopped at: Completed 06-02-PLAN.md -- extension guides (physics, scenarios, terminal UI)
 Resume file: None
