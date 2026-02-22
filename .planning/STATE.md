@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 4: Operations -- automation and scenarios
+**Current focus:** All phases complete -- SimLab v1 finished
 
 ## Current Position
 
 Phase: 4 of 4 (Operations)
-Plan: 1 of 2 in current phase (04-01 complete)
-Status: Executing Phase 4
-Last activity: 2026-02-21 -- Completed 04-01 (Go-Critical Automation & Scenarios)
+Plan: 2 of 2 in current phase (04-02 complete)
+Status: All phases complete
+Last activity: 2026-02-22 -- Completed 04-02 (Terminal Integration)
 
-Progress: [##################-] 91%
+Progress: [####################] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
+- Total plans completed: 11
 - Average duration: 6min
-- Total execution time: 1.03 hours
+- Total execution time: 1.15 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [##################-] 91%
 | 1 - Reactor Physics Engine | 4 | 27min | 7min |
 | 2 - Transient Physics & Instruments | 2 | 19min | 10min |
 | 3 - Terminal Interface & Controls | 3 | 11min | 4min |
-| 4 - Operations | 1 | 5min | 5min |
+| 4 - Operations | 2 | 12min | 6min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (5min), 03-02 (5min), 03-03 (1min), 04-01 (5min)
-- Trend: Phase 4 in progress. Go-critical automation and scenario system completed.
+- Last 5 plans: 03-02 (5min), 03-03 (1min), 04-01 (5min), 04-02 (7min)
+- Trend: All phases complete. SimLab v1 fully functional.
 
 *Updated after each plan completion*
 
@@ -80,6 +80,9 @@ Recent decisions affecting current work:
 - 04-01: Automation rod stepping uses sim_dt (wall_dt * time_warp) so automated startup scales with time warp
 - 04-01: ScenarioDefinition is regular class (not dataclass) for inheritance convenience
 - 04-01: All scenario timing uses sim.state.sim_time exclusively, never wall-clock time
+- 04-02: G key mapped to go-critical toggle; rod/SCRAM keys auto-abort active automation (operator interlock)
+- 04-02: mode_text string built in main_loop and passed to display -- display.py stays minimal
+- 04-02: Scenario setup called before main loop starts, replacing default cold shutdown state
 
 ### Pending Todos
 
@@ -93,6 +96,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-21
-Stopped at: Completed 04-01-PLAN.md (Go-Critical Automation & Scenario System)
+Last session: 2026-02-22
+Stopped at: Completed 04-02-PLAN.md (Terminal Integration) -- ALL PHASES COMPLETE
 Resume file: None

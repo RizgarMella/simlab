@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Reactor Physics Engine** - Simulation loop, neutronics, control rods, thermal-hydraulics, and primary-to-secondary heat transfer
 - [x] **Phase 2: Transient Physics and Instruments** - Xenon-135 dynamics, decay heat, and neutron detector instrumentation (completed 2026-02-21)
 - [x] **Phase 3: Terminal Interface** - 1970s mainframe display, ASCII gauges, full keyboard controls, and steam throttle operation (completed 2026-02-21)
-- [ ] **Phase 4: Operations** - Go-critical automation, sandbox mode, and predefined scenario missions
+- [x] **Phase 4: Operations** - Go-critical automation, sandbox mode, and predefined scenario missions (completed 2026-02-22)
 
 ## Phase Details
 
@@ -79,8 +79,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 04-01-PLAN.md -- Go-critical automation state machine and scenario system with 3 predefined missions
-- [ ] 04-02-PLAN.md -- Integration: wire automation and scenarios into terminal app, CLI args, display, and key bindings
+- [x] 04-01-PLAN.md -- Go-critical automation state machine and scenario system with 3 predefined missions
+- [x] 04-02-PLAN.md -- Integration: wire automation and scenarios into terminal app, CLI args, display, and key bindings
 
 ## Progress
 
@@ -92,4 +92,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Reactor Physics Engine | 4/4 | Complete    | 2026-02-21 |
 | 2. Transient Physics and Instruments | 2/2 | Complete    | 2026-02-21 |
 | 3. Terminal Interface | 3/3 | Complete    | 2026-02-21 |
-| 4. Operations | 0/2 | Not started | - |
+| 4. Operations | 2/2 | Complete    | 2026-02-22 |
