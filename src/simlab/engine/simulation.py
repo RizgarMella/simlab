@@ -46,6 +46,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from simlab.config import SimConfig
 from simlab.constants import DEFAULT_DT, MAX_FRAME_TIME
 from simlab.engine.integrator import rk4_step
 from simlab.models.parameters import ReactorParams
@@ -208,13 +209,27 @@ class Simulator:
         accumulator: Accumulated simulation time awaiting integration (s).
     """
 
-    def __init__(self, params: ReactorParams | None = None) -> None:
+    def __init__(self, params: ReactorParams | None = None, config: SimConfig | None = None) -> None:
         """Initialize the simulator at cold shutdown.
 
         Args:
             params: Reactor parameters. Uses defaults if None.
+            config: Feature toggle configuration. Uses all-v2 defaults if None.
         """
         self.params = params or ReactorParams()
+
+        # Feature toggle: apply coefficient zeroing at initialization
+        self.config = config or SimConfig()
+        if not self.config.enable_samarium:
+            self.params.gamma_Pm_eff = 0.0
+            self.params.sigma_Sm_eff = 0.0
+            self.params.sm_worth_coefficient = 0.0
+            # Pm_149 and Sm_149 stay in 17-element vector but remain 0.0 forever:
+            # dPm/dt = 0*n - lambda*0 = 0, dSm/dt = lambda*0 - 0*n*0 = 0
+
+        if not self.config.enable_boron:
+            self.params.boron_worth_coeff = 0.0
+            # rho_boron = 0 * boron_ppm = 0 -- term vanishes from reactivity
 
         # Control rod groups, both fully inserted at cold shutdown
         self.rod1 = ControlRodGroup(
@@ -249,6 +264,9 @@ class Simulator:
         # Boron auxiliary state (not ODE-coupled)
         self.boron_ppm: float = self.params.boron_initial_ppm
         self.boron_rate: float = 0.0  # ppm/s, positive=borate, negative=dilute
+
+        if not self.config.enable_boron:
+            self.boron_ppm = 0.0
 
         # SimContext for the ODE system
         self.sim_context = SimContext(
@@ -539,10 +557,14 @@ class Simulator:
 
     def borate(self) -> None:
         """Start adding boron (insert negative reactivity)."""
+        if self.params.boron_worth_coeff == 0.0:
+            return  # Boron disabled via coefficient zeroing
         self.boron_rate = self.params.borate_rate  # positive ppm/s
 
     def dilute(self) -> None:
         """Start removing boron (insert positive reactivity)."""
+        if self.params.boron_worth_coeff == 0.0:
+            return  # Boron disabled via coefficient zeroing
         self.boron_rate = -self.params.dilute_rate  # negative ppm/s
 
     def stop_boron(self) -> None:
