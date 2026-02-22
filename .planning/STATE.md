@@ -13,7 +13,7 @@ Milestone: v1.1 Documentation Suite
 Phase: 5 of 8 (Theory Manual)
 Plan: 3 of 3 in current phase
 Status: Phase complete
-Last activity: 2026-02-22 -- Completed 05-03-PLAN.md (thermal-hydraulics and system integration)
+Last activity: 2026-02-22 -- Completed 05-01-PLAN.md (foundational theory chapters)
 
 Progress: [██████████████░░░░░░] 70% (14/20 plans across all milestones)
 
@@ -51,6 +51,8 @@ Recent decisions affecting current work:
 - [05-02]: Magic time scaler documented with pitfall warning and step-by-step proof
 - [05-03]: Dittus-Boelter noted as context but absorbed into lumped h_fc parameter
 - [05-03]: Coupling paths documented with ASCII flow diagram between all subsystems
+- [05-01]: End-of-section mapping tables for code traceability (equation -> function -> file)
+- [05-01]: Notation conventions table in README maps LaTeX symbols to code variable names
 
 ### Pending Todos
 
@@ -63,5 +65,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 05-03-PLAN.md -- Phase 5 (Theory Manual) complete
+Stopped at: Completed 05-01-PLAN.md -- Phase 5 (Theory Manual) all plans complete
 Resume file: None
