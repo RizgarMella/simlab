@@ -477,39 +477,37 @@ class Simulator:
         # rod_worth = -(core_excess + feedback + rho_xenon + rho_samarium + rho_boron)
         required_worth = -(self.params.core_excess + total_feedback + rho_xenon + rho_samarium + rho_boron)
 
-        # Strategy: find rod1 position that provides required_worth.
-        # Rod2 stays at 0 for simplicity. If rod1 alone can't provide
-        # enough, withdraw rod1 fully and add rod2.
-        rod1_full_worth = self.params.rod1_total_worth
+        # Strategy: Use rod1 for coarse positioning, rod2 for fine-tuning.
+        # Rod1 (shutdown, 8000 pcm) has ~55 pcm per step at mid-range.
+        # Rod2 (regulating, 1000 pcm) provides finer adjustment.
+        # First find best rod1 position, then adjust rod2 to minimize residual.
         steps = self.params.rod_steps
 
-        if required_worth <= rod1_full_worth:
-            # Rod1 alone provides enough worth.
-            # Find rod1 position closest to required_worth.
-            best_pos = 0
-            best_err = abs(required_worth)
-            for pos in range(steps + 1):
-                w = integral_worth(pos, steps, self.params.rod1_total_worth)
-                err = abs(w - required_worth)
-                if err < best_err:
-                    best_err = err
-                    best_pos = pos
-            rod1_pos = best_pos
-            rod2_pos = 0
-        else:
-            # Need rod1 fully out plus some rod2 withdrawal
-            rod1_pos = steps
-            remaining = required_worth - rod1_full_worth
+        # Find best rod1 position (closest to required_worth from below)
+        best_r1 = 0
+        best_err = abs(required_worth)
+        for pos in range(steps + 1):
+            w = integral_worth(pos, steps, self.params.rod1_total_worth)
+            err = abs(w - required_worth)
+            if err < best_err:
+                best_err = err
+                best_r1 = pos
 
-            best_pos = 0
-            best_err = abs(remaining)
-            for pos in range(steps + 1):
-                w = integral_worth(pos, steps, self.params.rod2_total_worth)
-                err = abs(w - remaining)
-                if err < best_err:
-                    best_err = err
-                    best_pos = pos
-            rod2_pos = best_pos
+        # Now fine-tune with rod2: find combined position minimizing total error
+        rod1_worth_at_best = integral_worth(best_r1, steps, self.params.rod1_total_worth)
+        remaining = required_worth - rod1_worth_at_best
+
+        best_r2 = 0
+        best_combined_err = abs(remaining)
+        for pos in range(steps + 1):
+            w2 = integral_worth(pos, steps, self.params.rod2_total_worth)
+            err = abs(w2 - remaining)
+            if err < best_combined_err:
+                best_combined_err = err
+                best_r2 = pos
+
+        rod1_pos = best_r1
+        rod2_pos = best_r2
 
         self.rod1 = ControlRodGroup(
             name="Group 1 (shutdown)",
