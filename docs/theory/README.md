@@ -55,21 +55,23 @@ The manual uses standard nuclear engineering notation throughout. The following 
 
 4. **[Subcritical Multiplication and Neutron Source](04-subcritical-multiplication.md)** -- Subcritical equilibrium, the 1/M method, and cold shutdown state initialization
 
-5. **Neutron Detectors and Instrumentation** -- Source range, intermediate range, and power range detector models *(Plan 05-02)*
+5. **[Neutron Detectors and Instrumentation](05-neutron-detectors.md)** -- Source range, intermediate range, and power range detector models
 
-6. **Xenon-135 and Iodine-135 Dynamics** -- Fission product poisoning chain, equilibrium concentrations, and the magic time scaler *(Plan 05-02)*
+6. **[Xenon-135 and Iodine-135 Dynamics](06-xenon-iodine.md)** -- Fission product poisoning chain, equilibrium concentrations, and the magic time scaler
 
-7. **Decay Heat** -- Three-group multi-exponential model derived from ANS-5.1 standard *(Plan 05-02)*
+7. **[Decay Heat](07-decay-heat.md)** -- Three-group multi-exponential model derived from ANS-5.1 standard
 
-8. **Control Rod Worth** -- Differential sin-squared and integral S-curve rod worth models *(Plan 05-02)*
+8. **[Control Rod Worth](08-control-rods.md)** -- Differential sin-squared and integral S-curve rod worth models
 
-9. **Fuel Temperature Model** -- Lumped fuel node energy balance with fission and decay heat sources *(Plan 05-03)*
+9. **[Fuel Temperature Model](09-thermal-hydraulics.md)** -- Lumped fuel node energy balance with fission and decay heat sources
 
-10. **Primary Coolant Loop** -- Hot leg, cold leg, and average temperature with constant-flow pump model *(Plan 05-03)*
+10. **[Primary Coolant Loop](10-coolant-loop.md)** -- Hot leg, cold leg, and average temperature with constant-flow pump model
 
-11. **Steam Generator Model** -- Primary-to-secondary heat transfer with throttle-controlled heat removal *(Plan 05-03)*
+11. **[Steam Generator Model](11-steam-generator.md)** -- Primary-to-secondary heat transfer with throttle-controlled heat removal
 
-12. **[Coupled ODE System and Reactivity Balance](12-reactivity-balance.md)** -- The complete 15-element state vector, RK4 integration, and total reactivity balance accounting
+12. **[Core Excess Reactivity and Total Reactivity Balance](12-reactivity-balance.md)** -- All reactivity contributions and the balance accounting system
+
+13. **[Coupled ODE System and Numerical Integration](13-coupled-ode-system.md)** -- The complete 15-element state vector, RK4 integration, adaptive sub-stepping, and Fix Your Timestep accumulator
 
 ---
 
