@@ -246,6 +246,10 @@ class Simulator:
         self.accumulator: float = 0.0
         self.running: bool = True
 
+        # Boron auxiliary state (not ODE-coupled)
+        self.boron_ppm: float = self.params.boron_initial_ppm
+        self.boron_rate: float = 0.0  # ppm/s, positive=borate, negative=dilute
+
         # SimContext for the ODE system
         self.sim_context = SimContext(
             params=self.params,
@@ -254,7 +258,7 @@ class Simulator:
             sg_heat_fraction=self.sg_heat_fraction,
             xenon_speed=self.xenon_speed,
             samarium_speed=self.samarium_speed,
-            boron_ppm=0.0,
+            boron_ppm=self.boron_ppm,
         )
 
     def _compute_substeps(self) -> int:
@@ -274,7 +278,7 @@ class Simulator:
         rho = compute_reactivity(
             self.rod1, self.rod2, self.state.T_fuel, T_ave,
             self.state.Xe_135, self.params,
-            Sm_149=self.state.Sm_149, boron_ppm=0.0,
+            Sm_149=self.state.Sm_149, boron_ppm=self.boron_ppm,
         )
         eigenvalue = abs(rho - self.params.beta_total) / self.params.Lambda
         # RK4 stability limit on real axis: dt * eigenvalue < 2.785
@@ -311,6 +315,11 @@ class Simulator:
         self.accumulator += sim_dt
 
         while self.accumulator >= self.dt:
+            # Update boron concentration (auxiliary state, pre-RK4)
+            if self.boron_rate != 0.0:
+                self.boron_ppm += self.boron_rate * self.dt
+                self.boron_ppm = max(0.0, min(self.boron_ppm, self.params.boron_max_ppm))
+
             # Update SCRAM rod positions if active (before physics step)
             self.rod1.update_scram(self.dt)
             self.rod2.update_scram(self.dt)
@@ -319,6 +328,7 @@ class Simulator:
             self.sim_context.sg_heat_fraction = self.sg_heat_fraction
             self.sim_context.xenon_speed = self.xenon_speed
             self.sim_context.samarium_speed = self.samarium_speed
+            self.sim_context.boron_ppm = self.boron_ppm
 
             # Determine sub-step count for stability
             n_sub = self._compute_substeps()
@@ -375,7 +385,7 @@ class Simulator:
         return reactivity_breakdown(
             self.rod1, self.rod2, self.state.T_fuel, T_ave,
             self.state.Xe_135, self.params,
-            Sm_149=self.state.Sm_149, boron_ppm=0.0,
+            Sm_149=self.state.Sm_149, boron_ppm=self.boron_ppm,
         )
 
     def initialize_at_power(self, power_fraction: float) -> None:
@@ -413,10 +423,13 @@ class Simulator:
         # Samarium reactivity at equilibrium
         rho_samarium = samarium_reactivity(self.state.Sm_149, self.params)
 
+        # Boron reactivity
+        rho_boron = self.params.boron_worth_coeff * self.boron_ppm
+
         # Required total rod worth to achieve rho=0:
-        # core_excess + rod_worth + feedback + rho_xenon + rho_samarium = 0
-        # rod_worth = -(core_excess + feedback + rho_xenon + rho_samarium)
-        required_worth = -(self.params.core_excess + total_feedback + rho_xenon + rho_samarium)
+        # core_excess + rod_worth + feedback + rho_xenon + rho_samarium + rho_boron = 0
+        # rod_worth = -(core_excess + feedback + rho_xenon + rho_samarium + rho_boron)
+        required_worth = -(self.params.core_excess + total_feedback + rho_xenon + rho_samarium + rho_boron)
 
         # Strategy: find rod1 position that provides required_worth.
         # Rod2 stays at 0 for simplicity. If rod1 alone can't provide
@@ -472,6 +485,7 @@ class Simulator:
         # Reset simulation state
         self.sg_heat_fraction = 1.0
         self.accumulator = 0.0
+        self.boron_rate = 0.0
 
         # Update sim_context references
         self.sim_context = SimContext(
@@ -481,7 +495,7 @@ class Simulator:
             sg_heat_fraction=self.sg_heat_fraction,
             xenon_speed=self.xenon_speed,
             samarium_speed=self.samarium_speed,
-            boron_ppm=0.0,
+            boron_ppm=self.boron_ppm,
         )
 
     def set_xenon_speed(self, factor: float) -> None:
@@ -522,6 +536,26 @@ class Simulator:
             factor: Speed factor (1=real-time, 360=compress ~500hr to ~1.4hr).
         """
         self.samarium_speed = factor
+
+    def borate(self) -> None:
+        """Start adding boron (insert negative reactivity)."""
+        self.boron_rate = self.params.borate_rate  # positive ppm/s
+
+    def dilute(self) -> None:
+        """Start removing boron (insert positive reactivity)."""
+        self.boron_rate = -self.params.dilute_rate  # negative ppm/s
+
+    def stop_boron(self) -> None:
+        """Stop boron concentration change."""
+        self.boron_rate = 0.0
+
+    def get_boron_worth(self) -> float:
+        """Return current boron reactivity in dk/k.
+
+        Returns:
+            rho_boron in dk/k (typically negative).
+        """
+        return self.params.boron_worth_coeff * self.boron_ppm
 
     def get_decay_heat_fraction(self) -> float:
         """Return current decay heat as fraction of rated power.

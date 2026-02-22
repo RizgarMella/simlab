@@ -252,13 +252,32 @@ if __name__ == "__main__":
     assert "boron" in bd6, "Missing 'boron' key in breakdown"
     print(f"  Samarium at Sm=1.0: {to_pcm(rho_sm):+.1f} pcm (expected -700)")
 
-    # Case 7: Boron at 0 ppm should have zero effect (boron_worth_coeff defaults to 0.0)
-    assert bd6["boron"] == 0.0, f"Boron at 0 ppm should be 0, got {bd6['boron']}"
-    print(f"  Boron at 0 ppm: {to_pcm(bd6['boron']):+.1f} pcm (expected 0)")
+    # Case 7: Boron at 800 ppm (boron_worth_coeff = -1.0e-4 dk/k per ppm)
+    print(f"\nCase 7: Boron at 800 ppm (rho = -1.0e-4 * 800 = -0.08 dk/k = -8000 pcm)")
+    bd7 = reactivity_breakdown(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, boron_ppm=800.0)
+    for k, v in bd7.items():
+        print(f"  {k:>12s}: {v:+.6f} dk/k ({to_pcm(v):+.1f} pcm)")
+    rho_boron = bd7["boron"]
+    expected_boron_pcm = -8000.0
+    assert abs(to_pcm(rho_boron) - expected_boron_pcm) < 1.0, \
+        f"Expected {expected_boron_pcm} pcm boron, got {to_pcm(rho_boron):.1f}"
+    print(f"  Boron at 800 ppm: {to_pcm(rho_boron):+.1f} pcm (expected -8000)")
 
-    # Verify compute_reactivity matches breakdown total (with samarium)
-    total_with_sm = compute_reactivity(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, Sm_149=1.0)
-    assert abs(total_with_sm - bd6["total"]) < 1e-15, "compute_reactivity must match breakdown total with samarium"
+    # Verify compute_reactivity matches breakdown total (with boron)
+    total_with_boron = compute_reactivity(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, boron_ppm=800.0)
+    assert abs(total_with_boron - bd7["total"]) < 1e-15, "compute_reactivity must match breakdown total with boron"
+
+    # Case 8: Combined samarium + boron
+    print(f"\nCase 8: Samarium at Sm=1.0 + Boron at 800 ppm")
+    bd8 = reactivity_breakdown(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, Sm_149=1.0, boron_ppm=800.0)
+    for k, v in bd8.items():
+        print(f"  {k:>12s}: {v:+.6f} dk/k ({to_pcm(v):+.1f} pcm)")
+    assert abs(to_pcm(bd8["samarium"]) - (-700.0)) < 1.0, "Samarium should be -700 pcm"
+    assert abs(to_pcm(bd8["boron"]) - (-8000.0)) < 1.0, "Boron should be -8000 pcm"
+
+    # Verify compute_reactivity matches breakdown total (samarium + boron)
+    total_with_sm = compute_reactivity(rod1, rod2, params.T_fuel_ref, params.T_cool_ref, 0.0, params, Sm_149=1.0, boron_ppm=800.0)
+    assert abs(total_with_sm - bd8["total"]) < 1e-15, "compute_reactivity must match breakdown total with samarium + boron"
 
     print("  All assertions passed!")
     print(f"\n  to_pcm(0.0065) = {to_pcm(0.0065):.0f} pcm (expected 650)")
