@@ -11,16 +11,16 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v2.0 Advanced Reactor Systems
 Phase: 9 of 13 (Reactor Physics and Feature Toggle)
-Plan: 2 of 3 in current phase
-Status: Executing
-Last activity: 2026-02-22 -- Completed 09-02-PLAN.md
+Plan: 3 of 3 in current phase (PHASE COMPLETE)
+Status: Phase 9 Complete
+Last activity: 2026-02-22 -- Completed 09-03-PLAN.md
 
-Progress: [█████████████████░░░░░░░] 70% (24/? plans -- v2.0 plans TBD)
+Progress: [██████████████████░░░░░░] 73% (25/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 24 (v1.0: 11, v1.1: 11, v2.0: 2)
+- Total plans completed: 25 (v1.0: 11, v1.1: 11, v2.0: 3)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -36,7 +36,7 @@ Progress: [█████████████████░░░░░░
 | 6 - Developer Manual | 2 | 13min | 7min |
 | 7 - User Manual | 3 | 10min | 3min |
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
-| 9 - Reactor Physics & Feature Toggle | 2/3 | 15min | 8min |
+| 9 - Reactor Physics & Feature Toggle | 3/3 | 27min | 9min |
 
 ## Accumulated Context
 
@@ -56,6 +56,9 @@ Key context for v2.0:
 - Boron is auxiliary state (pre-RK4), not ODE-coupled -- asymmetric rates (10/5 ppm/min borate/dilute)
 - New reactivity params use keyword args with defaults for backward compatibility
 - SYSTEMS display region: 6 rows (throttle, xenon, decay heat, boron, samarium), MIN_HEIGHT=26
+- SimConfig dataclass with enable_boron/enable_samarium flags, threaded CLI -> app -> Simulator
+- CLI flags: --v1 (all v2 off), --no-boron, --no-samarium for granular feature toggle
+- samarium_equilibrium returns (0.0, 0.0) when coefficients zeroed (prevents div-by-zero)
 
 ### Pending Todos
 
@@ -69,5 +72,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 09-02-PLAN.md (boron concentration control and terminal display)
+Stopped at: Completed 09-03-PLAN.md (SimConfig feature toggle with CLI flags) -- Phase 9 COMPLETE
 Resume file: None

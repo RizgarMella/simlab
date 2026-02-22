@@ -52,9 +52,9 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 ### Configuration
 
-- [ ] **CONF-01**: CLI flag `--v1` starts simulator with all v2 physics disabled (identical to v1.0 behavior)
-- [ ] **CONF-02**: Per-feature flags (`--no-boron`, `--no-samarium`, etc.) allow granular control
-- [ ] **CONF-03**: Feature toggle uses coefficient zeroing at initialization, not runtime branching
+- [x] **CONF-01**: CLI flag `--v1` starts simulator with all v2 physics disabled (identical to v1.0 behavior)
+- [x] **CONF-02**: Per-feature flags (`--no-boron`, `--no-samarium`, etc.) allow granular control
+- [x] **CONF-03**: Feature toggle uses coefficient zeroing at initialization, not runtime branching
 
 ### Documentation
 
@@ -104,9 +104,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | PHYS-05 | Phase 9 | Complete |
 | PHYS-06 | Phase 9 | Complete |
 | PHYS-07 | Phase 9 | Complete |
-| CONF-01 | Phase 9 | Pending |
-| CONF-02 | Phase 9 | Pending |
-| CONF-03 | Phase 9 | Pending |
+| CONF-01 | Phase 9 | Complete |
+| CONF-02 | Phase 9 | Complete |
+| CONF-03 | Phase 9 | Complete |
 | PLNT-01 | Phase 10 | Pending |
 | PLNT-02 | Phase 10 | Pending |
 | PLNT-03 | Phase 10 | Pending |
