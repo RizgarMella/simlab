@@ -16,10 +16,10 @@ Requirements for the documentation suite milestone. Each maps to roadmap phases.
 - [x] **THRY-05**: Theory manual documents Xe-135/I-135 fission product chain with equilibrium derivations and magic time scaler
 - [x] **THRY-06**: Theory manual documents decay heat model (3-group multi-exponential approximation) with derivation
 - [x] **THRY-07**: Theory manual documents control rod worth curves (differential sin^2 and integral S-curve) with derivations
-- [ ] **THRY-08**: Theory manual documents thermal-hydraulic model: fuel temperature, coolant temperature, heat transfer coefficients
-- [ ] **THRY-09**: Theory manual documents primary coolant loop (hot leg, cold leg, average temp, mass flow)
-- [ ] **THRY-10**: Theory manual documents steam generator primary-to-secondary heat transfer model
-- [ ] **THRY-11**: Theory manual documents the coupled ODE system and RK4 integration approach
+- [x] **THRY-08**: Theory manual documents thermal-hydraulic model: fuel temperature, coolant temperature, heat transfer coefficients
+- [x] **THRY-09**: Theory manual documents primary coolant loop (hot leg, cold leg, average temp, mass flow)
+- [x] **THRY-10**: Theory manual documents steam generator primary-to-secondary heat transfer model
+- [x] **THRY-11**: Theory manual documents the coupled ODE system and RK4 integration approach
 - [ ] **THRY-12**: Theory manual documents core excess reactivity and total reactivity balance
 
 ### Developer Manual
@@ -100,10 +100,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | THRY-05 | Phase 5 | Complete |
 | THRY-06 | Phase 5 | Complete |
 | THRY-07 | Phase 5 | Complete |
-| THRY-08 | Phase 5 | Pending |
-| THRY-09 | Phase 5 | Pending |
-| THRY-10 | Phase 5 | Pending |
-| THRY-11 | Phase 5 | Pending |
+| THRY-08 | Phase 5 | Complete |
+| THRY-09 | Phase 5 | Complete |
+| THRY-10 | Phase 5 | Complete |
+| THRY-11 | Phase 5 | Complete |
 | THRY-12 | Phase 5 | Pending |
 | DEVL-01 | Phase 6 | Pending |
 | DEVL-02 | Phase 6 | Pending |

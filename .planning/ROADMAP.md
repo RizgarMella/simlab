@@ -23,7 +23,7 @@ Full details: .planning/milestones/v1.0-ROADMAP.md
 
 **Milestone Goal:** Produce a complete documentation suite -- theory manual with full derivations, developer guide, user manual, and structured lesson plans with student lab sheets for 3 reactor experiments.
 
-- [ ] **Phase 5: Theory Manual** - Full physics derivations for all reactor models
+- [x] **Phase 5: Theory Manual** - Full physics derivations for all reactor models
 - [ ] **Phase 6: Developer Manual** - Architecture, module walkthrough, and extension guides
 - [ ] **Phase 7: User Manual** - Installation, controls, displays, modes, and scenario walkthroughs
 - [ ] **Phase 8: Lesson Plans and Student Sheets** - Instructor guides and student lab sheets for 3 experiments
@@ -43,9 +43,9 @@ Full details: .planning/milestones/v1.0-ROADMAP.md
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Foundational chapters: Introduction, Point Kinetics, Reactivity Feedback, Subcritical Multiplication, Reactivity Balance
-- [ ] 05-02-PLAN.md — Transient physics chapters: Neutron Detectors, Xenon/Iodine, Decay Heat, Control Rods
-- [ ] 05-03-PLAN.md — Thermal-hydraulics chapters: Fuel Temperature, Coolant Loop, Steam Generator, Coupled ODE System & RK4
+- [x] 05-01-PLAN.md — Foundational chapters: Introduction, Point Kinetics, Reactivity Feedback, Subcritical Multiplication, Reactivity Balance
+- [x] 05-02-PLAN.md — Transient physics chapters: Neutron Detectors, Xenon/Iodine, Decay Heat, Control Rods
+- [x] 05-03-PLAN.md — Thermal-hydraulics chapters: Fuel Temperature, Coolant Loop, Steam Generator, Coupled ODE System & RK4
 
 ### Phase 6: Developer Manual
 **Goal**: A developer can understand the codebase architecture, trace data flow, and extend the simulator with new models, scenarios, or UI elements
@@ -103,7 +103,7 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 2. Transient Physics and Instruments | v1.0 | 2/2 | Complete | 2026-02-21 |
 | 3. Terminal Interface | v1.0 | 3/3 | Complete | 2026-02-21 |
 | 4. Operations | v1.0 | 2/2 | Complete | 2026-02-22 |
-| 5. Theory Manual | v1.1 | 0/3 | Planned | - |
+| 5. Theory Manual | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 6. Developer Manual | v1.1 | 0/2 | Not started | - |
 | 7. User Manual | v1.1 | 0/2 | Not started | - |
 | 8. Lesson Plans and Student Sheets | v1.1 | 0/2 | Not started | - |

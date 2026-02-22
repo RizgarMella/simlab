@@ -11,11 +11,11 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v1.1 Documentation Suite
 Phase: 5 of 8 (Theory Manual)
-Plan: 2 of 3 in current phase
-Status: Executing
-Last activity: 2026-02-22 -- Completed 05-02-PLAN.md (transient physics chapters)
+Plan: 3 of 3 in current phase
+Status: Phase complete
+Last activity: 2026-02-22 -- Completed 05-03-PLAN.md (thermal-hydraulics and system integration)
 
-Progress: [█████████████░░░░░░░] 65% (13/20 plans across all milestones)
+Progress: [██████████████░░░░░░] 70% (14/20 plans across all milestones)
 
 ## Performance Metrics
 
@@ -33,7 +33,7 @@ Progress: [█████████████░░░░░░░] 65% (13
 | 3 - Terminal Interface & Controls | 3 | 11min | 4min |
 | 4 - Operations | 2 | 12min | 6min |
 
-| 5 - Theory Manual (plan 2) | 2 | 5min | 3min |
+| 5 - Theory Manual | 3 | 10min | 3min |
 
 *Updated after each plan completion*
 
@@ -49,6 +49,8 @@ Recent decisions affecting current work:
 - [v1.1]: PDF generation deferred -- Markdown first
 - [05-02]: Analytical integral for S-curve rod worth (exact endpoints, no numerical error)
 - [05-02]: Magic time scaler documented with pitfall warning and step-by-step proof
+- [05-03]: Dittus-Boelter noted as context but absorbed into lumped h_fc parameter
+- [05-03]: Coupling paths documented with ASCII flow diagram between all subsystems
 
 ### Pending Todos
 
@@ -61,5 +63,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 05-02-PLAN.md (transient physics chapters)
+Stopped at: Completed 05-03-PLAN.md -- Phase 5 (Theory Manual) complete
 Resume file: None
