@@ -87,11 +87,12 @@ Plans:
   1. Each of the 3 instructor lesson plans contains learning objectives, theory background, expected results, and discussion prompts tailored to the experiment
   2. Each of the 3 student lab sheets contains pre-lab questions, step-by-step procedures, data recording tables, analysis questions, and post-lab discussion prompts
   3. Lesson plans and student sheets are paired per experiment (Startup to Power, Xenon Transient, Emergency Shutdown) and reference the correct simulator controls and modes from the User Manual
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
+- [x] 08-01-PLAN.md — Lessons index, Experiment 1 instructor lesson plan and student lab sheet (Startup to Power)
+- [ ] 08-02-PLAN.md — Experiment 2 instructor lesson plan and student lab sheet (Xenon Transient)
+- [ ] 08-03-PLAN.md — Experiment 3 instructor lesson plan and student lab sheet (Emergency Shutdown)
 
 ## Progress
 
@@ -107,4 +108,4 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 5. Theory Manual | v1.1 | Complete    | 2026-02-22 | 2026-02-22 |
 | 6. Developer Manual | v1.1 | 1/2 | In progress | - |
 | 7. User Manual | v1.1 | 2/3 | In progress | - |
-| 8. Lesson Plans and Student Sheets | v1.1 | 0/2 | Not started | - |
+| 8. Lesson Plans and Student Sheets | v1.1 | 1/3 | In progress | - |

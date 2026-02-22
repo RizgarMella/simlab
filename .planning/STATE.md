@@ -5,17 +5,17 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 7: User Manual (v1.1 Documentation Suite)
+**Current focus:** Phase 8: Lesson Plans and Student Sheets (v1.1 Documentation Suite)
 
 ## Current Position
 
 Milestone: v1.1 Documentation Suite
-Phase: 7 of 8 (User Manual)
+Phase: 8 of 8 (Lesson Plans and Student Sheets)
 Plan: 3 of 3 in current phase
 Status: Phase Complete
-Last activity: 2026-02-22 -- Completed 07-03-PLAN.md (gap closure: cross-reference links)
+Last activity: 2026-02-22 -- Completed 08-03-PLAN.md (Emergency Shutdown lesson plan and student sheet)
 
-Progress: [██████████████████░░] 90% (18/20 plans across all milestones)
+Progress: [████████████████████] 100% (20/20 plans across all milestones)
 
 ## Performance Metrics
 
@@ -39,6 +39,8 @@ Progress: [██████████████████░░] 90% (18
 
 *Updated after each plan completion*
 | Phase 07 P03 | 1min | 1 task | 1 file |
+| Phase 08 P01 | 4min | 2 tasks | 3 files |
+| Phase 08 P02 | 4min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -70,6 +72,13 @@ Recent decisions affecting current work:
 - [07-02]: Xenon Transient chapter includes physics background; Emergency Shutdown includes decay heat table
 - [Phase 07]: All scenario numerical values sourced directly from Python source code for accuracy
 - [07-03]: Two cross-reference points chosen: sandbox mode (all controls listed) and time warp (T key discussed)
+- [08-01]: Lesson plan 9-section template and student sheet 8-section template established for consistency across all 3 experiments
+- [08-01]: All numerical values sourced from parameters.py and startup_to_power.py for accuracy
+- [08-01]: Pre-lab includes S-curve integral worth formula hint for quantitative critical position prediction
+- [08-01]: Data tables designed with columns matching simulator display parameters exactly
+- [08-02]: All xenon parameters sourced from constants.py and parameters.py (half-lives, fission yields, equilibrium worth, xenon speed=120x)
+- [08-02]: Student data tables designed for time-series xenon tracking with rod compensation log
+- [08-02]: Cross-references to theory manual xenon-iodine chapter and user manual controls reference
 
 ### Pending Todos
 
@@ -82,5 +91,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 07-03-PLAN.md -- gap closure (cross-reference links from modes to controls)
+Stopped at: Completed 08-02-PLAN.md -- Experiment 2 xenon transient lesson plan and student sheet
 Resume file: None

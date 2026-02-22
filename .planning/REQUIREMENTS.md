@@ -47,14 +47,14 @@ Requirements for the documentation suite milestone. Each maps to roadmap phases.
 
 ### Lesson Plans
 
-- [ ] **LSSN-01**: Instructor lesson plan for Experiment 1: Cold Startup to Full Power (objectives, theory background, expected results, discussion prompts)
-- [ ] **LSSN-02**: Instructor lesson plan for Experiment 2: Xenon Transient & Power Recovery
+- [x] **LSSN-01**: Instructor lesson plan for Experiment 1: Cold Startup to Full Power (objectives, theory background, expected results, discussion prompts)
+- [x] **LSSN-02**: Instructor lesson plan for Experiment 2: Xenon Transient & Power Recovery
 - [ ] **LSSN-03**: Instructor lesson plan for Experiment 3: Emergency Shutdown & Decay Heat
 
 ### Student Sheets
 
-- [ ] **STUD-01**: Student lab sheet for Experiment 1: Cold Startup to Full Power (pre-lab questions, step-by-step procedure, data tables, analysis questions, post-lab discussion)
-- [ ] **STUD-02**: Student lab sheet for Experiment 2: Xenon Transient & Power Recovery
+- [x] **STUD-01**: Student lab sheet for Experiment 1: Cold Startup to Full Power (pre-lab questions, step-by-step procedure, data tables, analysis questions, post-lab discussion)
+- [x] **STUD-02**: Student lab sheet for Experiment 2: Xenon Transient & Power Recovery
 - [ ] **STUD-03**: Student lab sheet for Experiment 3: Emergency Shutdown & Decay Heat
 
 ## v3 Requirements
@@ -122,11 +122,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | USER-08 | Phase 7 | Complete |
 | USER-09 | Phase 7 | Complete |
 | USER-10 | Phase 7 | Complete |
-| LSSN-01 | Phase 8 | Pending |
-| LSSN-02 | Phase 8 | Pending |
+| LSSN-01 | Phase 8 | Complete |
+| LSSN-02 | Phase 8 | Complete |
 | LSSN-03 | Phase 8 | Pending |
-| STUD-01 | Phase 8 | Pending |
-| STUD-02 | Phase 8 | Pending |
+| STUD-01 | Phase 8 | Complete |
+| STUD-02 | Phase 8 | Complete |
 | STUD-03 | Phase 8 | Pending |
 
 **Coverage:**
