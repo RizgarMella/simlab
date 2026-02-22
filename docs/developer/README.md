@@ -22,10 +22,11 @@ Familiarity with Python and basic ODE concepts is assumed. For the mathematical 
 
 3. **[Data Flow](03-data-flow.md)** -- Physics tick walkthrough, coupling diagram, rendering path, and input handling path
 
-4. **Extension Guides** *(planned)*
-   - Adding new physics models
-   - Adding new scenarios
-   - Extending the terminal UI
+4. **[Adding a New Physics Model](04-extending-physics.md)** -- Step-by-step guide with Samarium-149 worked example: constants, parameters, state vector, physics module, coupled wiring, UI integration
+
+5. **[Adding a New Scenario](05-extending-scenarios.md)** -- Step-by-step guide with Load Following worked example: ScenarioDefinition subclass, setup/check_objective/get_status_text, registration
+
+6. **[Extending the Terminal UI](06-extending-terminal.md)** -- Three guides: adding gauges/values, adding screen regions, adding key bindings; curses constraints and patterns
 
 ## Build, Install, and Test Instructions
 
