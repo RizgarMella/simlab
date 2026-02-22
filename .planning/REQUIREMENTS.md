@@ -34,15 +34,15 @@ Requirements for the documentation suite milestone. Each maps to roadmap phases.
 
 ### User Manual
 
-- [ ] **USER-01**: User manual provides installation and quick start guide
-- [ ] **USER-02**: User manual provides complete keyboard controls reference
-- [ ] **USER-03**: User manual explains all display elements (gauges, indicators, status fields)
-- [ ] **USER-04**: User manual documents sandbox mode operation
-- [ ] **USER-05**: User manual documents scenario mode and mission selection
+- [x] **USER-01**: User manual provides installation and quick start guide
+- [x] **USER-02**: User manual provides complete keyboard controls reference
+- [x] **USER-03**: User manual explains all display elements (gauges, indicators, status fields)
+- [x] **USER-04**: User manual documents sandbox mode operation
+- [x] **USER-05**: User manual documents scenario mode and mission selection
 - [x] **USER-06**: User manual includes detailed Scenario 1: Startup to Power walkthrough
 - [x] **USER-07**: User manual includes detailed Scenario 2: Xenon Transient walkthrough
 - [x] **USER-08**: User manual includes detailed Scenario 3: Emergency Shutdown walkthrough
-- [ ] **USER-09**: User manual documents time warp controls and behavior
+- [x] **USER-09**: User manual documents time warp controls and behavior
 - [x] **USER-10**: User manual includes troubleshooting and common issues section
 
 ### Lesson Plans
@@ -112,15 +112,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEVL-05 | Phase 6 | Complete |
 | DEVL-06 | Phase 6 | Complete |
 | DEVL-07 | Phase 6 | Complete |
-| USER-01 | Phase 7 | Pending |
-| USER-02 | Phase 7 | Pending |
-| USER-03 | Phase 7 | Pending |
-| USER-04 | Phase 7 | Pending |
-| USER-05 | Phase 7 | Pending |
+| USER-01 | Phase 7 | Complete |
+| USER-02 | Phase 7 | Complete |
+| USER-03 | Phase 7 | Complete |
+| USER-04 | Phase 7 | Complete |
+| USER-05 | Phase 7 | Complete |
 | USER-06 | Phase 7 | Complete |
 | USER-07 | Phase 7 | Complete |
 | USER-08 | Phase 7 | Complete |
-| USER-09 | Phase 7 | Pending |
+| USER-09 | Phase 7 | Complete |
 | USER-10 | Phase 7 | Complete |
 | LSSN-01 | Phase 8 | Pending |
 | LSSN-02 | Phase 8 | Pending |
