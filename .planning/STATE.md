@@ -5,23 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Planning next milestone
+**Current focus:** Phase 9 -- Reactor Physics and Feature Toggle
 
 ## Current Position
 
-Milestone: v1.1 Documentation Suite (SHIPPED)
-Phase: All phases complete (5-8)
-Status: Milestone Complete
-Last activity: 2026-02-22 -- Shipped v1.1 Documentation Suite
+Milestone: v2.0 Advanced Reactor Systems
+Phase: 9 of 13 (Reactor Physics and Feature Toggle)
+Plan: 1 of 3 in current phase
+Status: Executing
+Last activity: 2026-02-22 -- Completed 09-01-PLAN.md
 
-Progress: [████████████████████] 100% (20/20 plans across all milestones)
+Progress: [████████████████░░░░░░░░] 68% (23/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 20 (v1.0: 11, v1.1: 11)
+- Total plans completed: 23 (v1.0: 11, v1.1: 11, v2.0: 1)
 - Average duration: ~5min per plan
-- Total milestones: 2
+- Total milestones shipped: 2
 
 **By Phase:**
 
@@ -35,13 +36,24 @@ Progress: [████████████████████] 100% (2
 | 6 - Developer Manual | 2 | 13min | 7min |
 | 7 - User Manual | 3 | 10min | 3min |
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
+| 9 - Reactor Physics & Feature Toggle | 1/3 | 8min | 8min |
 
 ## Accumulated Context
 
 ### Decisions
 
 Decisions are logged in PROJECT.md Key Decisions table.
-All v1.1 decisions archived in .planning/milestones/v1.1-ROADMAP.md.
+Prior decisions archived in .planning/milestones/.
+
+Key context for v2.0:
+- Feature toggle uses coefficient zeroing at init, not runtime branching
+- Samarium is a STABLE isotope -- no radioactive decay term (unlike xenon)
+- Boron-MTC coupling deliberately omitted (simplification, needs sign-off)
+- ODE vector appends only (y[15]=Pm_149, y[16]=Sm_149), existing indices untouched
+- Pressurizer is auxiliary state (outside RK4), not ODE-coupled
+- samarium_speed defaults to 360x (vs xenon 60x) due to longer timescale
+- boron_worth_coeff=0.0 placeholder until Plan 02 configures actual value
+- New reactivity params use keyword args with defaults for backward compatibility
 
 ### Pending Todos
 
@@ -49,10 +61,11 @@ None.
 
 ### Blockers/Concerns
 
-None.
+- Boron-MTC coupling design decision needs owner confirmation before Phase 9
+- Samarium/xenon speed scaler UI decision (separate vs unified control) before Phase 9
 
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Shipped v1.1 Documentation Suite milestone
+Stopped at: Completed 09-01-PLAN.md (samarium physics and ODE vector expansion)
 Resume file: None

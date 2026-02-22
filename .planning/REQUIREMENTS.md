@@ -1,0 +1,140 @@
+# Requirements: SimLab v2.0 Advanced Reactor Systems
+
+**Defined:** 2026-02-22
+**Core Value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
+
+## v2.0 Requirements
+
+Requirements for v2.0 release. Each maps to roadmap phases.
+
+### Reactor Physics
+
+- [ ] **PHYS-01**: Operator can command boration (add boron to primary coolant) to insert negative reactivity at a configurable rate
+- [ ] **PHYS-02**: Operator can command dilution (remove boron from primary coolant) to insert positive reactivity at a configurable rate
+- [ ] **PHYS-03**: Boron concentration contributes to total reactivity proportional to ppm with configurable worth coefficient
+- [x] **PHYS-04**: Samarium-149 and Promethium-149 concentrations evolve via Bateman equations coupled to neutron population
+- [x] **PHYS-05**: Samarium-149 equilibrium worth is independent of power level (unlike xenon)
+- [x] **PHYS-06**: Samarium-149 builds up monotonically after shutdown (no peak-then-decay like xenon)
+- [x] **PHYS-07**: Samarium dynamics use a configurable magic time scaler (like xenon) to compress 500-hour equilibrium to interactive timescales
+
+### Plant Systems
+
+- [ ] **PLNT-01**: Pressurizer pressure tracks average coolant temperature through a linear coefficient
+- [ ] **PLNT-02**: Operator can toggle pressurizer heaters on/off to raise system pressure
+- [ ] **PLNT-03**: Operator can toggle pressurizer spray on/off to lower system pressure
+- [ ] **PLNT-04**: Pressurizer level tracks coolant thermal expansion/contraction
+
+### Monitoring
+
+- [ ] **ALRM-01**: Alarm system monitors reactor state against configurable threshold setpoints with hysteresis deadbands
+- [ ] **ALRM-02**: Alarms display in a dedicated terminal panel with color-coded severity (WARNING/ALARM)
+- [ ] **ALRM-03**: Alarms are pure observers -- they never modify reactor state
+- [ ] **ALRM-04**: Operator can acknowledge active alarms
+
+### Automation
+
+- [ ] **AUTO-01**: Operator can initiate power ascension automation to ramp reactor to a target power level
+- [ ] **AUTO-02**: Operator can initiate load follow to adjust power to a target percentage via rods and throttle
+- [ ] **AUTO-03**: AutomationManager enforces mutual exclusion (only one automation script active at a time)
+- [ ] **AUTO-04**: Operator can abort any active automation at any time
+
+### Evaluation
+
+- [ ] **EVAL-01**: Each scenario mission tracks multi-metric performance scores during execution
+- [ ] **EVAL-02**: Score summary displays per-category and total scores on scenario completion
+- [ ] **EVAL-03**: All 3 existing scenarios (Startup, Xenon Transient, Emergency Shutdown) have scoring criteria
+
+### Persistence
+
+- [ ] **PERS-01**: Operator can save complete reactor state to a JSON file
+- [ ] **PERS-02**: Operator can load a saved state file to restore the simulation exactly
+- [ ] **PERS-03**: Save file includes version field for forward compatibility
+
+### Configuration
+
+- [ ] **CONF-01**: CLI flag `--v1` starts simulator with all v2 physics disabled (identical to v1.0 behavior)
+- [ ] **CONF-02**: Per-feature flags (`--no-boron`, `--no-samarium`, etc.) allow granular control
+- [ ] **CONF-03**: Feature toggle uses coefficient zeroing at initialization, not runtime branching
+
+### Documentation
+
+- [ ] **DOCS-01**: Theory manual updated with boron, samarium, and pressurizer physics derivations
+- [ ] **DOCS-02**: Developer manual updated with new modules, state vector layout, and extension patterns
+- [ ] **DOCS-03**: User manual updated with new controls, displays, and feature walkthroughs
+- [ ] **DOCS-04**: Lab curriculum updated or extended with new experiments leveraging v2 features
+
+## Future Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Advanced Automation
+
+- **AUTO-05**: Load follow automation with automatic boron compensation for xenon during power maneuvers
+- **AUTO-06**: Automatic boron planning algorithm for full load-follow profiles
+
+### Advanced Protection
+
+- **PROT-01**: Separate ProtectionSystem for automatic reactor trips on safety setpoints (independent from alarm system)
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| GUI or web interface | Terminal only -- retro aesthetic is the point |
+| Full CVCS piping model (VCT, demineralizers, letdown) | Enormous complexity, zero operator-facing benefit. Rate-based model captures the right dynamics. |
+| Two-phase pressurizer thermodynamics | Requires steam tables. Simplified model captures operator-facing behavior. |
+| Automatic reactor trip on alarm setpoints | Couples safety into alarm system. If needed later, separate ProtectionSystem. |
+| PORV/safety valve automatic actuation | Students can't learn pressure management if system manages itself. |
+| Axial xenon oscillations | Incompatible with point kinetics. Graduate-level topic. |
+| Real-time boron mixing transient | Requires finite-volume methods. Instant homogeneous mixing is standard for training simulators. |
+| Multiple save slots with naming | Over-engineering. Single timestamped saves + `--load FILE` sufficient. |
+| Scenario editor / custom builder | `ScenarioDefinition` base class IS the editor. Code as configuration. |
+| Boron-MTC coupling | Second-order effect omitted for pedagogical clarity. Boron reactivity independent of temperature. |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| PHYS-01 | Phase 9 | Pending |
+| PHYS-02 | Phase 9 | Pending |
+| PHYS-03 | Phase 9 | Pending |
+| PHYS-04 | Phase 9 | Complete |
+| PHYS-05 | Phase 9 | Complete |
+| PHYS-06 | Phase 9 | Complete |
+| PHYS-07 | Phase 9 | Complete |
+| CONF-01 | Phase 9 | Pending |
+| CONF-02 | Phase 9 | Pending |
+| CONF-03 | Phase 9 | Pending |
+| PLNT-01 | Phase 10 | Pending |
+| PLNT-02 | Phase 10 | Pending |
+| PLNT-03 | Phase 10 | Pending |
+| PLNT-04 | Phase 10 | Pending |
+| ALRM-01 | Phase 10 | Pending |
+| ALRM-02 | Phase 10 | Pending |
+| ALRM-03 | Phase 10 | Pending |
+| ALRM-04 | Phase 10 | Pending |
+| AUTO-01 | Phase 11 | Pending |
+| AUTO-02 | Phase 11 | Pending |
+| AUTO-03 | Phase 11 | Pending |
+| AUTO-04 | Phase 11 | Pending |
+| EVAL-01 | Phase 11 | Pending |
+| EVAL-02 | Phase 11 | Pending |
+| EVAL-03 | Phase 11 | Pending |
+| PERS-01 | Phase 12 | Pending |
+| PERS-02 | Phase 12 | Pending |
+| PERS-03 | Phase 12 | Pending |
+| DOCS-01 | Phase 13 | Pending |
+| DOCS-02 | Phase 13 | Pending |
+| DOCS-03 | Phase 13 | Pending |
+| DOCS-04 | Phase 13 | Pending |
+
+**Coverage:**
+- v2.0 requirements: 32 total
+- Mapped to phases: 32
+- Unmapped: 0
+
+---
+*Requirements defined: 2026-02-22*
+*Last updated: 2026-02-22 after roadmap creation*
