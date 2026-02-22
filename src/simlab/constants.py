@@ -71,6 +71,20 @@ GAMMA_XENON: float = 0.0023  # Xe-135 direct fission yield
 XENON_WORTH_FULL_POWER: float = 0.025  # dk/k = 2500 pcm at n=1.0 equilibrium
 
 # ---------------------------------------------------------------------------
+# Promethium-149 / Samarium-149 nuclear data
+# ---------------------------------------------------------------------------
+# Source: DOE Fundamentals Handbook, nuclear-power.com
+# Sm-149 microscopic absorption cross-section: ~40,140 barns (thermal)
+
+# Promethium-149
+PM149_HALF_LIFE: float = 53.08 * 3600  # seconds (53.08 hours)
+LAMBDA_PM149: float = 0.693 / PM149_HALF_LIFE  # ~3.63e-6 /s
+
+# Samarium-149: STABLE isotope -- no decay constant
+# Equilibrium worth at full power: ~700 pcm
+SM149_WORTH_FULL_POWER: float = 0.007  # dk/k = 700 pcm at Sm_149=1.0 equilibrium
+
+# ---------------------------------------------------------------------------
 # Decay heat 3-group exponential parameters (ANS-5.1 derived)
 # ---------------------------------------------------------------------------
 # Source: Estimated from ANS-5.1 standard behavior profile for U-235.
