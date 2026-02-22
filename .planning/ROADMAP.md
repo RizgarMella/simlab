@@ -103,7 +103,7 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 2. Transient Physics and Instruments | v1.0 | 2/2 | Complete | 2026-02-21 |
 | 3. Terminal Interface | v1.0 | 3/3 | Complete | 2026-02-21 |
 | 4. Operations | v1.0 | 2/2 | Complete | 2026-02-22 |
-| 5. Theory Manual | v1.1 | 3/3 | Complete | 2026-02-22 |
+| 5. Theory Manual | v1.1 | Complete    | 2026-02-22 | 2026-02-22 |
 | 6. Developer Manual | v1.1 | 0/2 | Not started | - |
 | 7. User Manual | v1.1 | 0/2 | Not started | - |
 | 8. Lesson Plans and Student Sheets | v1.1 | 0/2 | Not started | - |
