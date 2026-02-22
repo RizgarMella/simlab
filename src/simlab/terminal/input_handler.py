@@ -1,13 +1,15 @@
 """Keyboard input handler for the reactor terminal interface.
 
-Maps keyboard keys to simulator commands (rod control, throttle, SCRAM,
-time warp, go-critical automation) and dispatches actions through the
-Simulator API. Logs operator actions to the event log.
+Maps keyboard keys to simulator commands (rod control, throttle, boron,
+SCRAM, time warp, go-critical automation) and dispatches actions through
+the Simulator API. Logs operator actions to the event log.
 
 Key bindings (left-hand ergonomic layout):
     W/S  - Rod Group 1 raise/lower
     E/D  - Rod Group 2 raise/lower
     R/F  - Throttle open/close (5% steps)
+    A/Z  - Boron borate/dilute (continuous)
+    X    - Stop boron change
     T    - Time warp cycle (1x -> 10x -> 100x -> 1x)
     G    - Go-critical automation toggle (start/abort)
     SPACE - SCRAM (immediate, no confirmation)
@@ -45,6 +47,9 @@ KEY_MAP: dict[int, tuple[str, str]] = {
     ord('d'): ("ROD 2 LOWER", "rod2_in"),
     ord('r'): ("THROTTLE OPEN", "throttle_up"),
     ord('f'): ("THROTTLE CLOSE", "throttle_down"),
+    ord('a'): ("BORATE", "borate"),           # Add boron (negative reactivity)
+    ord('z'): ("DILUTE", "dilute"),           # Remove boron (positive reactivity)
+    ord('x'): ("STOP BORON", "stop_boron"),   # Stop boron change
     ord('t'): ("TIME WARP", "time_warp"),
     ord('g'): ("GO CRITICAL", "go_critical"),
     ord(' '): ("SCRAM", "scram"),
@@ -193,6 +198,22 @@ def handle_input(
             event_log.add(sim_time, f"THROTTLE CLOSE {new_val * 100:.0f}%")
         return True
 
+    # --- Boron Control ---
+    if action == "borate":
+        sim.borate()
+        event_log.add(sim_time, f"BORATE START  {sim.boron_ppm:.0f} PPM")
+        return True
+
+    if action == "dilute":
+        sim.dilute()
+        event_log.add(sim_time, f"DILUTE START  {sim.boron_ppm:.0f} PPM")
+        return True
+
+    if action == "stop_boron":
+        sim.stop_boron()
+        event_log.add(sim_time, f"BORON STOP    {sim.boron_ppm:.0f} PPM")
+        return True
+
     # --- Time Warp ---
     if action == "time_warp":
         current = sim.time_warp
@@ -229,4 +250,4 @@ def format_key_legend() -> str:
     Returns:
         Formatted legend string showing all key bindings.
     """
-    return "[W/S] ROD1 [E/D] ROD2 [R/F] THROT [T] WARP [G] AUTO [SPACE] SCRAM [Q] QUIT"
+    return "[W/S]ROD1 [E/D]ROD2 [R/F]THROT [A/Z]BORON [T]WARP [G]AUTO [SPC]SCRAM [Q]QUIT"
