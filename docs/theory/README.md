@@ -80,9 +80,9 @@ The manual uses standard nuclear engineering notation throughout. The following 
 
 13. **[Coupled ODE System and Numerical Integration](13-coupled-ode-system.md)** -- The 15-element core state vector, v2 extension to 17 elements, RK4 integration, adaptive sub-stepping, and Fix Your Timestep accumulator
 
-14. **Pressurizer Model** *(placeholder -- see Plan 02)* -- Pressurizer pressure dynamics, level from thermal expansion, heater/spray control
+14. **[Pressurizer Model](14-pressurizer.md)** -- Pressurizer pressure dynamics, level from thermal expansion, heater/spray control
 
-15. **Alarm System and Hysteresis** *(placeholder -- see Plan 02)* -- Alarm definitions, setpoint/deadband hysteresis model, state machine lifecycle
+15. **[Alarm System and Hysteresis](15-alarm-hysteresis.md)** -- Alarm definitions, setpoint/deadband hysteresis model, state machine lifecycle
 
 ---
 
