@@ -1,19 +1,20 @@
 """Main curses application loop for the SIMLAB reactor terminal interface.
 
 Wires together the Simulator, DisplayLayout, EventLog, InputHandler,
-GoCriticalAutomaton, AlarmSystem, and Scenario system into a
+AutomationManager, AlarmSystem, Scenario system, and ScenarioScorer into a
 single-threaded real-time loop running at ~10 FPS. The loop uses curses
 non-blocking input (stdscr.timeout) for frame pacing.
 
 Single-threaded design: curses is NOT thread-safe. All input, physics,
-automation, alarm evaluation, scenario checking, and rendering happen on
-the same thread in sequence each frame.
+automation, alarm evaluation, scoring, scenario checking, and rendering
+happen on the same thread in sequence each frame.
 
 Frame sequence:
     1. Measure wall-clock delta (time.perf_counter)
     2. Advance physics (sim.step)
-    3. Step go-critical automation (if active)
+    3. Step automation (AutomationManager dispatches to active script)
     3.5. Evaluate alarms (pure observer)
+    3.6. Update scorer (pure observer, sim_time-based)
     4. Check scenario objective (if scenario mode)
     5. Process input (stdscr.getch -> handle_input)
     6. Handle terminal resize (KEY_RESIZE -> layout.recreate)
@@ -21,8 +22,8 @@ Frame sequence:
     8. Render display (render_frame)
 
 Supports two modes:
-    SANDBOX  - Default mode with manual control and go-critical automation
-    SCENARIO - Mission mode with initial conditions, objectives, and win/lose
+    SANDBOX  - Default mode with manual control and automation scripts
+    SCENARIO - Mission mode with initial conditions, objectives, scoring
 
 Exports:
     run  - Entry point that launches curses.wrapper(main_loop)
@@ -37,7 +38,7 @@ import sys
 import time
 from functools import partial
 
-from simlab.automation.go_critical import GoCriticalAutomaton, GoCriticalPhase
+from simlab.automation.manager import AutomationManager
 from simlab.config import SimConfig
 from simlab.engine.simulation import Simulator
 from simlab.monitoring.alarms import (
@@ -48,6 +49,7 @@ from simlab.monitoring.alarms import (
 )
 from simlab.physics.reactivity import to_pcm
 from simlab.scenarios.base import ObjectiveStatus, ScenarioDefinition, SimMode
+from simlab.scenarios.scoring import ScenarioScorer
 from simlab.terminal.display import DisplayLayout, TerminalTooSmall, render_frame
 from simlab.terminal.event_log import EventLog
 from simlab.terminal.gauges import init_colors
@@ -86,8 +88,8 @@ def main_loop(
     # Create event log
     event_log = EventLog()
 
-    # Create go-critical automation
-    go_critical = GoCriticalAutomaton()
+    # Create automation manager (mutual exclusion for all automation scripts)
+    auto_manager = AutomationManager()
 
     # Create alarm system (pure observer -- reads state, never modifies it)
     if config is None or config.enable_alarms:
@@ -96,10 +98,12 @@ def main_loop(
         alarm_system = None
 
     # Scenario setup: configure initial conditions and log objectives
+    scorer: ScenarioScorer | None = None
     if mode == SimMode.SCENARIO and scenario is not None:
         scenario.setup(sim)
         event_log.add(sim.state.sim_time, f"SCENARIO: {scenario.name}")
         event_log.add(sim.state.sim_time, f"OBJECTIVE: {scenario.objective_text}")
+        scorer = scenario.create_scorer()
 
     # Create display layout (may raise TerminalTooSmall)
     layout = DisplayLayout(stdscr)
@@ -124,9 +128,8 @@ def main_loop(
         # 2. Advance physics
         sim.step(wall_dt)
 
-        # 3. Step go-critical automation (if active)
-        if go_critical.is_active:
-            go_critical.step(sim, wall_dt, event_log)
+        # 3. Step automation (manager dispatches to active script)
+        auto_manager.step(sim, wall_dt, event_log)
 
         # 3.5. Evaluate alarms (pure observer)
         if alarm_system is not None:
@@ -155,20 +158,32 @@ def main_loop(
                     elif alarm.status == AlarmStatus.CLEAR and prev is not None:
                         event_log.add(sim.state.sim_time, f"CLEAR: {alarm.definition.name}")
 
+        # 3.6. Update scorer (pure observer, sim_time-based)
+        if scorer is not None:
+            scorer.update(sim, wall_dt * sim.time_warp)
+
         # 4. Check scenario objective (if scenario mode)
         if mode == SimMode.SCENARIO and scenario is not None:
             status = scenario.check_objective(sim)
             if status == ObjectiveStatus.SUCCESS and not mission_complete_logged:
                 event_log.add(sim.state.sim_time, "*** MISSION COMPLETE ***")
                 mission_complete_logged = True
+                if scorer is not None:
+                    report = scorer.finalize(sim)
+                    for line in report.format_lines():
+                        event_log.add(sim.state.sim_time, line)
             elif status == ObjectiveStatus.FAILED and not mission_failed_logged:
                 event_log.add(sim.state.sim_time, "*** MISSION FAILED ***")
                 mission_failed_logged = True
+                if scorer is not None:
+                    report = scorer.finalize(sim)
+                    for line in report.format_lines():
+                        event_log.add(sim.state.sim_time, line)
 
         # 5. Process input
         key = stdscr.getch()
         if key != -1:
-            if not handle_input(key, sim, event_log, wall_dt, go_critical, alarm_system):
+            if not handle_input(key, sim, event_log, wall_dt, auto_manager, alarm_system):
                 break  # User pressed quit
 
         # 6. Handle terminal resize
@@ -189,8 +204,8 @@ def main_loop(
             if status_text:
                 mode_text += f"  |  {status_text}"
 
-        if go_critical.is_active:
-            auto_suffix = "  [AUTO: GO CRITICAL]"
+        if auto_manager.is_active:
+            auto_suffix = f"  [AUTO: {auto_manager.active_name}]"
             if mode_text:
                 mode_text += auto_suffix
             else:
