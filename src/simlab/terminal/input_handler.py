@@ -1,8 +1,9 @@
 """Keyboard input handler for the reactor terminal interface.
 
 Maps keyboard keys to simulator commands (rod control, throttle, boron,
-SCRAM, time warp, go-critical automation) and dispatches actions through
-the Simulator API. Logs operator actions to the event log.
+pressurizer heaters/spray, alarm acknowledge, SCRAM, time warp,
+go-critical automation) and dispatches actions through the Simulator API.
+Logs operator actions to the event log.
 
 Key bindings (left-hand ergonomic layout):
     W/S  - Rod Group 1 raise/lower
@@ -10,6 +11,9 @@ Key bindings (left-hand ergonomic layout):
     R/F  - Throttle open/close (5% steps)
     A/Z  - Boron borate/dilute (continuous)
     X    - Stop boron change
+    H    - Toggle pressurizer heaters
+    J    - Toggle pressurizer spray
+    K    - Acknowledge all active alarms
     T    - Time warp cycle (1x -> 10x -> 100x -> 1x)
     G    - Go-critical automation toggle (start/abort)
     SPACE - SCRAM (immediate, no confirmation)
@@ -23,7 +27,7 @@ Manual rod or SCRAM keys abort any active go-critical automation
 Exports:
     KEY_MAP          - Dict mapping key codes to (label, action) tuples
     handle_input     - Process a keypress and dispatch to simulator
-    format_key_legend - Return compact key bindings string for display
+    format_key_legend - Return compact key bindings list for display
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from simlab.terminal.event_log import EventLog
 
 if TYPE_CHECKING:
     from simlab.automation.go_critical import GoCriticalAutomaton
+    from simlab.monitoring.alarms import AlarmSystem
 
 # ---------------------------------------------------------------------------
 # Key mapping: ord(key) -> (display_label, action_name)
@@ -50,6 +55,9 @@ KEY_MAP: dict[int, tuple[str, str]] = {
     ord('a'): ("BORATE", "borate"),           # Add boron (negative reactivity)
     ord('z'): ("DILUTE", "dilute"),           # Remove boron (positive reactivity)
     ord('x'): ("STOP BORON", "stop_boron"),   # Stop boron change
+    ord('h'): ("HEATERS", "toggle_heaters"),
+    ord('j'): ("SPRAY", "toggle_spray"),
+    ord('k'): ("ACK ALARMS", "ack_alarms"),
     ord('t'): ("TIME WARP", "time_warp"),
     ord('g'): ("GO CRITICAL", "go_critical"),
     ord(' '): ("SCRAM", "scram"),
@@ -80,6 +88,7 @@ def handle_input(
     event_log: EventLog,
     wall_dt: float,
     go_critical: GoCriticalAutomaton | None = None,
+    alarm_system: AlarmSystem | None = None,
 ) -> bool:
     """Process a keypress and dispatch the corresponding simulator command.
 
@@ -101,6 +110,7 @@ def handle_input(
         event_log: EventLog for recording operator actions.
         wall_dt: Wall-clock time since last frame (for rod stepping).
         go_critical: Optional GoCriticalAutomaton for G key and interlock.
+        alarm_system: Optional AlarmSystem for K key alarm acknowledge.
 
     Returns:
         True to continue running, False to quit.
@@ -214,6 +224,42 @@ def handle_input(
         event_log.add(sim_time, f"BORON STOP    {sim.boron_ppm:.0f} PPM")
         return True
 
+    # --- Pressurizer Heaters ---
+    if action == "toggle_heaters":
+        if sim.params.przr_K_p_T == 0.0:
+            event_log.add(sim_time, "PRESSURIZER DISABLED")
+            return True
+        new_state = sim.toggle_heaters()
+        if new_state:
+            event_log.add(sim_time, "PRZR HEATERS ON")
+        else:
+            event_log.add(sim_time, "PRZR HEATERS OFF")
+        return True
+
+    # --- Pressurizer Spray ---
+    if action == "toggle_spray":
+        if sim.params.przr_K_p_T == 0.0:
+            event_log.add(sim_time, "PRESSURIZER DISABLED")
+            return True
+        new_state = sim.toggle_spray()
+        if new_state:
+            event_log.add(sim_time, "PRZR SPRAY ON")
+        else:
+            event_log.add(sim_time, "PRZR SPRAY OFF")
+        return True
+
+    # --- Acknowledge Alarms ---
+    if action == "ack_alarms":
+        if alarm_system is not None:
+            count = alarm_system.acknowledge_all()
+            if count > 0:
+                event_log.add(sim_time, f"ALARMS ACKNOWLEDGED ({count})")
+            else:
+                event_log.add(sim_time, "NO ACTIVE ALARMS")
+        else:
+            event_log.add(sim_time, "ALARMS DISABLED")
+        return True
+
     # --- Time Warp ---
     if action == "time_warp":
         current = sim.time_warp
@@ -242,12 +288,15 @@ def handle_input(
     return True
 
 
-def format_key_legend() -> str:
-    """Return a compact key bindings string for the bottom legend strip.
+def format_key_legend() -> list[str]:
+    """Return two compact key binding lines for the bottom legend strip.
 
-    Fits within 80 columns for minimum terminal width compatibility.
+    Both lines fit within 80 columns for minimum terminal width.
 
     Returns:
-        Formatted legend string showing all key bindings.
+        List of two legend strings for the two-row key legend.
     """
-    return "[W/S]ROD1 [E/D]ROD2 [R/F]THROT [A/Z]BORON [T]WARP [G]AUTO [SPC]SCRAM [Q]QUIT"
+    return [
+        "[W/S]ROD1 [E/D]ROD2 [R/F]THROT [A/Z]BORON [T]WARP [G]AUTO [SPC]SCRAM",
+        "[H]HTRS [J]SPRAY [K]ACK                                          [Q]QUIT",
+    ]
