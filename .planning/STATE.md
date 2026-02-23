@@ -40,7 +40,7 @@ Progress: [███████████████████████
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
 | 11 - Automation & Evaluation | 3/3 | 21min | 7min |
 | 12 - Persistence | 2/2 | 7min | 4min |
-| 13 - Documentation Update | 4/5 | 19min | 5min |
+| 13 - Documentation Update | 4/5 | 28min | 6min |
 
 ## Accumulated Context
 
@@ -103,6 +103,9 @@ Key context for v2.0:
 - User manual: all new keybinds documented inline in existing controls chapter (not separate v2 chapter)
 - User manual: automation gets own Chapter 9 (reference-style); v1/save/load/scoring in modes chapter
 - User manual: scenario walkthroughs get supplementary v2 sections, not rewritten
+- Theory manual: boron extends ch3 (section 3.6), samarium extends ch6 (sections 6.8-6.13) -- extend-not-rewrite pattern
+- Theory manual: ch13 keeps original 15-element presentation, adds v2 extension section 13.11 per user decision
+- Theory manual: three integration patterns (ODE extension, auxiliary state, read-only observer) documented in ch13.11.4
 
 ### Pending Todos
 
@@ -116,5 +119,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 13-04-PLAN.md (User manual v2 update)
+Stopped at: Completed 13-01-PLAN.md (Theory manual v2 chapter updates)
 Resume file: None
