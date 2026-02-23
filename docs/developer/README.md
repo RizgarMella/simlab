@@ -18,11 +18,11 @@ Familiarity with Python and basic ODE concepts is assumed. For the mathematical 
 
 1. **[Architecture Overview](01-architecture.md)** -- High-level component diagram, package purposes, design principles, and dependency structure
 
-2. **[Module Reference](02-module-reference.md)** -- Module-by-module documentation for all 24 source files: purpose, key classes/functions, interfaces
+2. **[Module Reference](02-module-reference.md)** -- Module-by-module documentation for all 42 source files: purpose, key classes/functions, interfaces
 
 3. **[Data Flow](03-data-flow.md)** -- Physics tick walkthrough, coupling diagram, rendering path, and input handling path
 
-4. **[Adding a New Physics Model](04-extending-physics.md)** -- Step-by-step guide with Samarium-149 worked example: constants, parameters, state vector, physics module, coupled wiring, UI integration
+4. **[Adding a New Physics Model](04-extending-physics.md)** -- Three integration patterns (ODE extension, auxiliary state, read-only observer) with Samarium-149 actual implementation as worked example
 
 5. **[Adding a New Scenario](05-extending-scenarios.md)** -- Step-by-step guide with Load Following worked example: ScenarioDefinition subclass, setup/check_objective/get_status_text, registration
 
@@ -102,5 +102,5 @@ Each self-test prints diagnostic output and runs assertions that verify correctn
 
 ---
 
-*SimLab Developer Manual -- generated for SimLab v1.0*
+*SimLab Developer Manual -- generated for SimLab v2.0*
 *See also: [Theory Manual](../theory/)*
