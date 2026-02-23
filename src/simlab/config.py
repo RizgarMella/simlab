@@ -21,15 +21,24 @@ class SimConfig:
     Attributes:
         enable_boron: Enable boron concentration control and reactivity.
         enable_samarium: Enable Pm-149/Sm-149 fission product dynamics.
+        enable_pressurizer: Enable pressurizer pressure/level tracking.
+        enable_alarms: Enable alarm/annunciator monitoring system.
     """
 
     enable_boron: bool = True
     enable_samarium: bool = True
+    enable_pressurizer: bool = True
+    enable_alarms: bool = True
 
     @classmethod
     def v1_mode(cls) -> "SimConfig":
         """All v2 physics disabled -- identical to v1.0 behavior."""
-        return cls(enable_boron=False, enable_samarium=False)
+        return cls(
+            enable_boron=False,
+            enable_samarium=False,
+            enable_pressurizer=False,
+            enable_alarms=False,
+        )
 
     @classmethod
     def v2_mode(cls) -> "SimConfig":

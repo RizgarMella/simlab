@@ -1,12 +1,14 @@
 """SimLab entry point - launches terminal interface or test harness.
 
 Usage:
-    python -m simlab               Launch sandbox mode (v2 features enabled)
-    python -m simlab --v1          Launch with v1.0 physics only (no boron/samarium)
-    python -m simlab --no-boron    Launch without boron control
-    python -m simlab --no-samarium Launch without samarium dynamics
-    python -m simlab --scenario N  Launch scenario N (1-3)
-    python -m simlab --test        Run Phase 1 & 2 physics test scenarios
+    python -m simlab                  Launch sandbox mode (v2 features enabled)
+    python -m simlab --v1             Launch with v1.0 physics only
+    python -m simlab --no-boron       Launch without boron control
+    python -m simlab --no-samarium    Launch without samarium dynamics
+    python -m simlab --no-pressurizer Launch without pressurizer tracking
+    python -m simlab --no-alarms      Launch without alarm monitoring
+    python -m simlab --scenario N     Launch scenario N (1-3)
+    python -m simlab --test           Run physics test scenarios
 
 Flags can be combined: python -m simlab --scenario 1 --v1
 
@@ -515,10 +517,12 @@ def main() -> None:
 
     if "--v1" in sys.argv:
         config = SimConfig.v1_mode()
-    elif "--no-boron" in sys.argv or "--no-samarium" in sys.argv:
+    elif any(f in sys.argv for f in ("--no-boron", "--no-samarium", "--no-pressurizer", "--no-alarms")):
         config = SimConfig(
             enable_boron="--no-boron" not in sys.argv,
             enable_samarium="--no-samarium" not in sys.argv,
+            enable_pressurizer="--no-pressurizer" not in sys.argv,
+            enable_alarms="--no-alarms" not in sys.argv,
         )
     else:
         config = SimConfig()  # All v2 features enabled (default)
