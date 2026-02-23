@@ -13,14 +13,14 @@ Milestone: v2.0 Advanced Reactor Systems
 Phase: 10 of 13 (Plant Systems and Monitoring)
 Plan: 2 of 3 in current phase
 Status: Executing Phase 10
-Last activity: 2026-02-23 -- Completed 10-02-PLAN.md (alarm annunciator system)
+Last activity: 2026-02-23 -- Completed 10-01-PLAN.md (pressurizer physics)
 
-Progress: [████████████████████░░░░] 79% (27/? plans -- v2.0 plans TBD)
+Progress: [████████████████████░░░░] 82% (28/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 27 (v1.0: 11, v1.1: 11, v2.0: 5)
+- Total plans completed: 28 (v1.0: 11, v1.1: 11, v2.0: 6)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -37,7 +37,7 @@ Progress: [████████████████████░░░
 | 7 - User Manual | 3 | 10min | 3min |
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
-| 10 - Plant Systems & Monitoring | 1/3 | 3min | 3min |
+| 10 - Plant Systems & Monitoring | 2/3 | 9min | 5min |
 
 ## Accumulated Context
 
@@ -67,6 +67,11 @@ Key context for v2.0:
 - ReactorSnapshot as NamedTuple enforces ALRM-03 pure observer at API level (alarm system never imports engine)
 - Hysteresis deadbands prevent alarm chatter: high alarms clear at setpoint-deadband, low alarms at setpoint+deadband
 - active_count() returns ACTIVE only; active_alarms() returns ACTIVE+ACKNOWLEDGED for display
+- Pressurizer uses PSI units (operator-familiar for US PWR training)
+- Relaxation term tau=30s prevents pressure runaway without steam tables
+- Level is direct function of T_ave (instantaneous thermal expansion, no time dynamics)
+- SimConfig extended to 4 flags: enable_boron, enable_samarium, enable_pressurizer, enable_alarms
+- CLI extended: --no-pressurizer and --no-alarms flags for granular feature toggle
 
 ### Pending Todos
 
@@ -80,5 +85,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 10-02-PLAN.md (alarm annunciator system)
+Stopped at: Completed 10-01-PLAN.md (pressurizer physics and feature toggle)
 Resume file: None

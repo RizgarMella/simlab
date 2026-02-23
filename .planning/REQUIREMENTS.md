@@ -19,10 +19,10 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 ### Plant Systems
 
-- [ ] **PLNT-01**: Pressurizer pressure tracks average coolant temperature through a linear coefficient
-- [ ] **PLNT-02**: Operator can toggle pressurizer heaters on/off to raise system pressure
-- [ ] **PLNT-03**: Operator can toggle pressurizer spray on/off to lower system pressure
-- [ ] **PLNT-04**: Pressurizer level tracks coolant thermal expansion/contraction
+- [x] **PLNT-01**: Pressurizer pressure tracks average coolant temperature through a linear coefficient
+- [x] **PLNT-02**: Operator can toggle pressurizer heaters on/off to raise system pressure
+- [x] **PLNT-03**: Operator can toggle pressurizer spray on/off to lower system pressure
+- [x] **PLNT-04**: Pressurizer level tracks coolant thermal expansion/contraction
 
 ### Monitoring
 
@@ -107,10 +107,10 @@ Explicitly excluded. Documented to prevent scope creep.
 | CONF-01 | Phase 9 | Complete |
 | CONF-02 | Phase 9 | Complete |
 | CONF-03 | Phase 9 | Complete |
-| PLNT-01 | Phase 10 | Pending |
-| PLNT-02 | Phase 10 | Pending |
-| PLNT-03 | Phase 10 | Pending |
-| PLNT-04 | Phase 10 | Pending |
+| PLNT-01 | Phase 10 | Complete |
+| PLNT-02 | Phase 10 | Complete |
+| PLNT-03 | Phase 10 | Complete |
+| PLNT-04 | Phase 10 | Complete |
 | ALRM-01 | Phase 10 | Complete |
 | ALRM-02 | Phase 10 | Pending |
 | ALRM-03 | Phase 10 | Complete |
