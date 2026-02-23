@@ -60,7 +60,7 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 - [x] **DOCS-01**: Theory manual updated with boron, samarium, and pressurizer physics derivations
 - [ ] **DOCS-02**: Developer manual updated with new modules, state vector layout, and extension patterns
-- [ ] **DOCS-03**: User manual updated with new controls, displays, and feature walkthroughs
+- [x] **DOCS-03**: User manual updated with new controls, displays, and feature walkthroughs
 - [ ] **DOCS-04**: Lab curriculum updated or extended with new experiments leveraging v2 features
 
 ## Future Requirements
@@ -127,7 +127,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | PERS-03 | Phase 12 | Complete |
 | DOCS-01 | Phase 13 | Complete |
 | DOCS-02 | Phase 13 | Pending |
-| DOCS-03 | Phase 13 | Pending |
+| DOCS-03 | Phase 13 | Complete |
 | DOCS-04 | Phase 13 | Pending |
 
 **Coverage:**

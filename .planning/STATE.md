@@ -11,16 +11,16 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v2.0 Advanced Reactor Systems
 Phase: 13 of 13 (Documentation Update)
-Plan: 2 of 5 in current phase
+Plan: 5 of 5 in current phase (01-04 complete, 05 remaining)
 Status: Executing Phase 13
-Last activity: 2026-02-23 -- Completed 13-02-PLAN.md (New theory chapters: pressurizer and alarm hysteresis)
+Last activity: 2026-02-23 -- Completed 13-01-PLAN.md (Theory manual v2 chapter updates)
 
-Progress: [█████████████████████████] 97% (37/? plans -- v2.0 plans TBD)
+Progress: [█████████████████████████] 98% (40/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 37 (v1.0: 11, v1.1: 11, v2.0: 15)
+- Total plans completed: 40 (v1.0: 11, v1.1: 11, v2.0: 18)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -40,7 +40,7 @@ Progress: [███████████████████████
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
 | 11 - Automation & Evaluation | 3/3 | 21min | 7min |
 | 12 - Persistence | 2/2 | 7min | 4min |
-| 13 - Documentation Update | 2/5 | 10min | 5min |
+| 13 - Documentation Update | 4/5 | 19min | 5min |
 
 ## Accumulated Context
 
@@ -100,6 +100,9 @@ Key context for v2.0:
 - --load always forces sandbox mode and clears scenario
 - Pressurizer integration is pre-RK4 (same as boron), documented in theory manual Ch 14
 - Pressure alarm deadbands are 20 psi (not 25 from research); corrected in theory manual Ch 15
+- User manual: all new keybinds documented inline in existing controls chapter (not separate v2 chapter)
+- User manual: automation gets own Chapter 9 (reference-style); v1/save/load/scoring in modes chapter
+- User manual: scenario walkthroughs get supplementary v2 sections, not rewritten
 
 ### Pending Todos
 
@@ -113,5 +116,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 13-02-PLAN.md (New theory chapters: pressurizer and alarm hysteresis)
+Stopped at: Completed 13-04-PLAN.md (User manual v2 update)
 Resume file: None
