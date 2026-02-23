@@ -86,7 +86,11 @@ Plans:
   2. Operator can initiate load follow automation to adjust power to a target percentage, and only one automation script can be active at a time
   3. Operator can abort any active automation at any time via manual input
   4. Each of the 3 existing scenarios (Startup, Xenon Transient, Emergency Shutdown) tracks and displays per-category and total performance scores on completion
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 11-01-PLAN.md — AutomationManager, PowerAscensionAutomaton, and LoadFollowAutomaton
+- [ ] 11-02-PLAN.md — Scoring framework and per-scenario scorers for all 3 missions
+- [ ] 11-03-PLAN.md — Terminal UI integration: automation keys, manager wiring, score display
 
 ### Phase 12: Persistence
 **Goal**: Operators can save and resume simulation sessions, and the feature toggle is verified to produce v1-identical physics behavior
@@ -125,7 +129,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12 -> 13
 | 7. User Manual | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 8. Lesson Plans and Student Sheets | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 9. Reactor Physics and Feature Toggle | 1/3 | In Progress|  | - |
-| 10. Plant Systems and Monitoring | 3/3 | Complete   | 2026-02-23 | - |
-| 11. Automation and Evaluation | v2.0 | 0/? | Not started | - |
+| 10. Plant Systems and Monitoring | 3/3 | Complete    | 2026-02-23 | - |
+| 11. Automation and Evaluation | v2.0 | 0/3 | Not started | - |
 | 12. Persistence | v2.0 | 0/? | Not started | - |
 | 13. Documentation Update | v2.0 | 0/? | Not started | - |
