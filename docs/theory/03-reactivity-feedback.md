@@ -143,7 +143,7 @@ In a real PWR, dissolved boron (a neutron absorber) in the coolant complicates t
 - Less boron absorption means higher reactivity
 - This positive contribution can partially or fully offset the negative moderation effect
 
-The simulator does not model boron, so this complication does not arise. The MTC is always negative in the simulator, which is the physically correct behavior for an unborated or lightly borated core.
+The v2 simulator models boron concentration explicitly (see Section 3.6), but **does not couple the boron-MTC interaction**. That is, the moderator temperature coefficient $\alpha_m$ remains a constant regardless of boron concentration. In reality, high boron would reduce the magnitude of the (negative) MTC or even make it slightly positive. This coupling is deliberately omitted as a simplification -- it would require a boron-dependent MTC table rather than a single coefficient. The MTC is therefore always negative in the simulator, which is the physically correct behavior for a lightly borated core at end-of-life conditions.
 
 ## 3.4 Combined Temperature Feedback
 
@@ -182,11 +182,101 @@ The simulator enforces this physically correct behavior with both $\alpha_f < 0$
 |----------|----------|------|
 | $\rho_{fuel} = \alpha_f (T_f - T_{f,ref})$ | `compute_reactivity()` (inline) | `src/simlab/physics/reactivity.py` |
 | $\rho_{mod} = \alpha_m (T_{coolant} - T_{c,ref})$ | `compute_reactivity()` (inline) | `src/simlab/physics/reactivity.py` |
-| $\rho_{total} = \rho_{core} + \rho_{rod1} + \rho_{rod2} + \rho_{fuel} + \rho_{mod} + \rho_{xenon}$ | `compute_reactivity()` | `src/simlab/physics/reactivity.py` |
+| $\rho_{total} = \rho_{core} + \rho_{rod1} + \rho_{rod2} + \rho_{fuel} + \rho_{mod} + \rho_{xenon} + \rho_{Sm} + \rho_{B}$ | `compute_reactivity()` | `src/simlab/physics/reactivity.py` |
 | Individual contributions for diagnostics | `reactivity_breakdown()` | `src/simlab/physics/reactivity.py` |
 | pcm conversion: $\rho_{pcm} = \rho_{dk/k} \times 10^5$ | `to_pcm()` | `src/simlab/physics/reactivity.py` |
 | $\alpha_f$, $\alpha_m$ parameters | `ReactorParams.alpha_fuel`, `.alpha_mod` | `src/simlab/models/parameters.py` |
 | $T_{f,ref}$, $T_{c,ref}$ parameters | `ReactorParams.T_fuel_ref`, `.T_cool_ref` | `src/simlab/models/parameters.py` |
+
+## 3.6 Boron Reactivity Control (Chemical Shim)
+
+### 3.6.1 Physical Mechanism
+
+In a pressurized water reactor, **soluble boron** (boric acid, $\text{H}_3\text{BO}_3$) dissolved in the primary coolant provides a homogeneous method of reactivity control. Natural boron contains approximately 20% boron-10, which has a large thermal neutron absorption cross section ($\sigma_a \approx 3840$ barns). By varying the boron concentration in the coolant, the operator can add or remove negative reactivity distributed uniformly throughout the core.
+
+Unlike the temperature feedback mechanisms described in sections 3.2--3.3 (which act automatically in response to temperature changes), boron is an **operator-controlled** reactivity mechanism. The operator commands boration (adding boric acid) or dilution (adding pure water) to adjust the boron concentration. In a real PWR, boron is the primary reactivity shim used to compensate for fuel burnup, xenon transients, and power-level changes over the fuel cycle.
+
+### 3.6.2 Mathematical Model
+
+The simulator uses a simple linear model for boron reactivity:
+
+$$
+\boxed{\rho_{B} = \alpha_B \cdot C_B}
+$$
+
+where:
+- $\alpha_B$ is the boron reactivity coefficient (dk/k per ppm)
+- $C_B$ is the boron concentration in the primary coolant (ppm)
+
+Boron concentration is **auxiliary state** updated with a simple Euler step before each RK4 integration step:
+
+$$
+C_B(t + \Delta t) = C_B(t) + R_B \cdot \Delta t
+$$
+
+where $R_B$ is the current boration/dilution rate (ppm/s):
+- $R_B > 0$ during boration (adding boron, inserting negative reactivity)
+- $R_B < 0$ during dilution (removing boron, inserting positive reactivity)
+- $R_B = 0$ when no boron adjustment is in progress
+
+Boron is not part of the ODE state vector because it changes on minute-long timescales (no stiffness concern) and has no coupling back from the ODE system -- the operator sets the rate, and the concentration evolves linearly.
+
+### 3.6.3 Simulator Parameters
+
+| Parameter | Symbol | Value | Units | Code Variable |
+|-----------|--------|-------|-------|---------------|
+| Boron worth coefficient | $\alpha_B$ | $-1.0 \times 10^{-4}$ | dk/k per ppm | `boron_worth_coeff` |
+| Boration rate | $R_{borate}$ | $10$ | ppm/min | `borate_rate` |
+| Dilution rate | $R_{dilute}$ | $5$ | ppm/min | `dilute_rate` |
+| Maximum boron concentration | $C_{B,max}$ | $2000$ | ppm | `boron_max_ppm` |
+| Initial boron (cold shutdown) | $C_{B,0}$ | $0$ | ppm | `boron_initial_ppm` |
+
+In pcm: $\alpha_B = -10$ pcm/ppm. Each ppm of boron adds $-10$ pcm of (negative) reactivity.
+
+**Asymmetric rates:** The boration rate (10 ppm/min) is intentionally faster than the dilution rate (5 ppm/min). This is a safety design principle -- it is always faster to add negative reactivity (making the reactor more subcritical) than to add positive reactivity (making it more supercritical). This asymmetry mirrors real PWR practice.
+
+### 3.6.4 Numerical Example
+
+At equilibrium with 80 ppm boron:
+
+$$
+\rho_B = (-1.0 \times 10^{-4}) \times 80 = -0.008 \text{ dk/k} = -800 \text{ pcm}
+$$
+
+Time to borate by 10 ppm (add $-100$ pcm):
+
+$$
+t_{borate} = \frac{10 \text{ ppm}}{10 \text{ ppm/min}} = 1 \text{ min}
+$$
+
+Time to dilute by 10 ppm (remove $-100$ pcm):
+
+$$
+t_{dilute} = \frac{10 \text{ ppm}}{5 \text{ ppm/min}} = 2 \text{ min}
+$$
+
+The safety asymmetry is evident: removing negative reactivity always takes twice as long as adding it.
+
+### 3.6.5 Equilibrium Boron and Rod Worth
+
+When the simulator initializes at a given power level via `initialize_at_power()`, it computes an **equilibrium boron concentration** that targets 70% rod worth utilization. The algorithm:
+
+1. Compute all non-boron reactivity terms (core excess, temperature feedback, xenon, samarium)
+2. Compute maximum available rod worth ($W_1 + W_2 = 8000 + 1000 = 9000$ pcm)
+3. Set target rod worth at $0.7 \times 9000 = 6300$ pcm (leaves 30% maneuvering margin)
+4. Compute the boron concentration that makes the remaining reactivity achievable with the target rod worth
+
+This ensures the reactor starts with rods positioned near mid-range, leaving headroom for the operator to insert or withdraw rods for fine reactivity adjustments. The two-rod positioning algorithm then places rod group 1 (coarse, 8000 pcm) and rod group 2 (fine, 1000 pcm) to minimize the residual reactivity imbalance.
+
+### 3.6.6 Boron Code Traceability
+
+| Equation / Concept | Function | File |
+|-------------------|----------|------|
+| $\rho_B = \alpha_B \cdot C_B$ | `compute_reactivity()` (inline) | `src/simlab/physics/reactivity.py` |
+| Boron auxiliary state update (Euler step) | `Simulator.step()` (pre-RK4 block) | `src/simlab/engine/simulation.py` |
+| Equilibrium boron computation | `Simulator.initialize_at_power()` | `src/simlab/engine/simulation.py` |
+| Borate/dilute rate commands | `Simulator.borate()`, `.dilute()`, `.stop_boron()` | `src/simlab/engine/simulation.py` |
+| $\alpha_B$, $R_{borate}$, $R_{dilute}$ parameters | `ReactorParams.boron_worth_coeff`, `.borate_rate`, `.dilute_rate` | `src/simlab/models/parameters.py` |
 
 ---
 

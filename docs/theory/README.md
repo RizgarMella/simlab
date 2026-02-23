@@ -44,6 +44,13 @@ The manual uses standard nuclear engineering notation throughout. The following 
 | $P$ | Thermal power | W | `rated_power * n` |
 | $k_{eff}$ | Effective neutron multiplication factor | dimensionless | — |
 | $\rho_{core}$ | Core excess reactivity | dk/k | `core_excess` |
+| $C_B$ | Boron concentration | ppm | `boron_ppm` |
+| $\rho_B$ | Boron reactivity | dk/k | `boron_worth_coeff * boron_ppm` |
+| $Pm$ | Promethium-149 normalized concentration | dimensionless | `Pm_149` / `y[15]` |
+| $Sm$ | Samarium-149 normalized concentration | dimensionless | `Sm_149` / `y[16]` |
+| $\rho_{Sm}$ | Samarium reactivity | dk/k | `samarium_reactivity()` |
+| $P_{przr}$ | Pressurizer pressure | psi | `przr_pressure` |
+| $L_{przr}$ | Pressurizer level | % | `przr_level` |
 
 ## Chapters
 
@@ -57,7 +64,7 @@ The manual uses standard nuclear engineering notation throughout. The following 
 
 5. **[Neutron Detectors and Instrumentation](05-neutron-detectors.md)** -- Source range, intermediate range, and power range detector models
 
-6. **[Xenon-135 and Iodine-135 Dynamics](06-xenon-iodine.md)** -- Fission product poisoning chain, equilibrium concentrations, and the magic time scaler
+6. **[Fission Product Poisoning: Xenon-135 and Samarium-149](06-xenon-iodine.md)** -- Xenon-135/iodine-135 and samarium-149/promethium-149 decay chains, equilibrium concentrations, post-shutdown behavior, and the magic time scaler
 
 7. **[Decay Heat](07-decay-heat.md)** -- Three-group multi-exponential model derived from ANS-5.1 standard
 
@@ -71,9 +78,13 @@ The manual uses standard nuclear engineering notation throughout. The following 
 
 12. **[Core Excess Reactivity and Total Reactivity Balance](12-reactivity-balance.md)** -- All reactivity contributions and the balance accounting system
 
-13. **[Coupled ODE System and Numerical Integration](13-coupled-ode-system.md)** -- The complete 15-element state vector, RK4 integration, adaptive sub-stepping, and Fix Your Timestep accumulator
+13. **[Coupled ODE System and Numerical Integration](13-coupled-ode-system.md)** -- The 15-element core state vector, v2 extension to 17 elements, RK4 integration, adaptive sub-stepping, and Fix Your Timestep accumulator
+
+14. **Pressurizer Model** *(placeholder -- see Plan 02)* -- Pressurizer pressure dynamics, level from thermal expansion, heater/spray control
+
+15. **Alarm System and Hysteresis** *(placeholder -- see Plan 02)* -- Alarm definitions, setpoint/deadband hysteresis model, state machine lifecycle
 
 ---
 
-*SimLab Theory Manual -- generated for SimLab v1.0*
+*SimLab Theory Manual -- generated for SimLab v2.0*
 *See also: [Developer Manual](../developer/), [User Manual](../user/)*
