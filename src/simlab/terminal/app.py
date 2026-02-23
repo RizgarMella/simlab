@@ -34,9 +34,11 @@ Exports:
 from __future__ import annotations
 
 import curses
+import json
 import sys
 import time
 from functools import partial
+from pathlib import Path
 
 from simlab.automation.manager import AutomationManager
 from simlab.config import SimConfig
@@ -61,6 +63,7 @@ def main_loop(
     mode: SimMode = SimMode.SANDBOX,
     scenario: ScenarioDefinition | None = None,
     config: SimConfig | None = None,
+    load_path: Path | None = None,
 ) -> None:
     """Main curses application loop.
 
@@ -72,6 +75,7 @@ def main_loop(
         mode: Simulation mode (SANDBOX or SCENARIO).
         scenario: Optional scenario definition for SCENARIO mode.
         config: Feature toggle configuration. Uses all-v2 defaults if None.
+        load_path: Optional path to a save file to restore on startup.
 
     Raises:
         TerminalTooSmall: If terminal is below minimum dimensions.
@@ -85,6 +89,22 @@ def main_loop(
     sim = Simulator(config=config)
     sim.sg_heat_fraction = 0.0  # Throttle starts closed -- operator must open it
 
+    # Load saved state if --load was specified
+    if load_path is not None:
+        from simlab.persistence import load_from_file
+
+        try:
+            data = load_from_file(load_path)
+        except FileNotFoundError:
+            print(f"Error: save file not found: {load_path}", file=sys.stderr)
+            sys.exit(1)
+        except json.JSONDecodeError as e:
+            print(f"Error: invalid save file: {e}", file=sys.stderr)
+            sys.exit(1)
+        sim.restore_state(data)
+        mode = SimMode.SANDBOX  # Force sandbox on load
+        scenario = None
+
     # Create event log
     event_log = EventLog()
 
@@ -92,7 +112,13 @@ def main_loop(
     auto_manager = AutomationManager()
 
     # Create alarm system (pure observer -- reads state, never modifies it)
-    if config is None or config.enable_alarms:
+    if load_path is not None:
+        # Alarm system config comes from the loaded save, not CLI
+        if sim.config.enable_alarms:
+            alarm_system = AlarmSystem(DEFAULT_ALARMS)
+        else:
+            alarm_system = None
+    elif config is None or config.enable_alarms:
         alarm_system = AlarmSystem(DEFAULT_ALARMS)
     else:
         alarm_system = None
@@ -113,6 +139,15 @@ def main_loop(
 
     # Startup event
     event_log.add(sim.state.sim_time, "SIMLAB REACTOR CONTROL ONLINE")
+    if load_path is not None:
+        event_log.add(sim.state.sim_time, f"STATE LOADED: {load_path.name}")
+
+    # Save callback for F5 key (closure captures sim and event_log)
+    def _save_action() -> None:
+        from simlab.persistence import save_to_file
+
+        filepath = save_to_file(sim)
+        event_log.add(sim.state.sim_time, f"STATE SAVED: {filepath.name}")
 
     # Scenario completion flags (log success/failure only once)
     mission_complete_logged = False
@@ -183,7 +218,7 @@ def main_loop(
         # 5. Process input
         key = stdscr.getch()
         if key != -1:
-            if not handle_input(key, sim, event_log, wall_dt, auto_manager, alarm_system):
+            if not handle_input(key, sim, event_log, wall_dt, auto_manager, alarm_system, save_callback=_save_action):
                 break  # User pressed quit
 
         # 6. Handle terminal resize
@@ -223,6 +258,7 @@ def run(
     mode: SimMode = SimMode.SANDBOX,
     scenario: ScenarioDefinition | None = None,
     config: SimConfig | None = None,
+    load_path: Path | None = None,
 ) -> None:
     """Launch the SIMLAB terminal interface.
 
@@ -233,9 +269,10 @@ def run(
         mode: Simulation mode (SANDBOX or SCENARIO).
         scenario: Optional scenario definition for SCENARIO mode.
         config: Feature toggle configuration. Uses all-v2 defaults if None.
+        load_path: Optional path to a save file to restore on startup.
     """
     try:
-        curses.wrapper(partial(main_loop, mode=mode, scenario=scenario, config=config))
+        curses.wrapper(partial(main_loop, mode=mode, scenario=scenario, config=config, load_path=load_path))
     except TerminalTooSmall as e:
         print(
             f"Error: {e}",
