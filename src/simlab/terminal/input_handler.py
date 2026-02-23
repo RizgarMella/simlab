@@ -2,8 +2,8 @@
 
 Maps keyboard keys to simulator commands (rod control, throttle, boron,
 pressurizer heaters/spray, alarm acknowledge, SCRAM, time warp,
-automation scripts) and dispatches actions through the Simulator API.
-Logs operator actions to the event log.
+automation scripts, save state) and dispatches actions through the
+Simulator API. Logs operator actions to the event log.
 
 Key bindings (left-hand ergonomic layout):
     W/S  - Rod Group 1 raise/lower
@@ -18,6 +18,7 @@ Key bindings (left-hand ergonomic layout):
     G    - Go-critical automation toggle (start/abort)
     P    - Power ascension to 50% (start/abort)
     L    - Load follow to 75% (start/abort)
+    F5   - Save reactor state to timestamped JSON file
     SPACE - SCRAM (immediate, no confirmation)
     Q    - Quit
 
@@ -34,7 +35,8 @@ Exports:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import curses
+from typing import TYPE_CHECKING, Callable
 
 from simlab.engine.simulation import Simulator
 from simlab.terminal.event_log import EventLog
@@ -76,6 +78,9 @@ for _key, _val in KEY_MAP.items():
         _uppercase_entries[ord(_char.upper())] = _val
 KEY_MAP.update(_uppercase_entries)
 
+# F5 key for save (curses.KEY_F5 is an integer, not a letter key)
+KEY_MAP[curses.KEY_F5] = ("SAVE", "save_state")
+
 # Throttle step size: 5% per keypress (0.05 fraction)
 _THROTTLE_STEP: float = 0.05
 
@@ -93,6 +98,7 @@ def handle_input(
     wall_dt: float,
     auto_manager: AutomationManager | None = None,
     alarm_system: AlarmSystem | None = None,
+    save_callback: Callable[[], None] | None = None,
 ) -> bool:
     """Process a keypress and dispatch the corresponding simulator command.
 
@@ -115,6 +121,7 @@ def handle_input(
         wall_dt: Wall-clock time since last frame (for rod stepping).
         auto_manager: Optional AutomationManager for G/P/L keys and interlock.
         alarm_system: Optional AlarmSystem for K key alarm acknowledge.
+        save_callback: Optional callback invoked on F5 to save reactor state.
 
     Returns:
         True to continue running, False to quit.
@@ -130,6 +137,12 @@ def handle_input(
 
     label, action = entry
     sim_time = sim.state.sim_time
+
+    # --- Save State (F5) ---
+    if action == "save_state":
+        if save_callback is not None:
+            save_callback()
+        return True
 
     # --- Go-Critical Automation ---
     if action == "go_critical":
@@ -320,5 +333,5 @@ def format_key_legend() -> list[str]:
     """
     return [
         "[W/S]ROD1 [E/D]ROD2 [R/F]THROT [A/Z]BORON [T]WARP [G]AUTO [SPC]SCRAM",
-        "[H]HTRS [J]SPRAY [K]ACK [P]ASCEND [L]FOLLOW                    [Q]QUIT",
+        "[H]HTRS [J]SPRAY [K]ACK [P]ASCEND [L]FOLLOW [F5]SAVE        [Q]QUIT",
     ]

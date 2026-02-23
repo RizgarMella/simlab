@@ -8,9 +8,13 @@ Usage:
     python -m simlab --no-pressurizer Launch without pressurizer tracking
     python -m simlab --no-alarms      Launch without alarm monitoring
     python -m simlab --scenario N     Launch scenario N (1-3)
+    python -m simlab --load FILE      Load saved state and resume in sandbox mode
     python -m simlab --test           Run physics test scenarios
 
 Flags can be combined: python -m simlab --scenario 1 --v1
+
+--load FILE overrides --scenario (always launches sandbox mode).
+Config flags from the save file take precedence over CLI flags.
 
 Scenarios:
     1  Startup to Power    - Cold shutdown to 50% power
@@ -510,8 +514,11 @@ def main() -> None:
     With --no-boron: launch without boron control.
     With --no-samarium: launch without samarium dynamics.
     With --scenario N: launches scenario N (1-3).
+    With --load FILE: load saved state and resume in sandbox mode.
     With --test: runs Phase 1 & 2 physics test scenarios.
     """
+    from pathlib import Path
+
     # Parse feature toggle flags
     from simlab.config import SimConfig
 
@@ -527,8 +534,24 @@ def main() -> None:
     else:
         config = SimConfig()  # All v2 features enabled (default)
 
+    # Parse --load flag (before branching; overrides --scenario)
+    load_path: Path | None = None
+    if "--load" in sys.argv:
+        idx = sys.argv.index("--load")
+        if idx + 1 >= len(sys.argv):
+            print("Error: --load requires a file path")
+            sys.exit(1)
+        load_path = Path(sys.argv[idx + 1])
+        if not load_path.exists():
+            print(f"Error: save file not found: {load_path}")
+            sys.exit(1)
+
     if "--test" in sys.argv:
         run_tests(config=config)
+    elif load_path is not None:
+        # --load always launches sandbox mode; save file config wins
+        from simlab.terminal.app import run
+        run(load_path=load_path)
     elif "--scenario" in sys.argv:
         from simlab.scenarios import SCENARIOS, SimMode
 
