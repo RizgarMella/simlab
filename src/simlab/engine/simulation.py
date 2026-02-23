@@ -58,6 +58,7 @@ from simlab.physics.reactivity import compute_reactivity, reactivity_breakdown
 from simlab.physics.samarium import samarium_derivatives, samarium_reactivity
 from simlab.physics.steam_generator import sg_heat_removal
 from simlab.physics.thermal import thermal_derivatives
+from simlab.physics.pressurizer import pressurizer_update
 from simlab.physics.xenon import xenon_derivatives, xenon_reactivity
 
 
@@ -268,6 +269,19 @@ class Simulator:
         if not self.config.enable_boron:
             self.boron_ppm = 0.0
 
+        # Pressurizer auxiliary state (not ODE-coupled)
+        self.przr_pressure: float = self.params.przr_pressure_ref
+        self.przr_level: float = self.params.przr_level_ref
+        self.heater_on: bool = False
+        self.spray_on: bool = False
+        self._T_ave_prev: float = (self.state.T_hot + self.state.T_cold) / 2.0
+
+        # Feature toggle: zero pressurizer coefficients if disabled
+        if not self.config.enable_pressurizer:
+            self.params.przr_K_p_T = 0.0
+            self.params.przr_heater_rate = 0.0
+            self.params.przr_spray_rate = 0.0
+
         # SimContext for the ODE system
         self.sim_context = SimContext(
             params=self.params,
@@ -337,6 +351,16 @@ class Simulator:
             if self.boron_rate != 0.0:
                 self.boron_ppm += self.boron_rate * self.dt
                 self.boron_ppm = max(0.0, min(self.boron_ppm, self.params.boron_max_ppm))
+
+            # Update pressurizer (auxiliary state, pre-RK4)
+            T_ave_current = (self.state.T_hot + self.state.T_cold) / 2.0
+            self.przr_pressure, self.przr_level = pressurizer_update(
+                self.przr_pressure, self.przr_level,
+                T_ave_current, self._T_ave_prev,
+                self.heater_on, self.spray_on,
+                self.dt, self.params,
+            )
+            self._T_ave_prev = T_ave_current
 
             # Update SCRAM rod positions if active (before physics step)
             self.rod1.update_scram(self.dt)
@@ -543,6 +567,14 @@ class Simulator:
         self.accumulator = 0.0
         self.boron_rate = 0.0
 
+        # Initialize pressurizer at equilibrium for this power level
+        T_ave_init = (self.state.T_hot + self.state.T_cold) / 2.0
+        self.przr_pressure = self.params.przr_pressure_ref
+        self.przr_level = self.params.przr_level_ref + self.params.przr_K_level * (T_ave_init - self.params.przr_T_ave_ref)
+        self._T_ave_prev = T_ave_init
+        self.heater_on = False
+        self.spray_on = False
+
         # Update sim_context references
         self.sim_context = SimContext(
             params=self.params,
@@ -608,6 +640,24 @@ class Simulator:
     def stop_boron(self) -> None:
         """Stop boron concentration change."""
         self.boron_rate = 0.0
+
+    def toggle_heaters(self) -> bool:
+        """Toggle pressurizer heaters on/off.
+
+        Returns:
+            New heater state (True = on).
+        """
+        self.heater_on = not self.heater_on
+        return self.heater_on
+
+    def toggle_spray(self) -> bool:
+        """Toggle pressurizer spray on/off.
+
+        Returns:
+            New spray state (True = on).
+        """
+        self.spray_on = not self.spray_on
+        return self.spray_on
 
     def get_boron_worth(self) -> float:
         """Return current boron reactivity in dk/k.
