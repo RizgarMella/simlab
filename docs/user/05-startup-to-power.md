@@ -111,6 +111,29 @@ When the stability timer reaches 30 continuous sim-seconds, `*** MISSION COMPLET
 | Power ascension | 1-40% | 300-600 C | 290-310 C / ~280 C | Power Range |
 | Stable at 50% | 45-55% | ~500-600 C | ~305-315 C / ~280-285 C | Power Range |
 
+## v2 Features During This Scenario
+
+When running with v2 features enabled (the default), you will notice additional information on the display:
+
+- **SYSTEMS panel** shows boron concentration (PPM), samarium worth, and pressurizer pressure/level in addition to the throttle, xenon, and decay heat displays from v1
+- **ALARMS panel** is active and may trigger if power overshoots significantly or temperatures exceed warning thresholds
+- **Boron concentration** is visible but does not need active management for this scenario -- the initial boron level is appropriate for cold startup
+- **Pressurizer** pressure and level will change as temperatures rise during power ascension -- this is normal thermal expansion behavior and does not require manual intervention
+
+These v2 systems are informational during the startup scenario. Focus on rod control and throttle management as described in the walkthrough above.
+
+## Performance Scoring
+
+After completing the scenario (success or failure), a performance score is displayed in the event log. The Startup to Power scenario evaluates three categories:
+
+| Category | Weight | What Earns a High Score |
+|----------|--------|------------------------|
+| **TIME TO CRITICAL** | 30% | Reaching criticality quickly (best under 60s, using go-critical automation and time warp helps) |
+| **POWER CONTROL** | 35% | Keeping maximum power within the 45-55% target band (avoiding overshoot past 55%) |
+| **STABILITY** | 35% | Sustaining power within the target band for the full 30 seconds without interruption |
+
+A total score of 80+ indicates proficient operation. The score report appears regardless of whether you succeed or fail, providing feedback for improvement.
+
 ## Key Controls Reference
 
 See [Controls Reference](02-controls.md) for the complete keyboard controls listing.
@@ -122,6 +145,7 @@ See [Controls Reference](02-controls.md) for the complete keyboard controls list
 | R / F | Throttle open / close (5% per press) |
 | T | Cycle time warp (1x / 10x / 100x) |
 | G | Start/abort go-critical automation |
+| P | Start/abort power ascension to 50% |
 | SPACE | SCRAM (emergency shutdown) |
 
 ---

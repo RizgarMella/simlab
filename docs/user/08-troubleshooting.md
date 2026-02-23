@@ -182,4 +182,4 @@ If the version is below 3.10, upgrade Python from [python.org](https://www.pytho
 
 ---
 
-*Previous: [Scenario 3: Emergency Shutdown](07-emergency-shutdown.md) | Back to [User Manual](README.md)*
+*Previous: [Scenario 3: Emergency Shutdown](07-emergency-shutdown.md) | Next: [Chapter 9: Automation Reference](09-automation.md)*
