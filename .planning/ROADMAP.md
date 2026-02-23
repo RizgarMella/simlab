@@ -37,7 +37,7 @@ Full details: .planning/milestones/v1.1-ROADMAP.md
 **Milestone Goal:** Deepen the reactor model with boron, samarium, and pressurizer physics; add operator tools (alarms, scoring, save/load, automation); provide a config toggle to revert to v1 behavior; update all documentation for v2 changes.
 
 - [ ] **Phase 9: Reactor Physics and Feature Toggle** - Samarium-149/boron reactivity control with ODE expansion (15->17) and SimConfig coefficient-zeroing toggle
-- [ ] **Phase 10: Plant Systems and Monitoring** - Pressurizer pressure/level modeling with heater/spray controls, alarm/annunciator system with hysteresis deadbands, and display layout redesign
+- [x] **Phase 10: Plant Systems and Monitoring** - Pressurizer pressure/level modeling with heater/spray controls, alarm/annunciator system with hysteresis deadbands, and display layout redesign (completed 2026-02-23)
 - [ ] **Phase 11: Automation and Evaluation** - Power ascension and load follow automation scripts with AutomationManager mutual exclusion, plus multi-metric scenario scoring for all 3 missions
 - [ ] **Phase 12: Persistence** - Save/load complete reactor state to JSON with version migration, plus feature toggle regression testing
 - [ ] **Phase 13: Documentation Update** - Theory, developer, user manuals, and lab curriculum updated for all v2 features
@@ -125,7 +125,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12 -> 13
 | 7. User Manual | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 8. Lesson Plans and Student Sheets | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 9. Reactor Physics and Feature Toggle | 1/3 | In Progress|  | - |
-| 10. Plant Systems and Monitoring | 2/3 | In Progress|  | - |
+| 10. Plant Systems and Monitoring | 3/3 | Complete   | 2026-02-23 | - |
 | 11. Automation and Evaluation | v2.0 | 0/? | Not started | - |
 | 12. Persistence | v2.0 | 0/? | Not started | - |
 | 13. Documentation Update | v2.0 | 0/? | Not started | - |

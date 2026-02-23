@@ -27,9 +27,9 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 ### Monitoring
 
 - [x] **ALRM-01**: Alarm system monitors reactor state against configurable threshold setpoints with hysteresis deadbands
-- [ ] **ALRM-02**: Alarms display in a dedicated terminal panel with color-coded severity (WARNING/ALARM)
+- [x] **ALRM-02**: Alarms display in a dedicated terminal panel with color-coded severity (WARNING/ALARM)
 - [x] **ALRM-03**: Alarms are pure observers -- they never modify reactor state
-- [ ] **ALRM-04**: Operator can acknowledge active alarms
+- [x] **ALRM-04**: Operator can acknowledge active alarms
 
 ### Automation
 
@@ -112,9 +112,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | PLNT-03 | Phase 10 | Complete |
 | PLNT-04 | Phase 10 | Complete |
 | ALRM-01 | Phase 10 | Complete |
-| ALRM-02 | Phase 10 | Pending |
+| ALRM-02 | Phase 10 | Complete |
 | ALRM-03 | Phase 10 | Complete |
-| ALRM-04 | Phase 10 | Pending |
+| ALRM-04 | Phase 10 | Complete |
 | AUTO-01 | Phase 11 | Pending |
 | AUTO-02 | Phase 11 | Pending |
 | AUTO-03 | Phase 11 | Pending |
