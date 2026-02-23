@@ -114,7 +114,13 @@ Plans:
   2. Developer manual documents the expanded state vector (17 elements), new modules (samarium, pressurizer, alarms, persistence, automation manager), SimConfig toggle architecture, and the three integration patterns (ODE extension, auxiliary state, read-only observer)
   3. User manual documents all new key bindings, pressurizer and alarm displays, save/load workflow, v1 mode, and automation commands
   4. Lab curriculum includes at least one new or updated experiment leveraging v2 features (boron dilution, load follow, or pressurizer management)
-**Plans**: TBD
+**Plans**: 5 plans
+Plans:
+- [ ] 13-01-PLAN.md — Theory manual: extend existing chapters (boron in ch 3, samarium in ch 6, reactivity balance in ch 12, ODE extension in ch 13, README)
+- [ ] 13-02-PLAN.md — Theory manual: new chapters 14 (pressurizer model) and 15 (alarm hysteresis)
+- [ ] 13-03-PLAN.md — Developer manual: architecture, module reference, data flow, extending-physics updates
+- [ ] 13-04-PLAN.md — User manual: controls, display, modes, CLI flags, and new automation chapter
+- [ ] 13-05-PLAN.md — Lab curriculum: new Experiment 4 (boron dilution) instructor + student sheets
 
 ## Progress
 
@@ -134,5 +140,5 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12 -> 13
 | 9. Reactor Physics and Feature Toggle | 1/3 | In Progress|  | - |
 | 10. Plant Systems and Monitoring | 3/3 | Complete    | 2026-02-23 | - |
 | 11. Automation and Evaluation | 3/3 | Complete    | 2026-02-23 | - |
-| 12. Persistence | 2/2 | Complete   | 2026-02-23 | - |
-| 13. Documentation Update | v2.0 | 0/? | Not started | - |
+| 12. Persistence | 2/2 | Complete    | 2026-02-23 | - |
+| 13. Documentation Update | v2.0 | 0/5 | Not started | - |
