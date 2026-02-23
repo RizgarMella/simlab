@@ -2,7 +2,7 @@
 
 Maps keyboard keys to simulator commands (rod control, throttle, boron,
 pressurizer heaters/spray, alarm acknowledge, SCRAM, time warp,
-go-critical automation) and dispatches actions through the Simulator API.
+automation scripts) and dispatches actions through the Simulator API.
 Logs operator actions to the event log.
 
 Key bindings (left-hand ergonomic layout):
@@ -16,13 +16,15 @@ Key bindings (left-hand ergonomic layout):
     K    - Acknowledge all active alarms
     T    - Time warp cycle (1x -> 10x -> 100x -> 1x)
     G    - Go-critical automation toggle (start/abort)
+    P    - Power ascension to 50% (start/abort)
+    L    - Load follow to 75% (start/abort)
     SPACE - SCRAM (immediate, no confirmation)
     Q    - Quit
 
 Both uppercase and lowercase versions are handled for each letter key.
 
-Manual rod or SCRAM keys abort any active go-critical automation
-(operator interlock -- research Pitfall 3).
+Manual rod or SCRAM keys abort any active automation via
+AutomationManager.abort_if_active() (operator interlock -- research Pitfall 3).
 
 Exports:
     KEY_MAP          - Dict mapping key codes to (label, action) tuples
@@ -38,7 +40,7 @@ from simlab.engine.simulation import Simulator
 from simlab.terminal.event_log import EventLog
 
 if TYPE_CHECKING:
-    from simlab.automation.go_critical import GoCriticalAutomaton
+    from simlab.automation.manager import AutomationManager
     from simlab.monitoring.alarms import AlarmSystem
 
 # ---------------------------------------------------------------------------
@@ -60,6 +62,8 @@ KEY_MAP: dict[int, tuple[str, str]] = {
     ord('k'): ("ACK ALARMS", "ack_alarms"),
     ord('t'): ("TIME WARP", "time_warp"),
     ord('g'): ("GO CRITICAL", "go_critical"),
+    ord('p'): ("POWER ASCEND", "power_ascension"),
+    ord('l'): ("LOAD FOLLOW", "load_follow"),
     ord(' '): ("SCRAM", "scram"),
     ord('q'): ("QUIT", "quit"),
 }
@@ -87,7 +91,7 @@ def handle_input(
     sim: Simulator,
     event_log: EventLog,
     wall_dt: float,
-    go_critical: GoCriticalAutomaton | None = None,
+    auto_manager: AutomationManager | None = None,
     alarm_system: AlarmSystem | None = None,
 ) -> bool:
     """Process a keypress and dispatch the corresponding simulator command.
@@ -102,14 +106,14 @@ def handle_input(
     on key repeat.
 
     Manual rod keys (W/S/E/D) and SCRAM (SPACE) abort any active
-    go-critical automation before processing the rod/scram command.
+    automation before processing the rod/scram command.
 
     Args:
         key: Key code from stdscr.getch(). -1 means no input.
         sim: Simulator instance to dispatch commands to.
         event_log: EventLog for recording operator actions.
         wall_dt: Wall-clock time since last frame (for rod stepping).
-        go_critical: Optional GoCriticalAutomaton for G key and interlock.
+        auto_manager: Optional AutomationManager for G/P/L keys and interlock.
         alarm_system: Optional AlarmSystem for K key alarm acknowledge.
 
     Returns:
@@ -129,17 +133,35 @@ def handle_input(
 
     # --- Go-Critical Automation ---
     if action == "go_critical":
-        if go_critical is not None:
-            if go_critical.is_active:
-                go_critical.abort(event_log, sim_time)
+        if auto_manager is not None:
+            if auto_manager.go_critical.is_active:
+                auto_manager.abort(event_log, sim_time)
             else:
-                go_critical.start(event_log, sim_time)
+                auto_manager.start_go_critical(event_log, sim_time)
+        return True
+
+    # --- Power Ascension Automation ---
+    if action == "power_ascension":
+        if auto_manager is not None:
+            if auto_manager.power_ascension.is_active:
+                auto_manager.abort(event_log, sim_time)
+            else:
+                auto_manager.start_power_ascension(0.5, event_log, sim_time)
+        return True
+
+    # --- Load Follow Automation ---
+    if action == "load_follow":
+        if auto_manager is not None:
+            if auto_manager.load_follow.is_active:
+                auto_manager.abort(event_log, sim_time)
+            else:
+                auto_manager.start_load_follow(0.75, event_log, sim_time)
         return True
 
     # --- Rod Group 1 ---
     if action == "rod1_out":
-        if go_critical is not None and go_critical.is_active:
-            go_critical.abort(event_log, sim_time)
+        if auto_manager is not None:
+            auto_manager.abort_if_active(event_log, sim_time)
         old_pos = sim.rod1.position
         sim.rod1.step_out(wall_dt)
         new_pos = sim.rod1.position
@@ -152,8 +174,8 @@ def handle_input(
         return True
 
     if action == "rod1_in":
-        if go_critical is not None and go_critical.is_active:
-            go_critical.abort(event_log, sim_time)
+        if auto_manager is not None:
+            auto_manager.abort_if_active(event_log, sim_time)
         old_pos = sim.rod1.position
         sim.rod1.step_in(wall_dt)
         new_pos = sim.rod1.position
@@ -166,8 +188,8 @@ def handle_input(
 
     # --- Rod Group 2 ---
     if action == "rod2_out":
-        if go_critical is not None and go_critical.is_active:
-            go_critical.abort(event_log, sim_time)
+        if auto_manager is not None:
+            auto_manager.abort_if_active(event_log, sim_time)
         old_pos = sim.rod2.position
         sim.rod2.step_out(wall_dt)
         new_pos = sim.rod2.position
@@ -179,8 +201,8 @@ def handle_input(
         return True
 
     if action == "rod2_in":
-        if go_critical is not None and go_critical.is_active:
-            go_critical.abort(event_log, sim_time)
+        if auto_manager is not None:
+            auto_manager.abort_if_active(event_log, sim_time)
         old_pos = sim.rod2.position
         sim.rod2.step_in(wall_dt)
         new_pos = sim.rod2.position
@@ -274,8 +296,8 @@ def handle_input(
 
     # --- SCRAM ---
     if action == "scram":
-        if go_critical is not None and go_critical.is_active:
-            go_critical.abort(event_log, sim_time)
+        if auto_manager is not None:
+            auto_manager.abort_if_active(event_log, sim_time)
         sim.scram()
         event_log.add(sim_time, "*** SCRAM INITIATED ***")
         _last_rod_action.clear()
@@ -298,5 +320,5 @@ def format_key_legend() -> list[str]:
     """
     return [
         "[W/S]ROD1 [E/D]ROD2 [R/F]THROT [A/Z]BORON [T]WARP [G]AUTO [SPC]SCRAM",
-        "[H]HTRS [J]SPRAY [K]ACK                                          [Q]QUIT",
+        "[H]HTRS [J]SPRAY [K]ACK [P]ASCEND [L]FOLLOW                    [Q]QUIT",
     ]
