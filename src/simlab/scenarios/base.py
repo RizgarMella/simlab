@@ -27,6 +27,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from simlab.engine.simulation import Simulator
 
+from simlab.scenarios.scoring import ScenarioScorer
+
 
 class ObjectiveStatus(Enum):
     """Status of a scenario's mission objective."""
@@ -100,6 +102,17 @@ class ScenarioDefinition:
             Status text for display.
         """
         return ""
+
+    def create_scorer(self) -> ScenarioScorer | None:
+        """Create a scorer for this scenario, or None if no scoring defined.
+
+        Subclasses override to return their specific scorer.
+        Base returns None.
+
+        Returns:
+            ScenarioScorer instance or None.
+        """
+        return None
 
 
 # ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ Also exports the base classes and SCENARIOS list for indexed access.
 
 from simlab.scenarios.base import ObjectiveStatus, ScenarioDefinition, SimMode
 from simlab.scenarios.emergency_shutdown import EmergencyShutdown
+from simlab.scenarios.scoring import ScenarioScorer, ScoreReport, ScoreEntry
 from simlab.scenarios.startup_to_power import StartupToPower
 from simlab.scenarios.xenon_transient import XenonTransient
 
@@ -24,6 +25,9 @@ __all__ = [
     "ObjectiveStatus",
     "SimMode",
     "ScenarioDefinition",
+    "ScenarioScorer",
+    "ScoreReport",
+    "ScoreEntry",
     "StartupToPower",
     "XenonTransient",
     "EmergencyShutdown",
