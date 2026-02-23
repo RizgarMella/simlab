@@ -1,18 +1,19 @@
 """Main curses application loop for the SIMLAB reactor terminal interface.
 
 Wires together the Simulator, DisplayLayout, EventLog, InputHandler,
-GoCriticalAutomaton, and Scenario system into a single-threaded real-time
-loop running at ~10 FPS. The loop uses curses non-blocking input
-(stdscr.timeout) for frame pacing.
+GoCriticalAutomaton, AlarmSystem, and Scenario system into a
+single-threaded real-time loop running at ~10 FPS. The loop uses curses
+non-blocking input (stdscr.timeout) for frame pacing.
 
 Single-threaded design: curses is NOT thread-safe. All input, physics,
-automation, scenario checking, and rendering happen on the same thread
-in sequence each frame.
+automation, alarm evaluation, scenario checking, and rendering happen on
+the same thread in sequence each frame.
 
 Frame sequence:
     1. Measure wall-clock delta (time.perf_counter)
     2. Advance physics (sim.step)
     3. Step go-critical automation (if active)
+    3.5. Evaluate alarms (pure observer)
     4. Check scenario objective (if scenario mode)
     5. Process input (stdscr.getch -> handle_input)
     6. Handle terminal resize (KEY_RESIZE -> layout.recreate)
@@ -39,6 +40,13 @@ from functools import partial
 from simlab.automation.go_critical import GoCriticalAutomaton, GoCriticalPhase
 from simlab.config import SimConfig
 from simlab.engine.simulation import Simulator
+from simlab.monitoring.alarms import (
+    AlarmStatus,
+    AlarmSystem,
+    DEFAULT_ALARMS,
+    ReactorSnapshot,
+)
+from simlab.physics.reactivity import to_pcm
 from simlab.scenarios.base import ObjectiveStatus, ScenarioDefinition, SimMode
 from simlab.terminal.display import DisplayLayout, TerminalTooSmall, render_frame
 from simlab.terminal.event_log import EventLog
@@ -81,6 +89,12 @@ def main_loop(
     # Create go-critical automation
     go_critical = GoCriticalAutomaton()
 
+    # Create alarm system (pure observer -- reads state, never modifies it)
+    if config is None or config.enable_alarms:
+        alarm_system = AlarmSystem(DEFAULT_ALARMS)
+    else:
+        alarm_system = None
+
     # Scenario setup: configure initial conditions and log objectives
     if mode == SimMode.SCENARIO and scenario is not None:
         scenario.setup(sim)
@@ -114,6 +128,33 @@ def main_loop(
         if go_critical.is_active:
             go_critical.step(sim, wall_dt, event_log)
 
+        # 3.5. Evaluate alarms (pure observer)
+        if alarm_system is not None:
+            T_ave = (sim.state.T_hot + sim.state.T_cold) / 2.0
+            snapshot = ReactorSnapshot(
+                power_pct=sim.get_power_percent(),
+                T_fuel=sim.state.T_fuel,
+                T_hot=sim.state.T_hot,
+                T_cold=sim.state.T_cold,
+                T_ave=T_ave,
+                pressure=sim.przr_pressure,
+                level=sim.przr_level,
+                xenon_worth_pcm=to_pcm(sim.get_xenon_worth()),
+                boron_ppm=sim.boron_ppm,
+                total_rho_pcm=to_pcm(sim.get_reactivity_breakdown()["total"]),
+            )
+            # Track alarm transitions for event log
+            prev_active = {id(a): a.status for a in alarm_system.alarms}
+            alarm_system.evaluate(snapshot, sim.state.sim_time)
+            for alarm in alarm_system.alarms:
+                aid = id(alarm)
+                prev = prev_active.get(aid)
+                if prev != alarm.status:
+                    if alarm.status == AlarmStatus.ACTIVE:
+                        event_log.add(sim.state.sim_time, f"ALARM: {alarm.definition.name}")
+                    elif alarm.status == AlarmStatus.CLEAR and prev is not None:
+                        event_log.add(sim.state.sim_time, f"CLEAR: {alarm.definition.name}")
+
         # 4. Check scenario objective (if scenario mode)
         if mode == SimMode.SCENARIO and scenario is not None:
             status = scenario.check_objective(sim)
@@ -127,7 +168,7 @@ def main_loop(
         # 5. Process input
         key = stdscr.getch()
         if key != -1:
-            if not handle_input(key, sim, event_log, wall_dt, go_critical):
+            if not handle_input(key, sim, event_log, wall_dt, go_critical, alarm_system):
                 break  # User pressed quit
 
         # 6. Handle terminal resize
@@ -157,7 +198,7 @@ def main_loop(
 
         # 8. Render display
         try:
-            render_frame(layout, sim, event_log, mode_text)
+            render_frame(layout, sim, event_log, mode_text, alarm_system)
         except curses.error:
             # Transient boundary issues during resize -- skip frame
             pass
