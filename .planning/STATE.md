@@ -5,22 +5,22 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 12 -- Persistence
+**Current focus:** Phase 13 -- Documentation Update
 
 ## Current Position
 
 Milestone: v2.0 Advanced Reactor Systems
-Phase: 12 of 13 (Persistence)
-Plan: 2 of 2 in current phase (COMPLETE)
-Status: Phase 12 Complete
-Last activity: 2026-02-23 -- Completed 12-02-PLAN.md (CLI and terminal save/load wiring)
+Phase: 13 of 13 (Documentation Update)
+Plan: 2 of 5 in current phase
+Status: Executing Phase 13
+Last activity: 2026-02-23 -- Completed 13-02-PLAN.md (New theory chapters: pressurizer and alarm hysteresis)
 
-Progress: [█████████████████████████] 97% (35/? plans -- v2.0 plans TBD)
+Progress: [█████████████████████████] 97% (37/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 35 (v1.0: 11, v1.1: 11, v2.0: 13)
+- Total plans completed: 37 (v1.0: 11, v1.1: 11, v2.0: 15)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -40,6 +40,7 @@ Progress: [███████████████████████
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
 | 11 - Automation & Evaluation | 3/3 | 21min | 7min |
 | 12 - Persistence | 2/2 | 7min | 4min |
+| 13 - Documentation Update | 2/5 | 10min | 5min |
 
 ## Accumulated Context
 
@@ -97,6 +98,8 @@ Key context for v2.0:
 - F5 uses callback pattern (save_callback) to keep input_handler decoupled from persistence module
 - Alarm system respects loaded config (sim.config.enable_alarms) rather than CLI config when loading
 - --load always forces sandbox mode and clears scenario
+- Pressurizer integration is pre-RK4 (same as boron), documented in theory manual Ch 14
+- Pressure alarm deadbands are 20 psi (not 25 from research); corrected in theory manual Ch 15
 
 ### Pending Todos
 
@@ -110,5 +113,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 12-02-PLAN.md (CLI and terminal save/load wiring)
+Stopped at: Completed 13-02-PLAN.md (New theory chapters: pressurizer and alarm hysteresis)
 Resume file: None
