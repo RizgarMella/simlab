@@ -11,16 +11,16 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v2.0 Advanced Reactor Systems
 Phase: 12 of 13 (Persistence)
-Plan: 1 of 2 in current phase
-Status: Executing Phase 12
-Last activity: 2026-02-23 -- Completed 12-01-PLAN.md (core persistence)
+Plan: 2 of 2 in current phase (COMPLETE)
+Status: Phase 12 Complete
+Last activity: 2026-02-23 -- Completed 12-02-PLAN.md (CLI and terminal save/load wiring)
 
-Progress: [████████████████████████░] 94% (34/? plans -- v2.0 plans TBD)
+Progress: [█████████████████████████] 97% (35/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 34 (v1.0: 11, v1.1: 11, v2.0: 12)
+- Total plans completed: 35 (v1.0: 11, v1.1: 11, v2.0: 13)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -39,7 +39,7 @@ Progress: [███████████████████████
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
 | 11 - Automation & Evaluation | 3/3 | 21min | 7min |
-| 12 - Persistence | 1/2 | 2min | 2min |
+| 12 - Persistence | 2/2 | 7min | 4min |
 
 ## Accumulated Context
 
@@ -93,6 +93,10 @@ Key context for v2.0:
 - Restore uses self.__init__(config=config) then overwrite mutable state -- ensures coefficient zeroing on load
 - SimContext rebuilt at end of restore_state() to prevent stale references
 - Version migration: dict.setdefault() for v1->v2 fields (samarium, boron, pressurizer, alarms)
+- --load passes config=None so save file config wins entirely over CLI flags
+- F5 uses callback pattern (save_callback) to keep input_handler decoupled from persistence module
+- Alarm system respects loaded config (sim.config.enable_alarms) rather than CLI config when loading
+- --load always forces sandbox mode and clears scenario
 
 ### Pending Todos
 
@@ -106,5 +110,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 12-01-PLAN.md (core persistence)
+Stopped at: Completed 12-02-PLAN.md (CLI and terminal save/load wiring)
 Resume file: None
