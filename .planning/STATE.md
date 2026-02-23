@@ -11,16 +11,16 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v2.0 Advanced Reactor Systems
 Phase: 11 of 13 (Automation and Evaluation)
-Plan: 1 of 3 in current phase (COMPLETE)
+Plan: 2 of 3 in current phase (COMPLETE)
 Status: Executing Phase 11
-Last activity: 2026-02-23 -- Completed 11-01-PLAN.md (AutomationManager and automation scripts)
+Last activity: 2026-02-23 -- Completed 11-02-PLAN.md (scenario scoring framework)
 
-Progress: [██████████████████████░░] 88% (31/? plans -- v2.0 plans TBD)
+Progress: [██████████████████████░░] 90% (32/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 31 (v1.0: 11, v1.1: 11, v2.0: 9)
+- Total plans completed: 32 (v1.0: 11, v1.1: 11, v2.0: 10)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -38,7 +38,7 @@ Progress: [██████████████████████░
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
-| 11 - Automation & Evaluation | 1/3 | 6min | 6min |
+| 11 - Automation & Evaluation | 2/3 | 15min | 8min |
 
 ## Accumulated Context
 
@@ -81,6 +81,10 @@ Key context for v2.0:
 - Power ascension two-phase: RAMPING (coarse rod1+rod2+throttle) then STABILIZING (fine rod2-only)
 - Load follow uses rod2-only with 0.5% deadband and 15s stability threshold for completion
 - abort_if_active() for manual interlock: manual rod/scram keys should call before processing
+- ScenarioScorer base class: update(sim, dt) each frame, finalize(sim) on completion, pure observer
+- Per-scenario scorers as dataclass subclasses: StartupScorer, XenonScorer, EmergencyScorer
+- Linear interpolation score curves: _linear_score(value, best, worst) clamped 0-100
+- create_scorer() on ScenarioDefinition base returns None, subclasses override with specific scorer
 
 ### Pending Todos
 
@@ -94,5 +98,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 11-01-PLAN.md (AutomationManager and automation scripts)
+Stopped at: Completed 11-02-PLAN.md (scenario scoring framework)
 Resume file: None

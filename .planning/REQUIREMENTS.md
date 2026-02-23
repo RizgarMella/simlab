@@ -40,9 +40,9 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 ### Evaluation
 
-- [ ] **EVAL-01**: Each scenario mission tracks multi-metric performance scores during execution
-- [ ] **EVAL-02**: Score summary displays per-category and total scores on scenario completion
-- [ ] **EVAL-03**: All 3 existing scenarios (Startup, Xenon Transient, Emergency Shutdown) have scoring criteria
+- [x] **EVAL-01**: Each scenario mission tracks multi-metric performance scores during execution
+- [x] **EVAL-02**: Score summary displays per-category and total scores on scenario completion
+- [x] **EVAL-03**: All 3 existing scenarios (Startup, Xenon Transient, Emergency Shutdown) have scoring criteria
 
 ### Persistence
 
@@ -119,9 +119,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | AUTO-02 | Phase 11 | Complete |
 | AUTO-03 | Phase 11 | Complete |
 | AUTO-04 | Phase 11 | Complete |
-| EVAL-01 | Phase 11 | Pending |
-| EVAL-02 | Phase 11 | Pending |
-| EVAL-03 | Phase 11 | Pending |
+| EVAL-01 | Phase 11 | Complete |
+| EVAL-02 | Phase 11 | Complete |
+| EVAL-03 | Phase 11 | Complete |
 | PERS-01 | Phase 12 | Pending |
 | PERS-02 | Phase 12 | Pending |
 | PERS-03 | Phase 12 | Pending |
