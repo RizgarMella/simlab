@@ -1,6 +1,6 @@
 # Chapter 2: Keyboard Controls Reference
 
-This chapter documents every keyboard control in the SimLab reactor simulator. All controls use a left-hand ergonomic layout so you can operate the reactor with one hand while reading documentation or taking notes with the other.
+This chapter documents every keyboard control in the SimLab reactor simulator. The simulator provides **17 key bindings** covering rod control, throttle, boron chemistry, pressurizer management, alarm acknowledgment, automation scripts, state persistence, time warp, SCRAM, and quit. All controls use a left-hand ergonomic layout so you can operate the reactor with one hand while reading documentation or taking notes with the other.
 
 Both uppercase and lowercase letter keys are accepted -- caps lock does not affect operation.
 
@@ -11,8 +11,17 @@ Both uppercase and lowercase letter keys are accepted -- caps lock does not affe
 | **W** / **S** | Raise / Lower Rod Group 1 | Rate-limited to 72 steps/min. Larger reactivity worth -- used for startup and shutdown. |
 | **E** / **D** | Raise / Lower Rod Group 2 | Rate-limited to 72 steps/min. Smaller reactivity worth -- used for fine power control. |
 | **R** / **F** | Open / Close Steam Throttle | 5% steps (0-100%). Controls steam generator heat removal. |
+| **A** | Borate (Add Boron) | Starts continuous boration at 10 ppm/min. Adds negative reactivity. |
+| **Z** | Dilute (Remove Boron) | Starts continuous dilution at 5 ppm/min. Adds positive reactivity. |
+| **X** | Stop Boron Change | Stops any active boration or dilution immediately. |
+| **H** | Toggle Pressurizer Heaters | Turns electric heaters on/off. Raises system pressure. |
+| **J** | Toggle Pressurizer Spray | Turns spray on/off. Lowers system pressure. |
+| **K** | Acknowledge Alarms | Acknowledges all active alarms. Does not clear them. |
 | **T** | Cycle Time Warp | Cycles 1x -> 10x -> 100x -> 1x. Accelerates simulation time. |
 | **G** | Go-Critical Automation | Toggle: starts automation if idle, aborts if active. |
+| **P** | Power Ascension (50%) | Toggle: starts power ascension to 50%, or aborts if active. |
+| **L** | Load Follow (75%) | Toggle: starts load follow to 75%, or aborts if active. |
+| **F5** | Save State | Saves complete reactor state to a timestamped JSON file. |
 | **SPACE** | SCRAM | Emergency rod insertion. Both groups drop immediately. No confirmation prompt. |
 | **Q** | Quit | Exits the simulator immediately. |
 
@@ -50,6 +59,10 @@ Each rod group follows an S-shaped (sine-squared) differential worth curve. Rods
 
 The rod display shows position as a fraction of total steps (e.g., `150/228`).
 
+### Manual Interlock
+
+Pressing any rod key (**W**, **S**, **E**, **D**) or **SPACE** (SCRAM) while any automation is active (go-critical, power ascension, or load follow) will automatically abort the active automation before processing your command. This is a safety feature that prevents conflicting control inputs between the operator and the automation system. The abort is silent -- the manual command takes priority.
+
 ## Steam Throttle
 
 The steam throttle controls the **steam generator heat removal fraction** -- how much of the primary coolant's heat is transferred to the secondary (steam) side.
@@ -70,6 +83,87 @@ The steam throttle controls the **steam generator heat removal fraction** -- how
 
 Each throttle change is logged in the event log with the new percentage (e.g., "THROTTLE OPEN 50%").
 
+## Boron Chemistry Control
+
+Boron-10 is a strong neutron absorber used for long-term reactivity management in pressurized water reactors. The primary coolant contains dissolved boric acid, measured in parts per million (ppm). Increasing boron concentration adds negative reactivity; decreasing it adds positive reactivity.
+
+Boron controls are only available when the boron feature is enabled (not available in v1 mode or with `--no-boron`). When disabled, pressing these keys has no effect.
+
+### Borate (A Key)
+
+- **A** starts continuous boration at **10 ppm/min**
+- Boration adds boron to the coolant, inserting negative reactivity
+- The event log shows `BORATE START` with the current boron PPM
+- Boration continues until you press **X** to stop or **Z** to switch to dilution
+- Each ppm of boron is worth approximately -10 pcm of reactivity
+
+### Dilute (Z Key)
+
+- **Z** starts continuous dilution at **5 ppm/min**
+- Dilution removes boron from the coolant, inserting positive reactivity
+- The event log shows `DILUTE START` with the current boron PPM
+- Dilution rate is intentionally slower than boration for safety -- removing neutron absorber (adding positive reactivity) should be done cautiously
+- Dilution continues until you press **X** to stop or **A** to switch to boration
+
+### Stop Boron Change (X Key)
+
+- **X** stops any active boration or dilution immediately
+- The event log shows `BORON STOP` with the current boron PPM
+- Always safe to press at any time -- if no boron change is in progress, pressing X has no effect
+
+### Boron Usage Tips
+
+- Boron is used for **long-term** reactivity management (compensating for fuel burnup, xenon changes over hours)
+- Control rods are used for **short-term** reactivity management (power changes, transient compensation)
+- At higher power, equilibrium boron concentration is lower (less poison needed because rod positions provide compensation)
+- The SYSTEMS panel shows current boron PPM and boron reactivity worth in real time
+
+## Pressurizer Controls
+
+The pressurizer maintains reactor coolant system pressure using electric heaters and a spray system. Heaters raise pressure by warming the steam space; spray lowers pressure by condensing steam. Proper pressure management keeps the primary coolant in a single liquid phase.
+
+Pressurizer controls are only available when the pressurizer feature is enabled (not available in v1 mode or with `--no-pressurizer`). When disabled, the event log shows "PRESSURIZER DISABLED".
+
+### Toggle Heaters (H Key)
+
+- **H** toggles pressurizer heaters on or off
+- Heaters raise system pressure at approximately **0.83 psi/s** (50 psi/min)
+- The event log shows `PRZR HEATERS ON` or `PRZR HEATERS OFF`
+- The SYSTEMS panel shows heater status (`HTRS: ON` or `HTRS: OFF`) next to the pressure gauge
+- Use heaters when pressure is dropping below the normal operating band
+
+### Toggle Spray (J Key)
+
+- **J** toggles pressurizer spray on or off
+- Spray lowers system pressure at approximately **1.67 psi/s** (100 psi/min)
+- Spray acts faster than heaters for safety -- reducing pressure quickly prevents overpressure
+- The event log shows `PRZR SPRAY ON` or `PRZR SPRAY OFF`
+- The SYSTEMS panel shows spray status (`SPRAY: ON` or `SPRAY: OFF`) next to the level gauge
+- Use spray when pressure is rising above the normal operating band
+
+### Pressurizer Usage Tips
+
+- Normal operating pressure is approximately **2235 psi**
+- Pressure responds to average coolant temperature changes -- power changes cause pressure transients
+- The pressurizer has a natural relaxation to its reference pressure (time constant ~30 seconds)
+- Heaters and spray provide manual override for faster pressure control
+- Monitor the ALARMS panel for pressure high/low warnings
+
+## Alarm Acknowledgment
+
+The alarm system monitors reactor parameters and annunciates when values exceed safety thresholds. Alarms have two severity levels (WARNING and ALARM) and three states (ACTIVE, ACKNOWLEDGED, CLEAR).
+
+Alarm acknowledgment is only available when the alarm feature is enabled (not available in v1 mode or with `--no-alarms`). When disabled, the event log shows "ALARMS DISABLED".
+
+### Acknowledge Alarms (K Key)
+
+- **K** acknowledges all currently active alarms
+- Acknowledged alarms change from ACTIVE (!) to ACKNOWLEDGED (*) in the ALARMS panel
+- Acknowledgment does **not** clear alarms -- the underlying condition must resolve naturally (e.g., pressure returning to normal range)
+- The event log shows `ALARMS ACKNOWLEDGED (N)` where N is the count of alarms acknowledged
+- If no alarms are active, the event log shows `NO ACTIVE ALARMS`
+- Alarms clear automatically when the triggering condition resolves (with hysteresis deadband to prevent chatter)
+
 ## Time Warp
 
 Press **T** to cycle through time acceleration factors:
@@ -87,20 +181,17 @@ Each warp change is logged in the event log as "TIME WARP 10X" (or the appropria
 
 See [Chapter 4: Operating Modes](04-modes.md) for detailed guidance on when to use each warp factor.
 
-## Go-Critical Automation
+## Automation Scripts
 
-The go-critical automation (G key) automates the startup procedure by withdrawing Rod Group 1 to achieve criticality. It uses the same rod controls you would use manually -- it does not bypass the physics.
+SimLab provides three automation scripts that handle rod movements and throttle adjustments automatically. Only one automation can be active at a time (mutual exclusion). Pressing any manual rod key (W/S/E/D) or SCRAM (SPACE) while automation is active will abort it immediately (manual interlock).
 
-### Starting and Stopping
+### Go-Critical Automation (G Key)
+
+The go-critical automation automates the startup procedure by withdrawing Rod Group 1 to achieve criticality. It uses the same rod controls you would use manually -- it does not bypass the physics.
 
 - Press **G** to start the automation (when idle)
 - Press **G** again to abort the automation (when active)
-- Any manual rod key (**W**, **S**, **E**, **D**) aborts the automation (operator interlock)
-- **SPACE** (SCRAM) also aborts the automation
-
-When active, the header displays `[AUTO: GO CRITICAL]`.
-
-### How It Works
+- When active, the header displays `[AUTO: GO CRITICAL]`
 
 The automation withdraws Rod Group 1 in adaptive bursts:
 
@@ -110,20 +201,46 @@ The automation withdraws Rod Group 1 in adaptive bursts:
 
 Between each burst, the automation pauses for **3 sim-seconds** to monitor the neutron population response. This is the same "withdraw and wait" technique that real reactor operators use.
 
-### Criticality Detection
+The automation declares criticality achieved when total reactivity magnitude is less than 50 pcm and the neutron population exceeds the minimum threshold. The event log shows "AUTO: CRITICALITY ACHIEVED" on success.
 
-The automation declares criticality achieved when both conditions are met:
+### Power Ascension (P Key)
 
-- Total reactivity magnitude is less than 50 pcm (|rho| < 0.0005 dk/k)
-- Neutron population exceeds the minimum threshold (n > 1e-6)
+Power ascension automates ramping the reactor from its current power to **50%** using rod groups and throttle.
 
-The event log shows "AUTO: CRITICALITY ACHIEVED" on success.
+- Press **P** to start power ascension (when idle)
+- Press **P** again to abort (when active)
+- When active, the header displays `[AUTO: POWER ASCENSION]`
+
+The automation uses a two-phase approach:
+
+1. **RAMPING phase**: Coarse control using Rod Group 1, Rod Group 2, and throttle to ramp power toward 50%
+2. **STABILIZING phase**: Fine control using Rod Group 2 only to hold power steady at the target
+
+Best used from cold shutdown or low power after go-critical (G).
+
+### Load Follow (L Key)
+
+Load follow automates adjusting reactor power to **75%** using fine rod control.
+
+- Press **L** to start load follow (when idle)
+- Press **L** again to abort (when active)
+- When active, the header displays `[AUTO: LOAD FOLLOW]`
+
+Load follow uses Rod Group 2 only for fine control, with a 0.5% deadband for target matching and a 15-second stability threshold for completion. Best used from near-power conditions (e.g., after power ascension to 50%).
 
 ### Automation and Time Warp
 
-The automation operates in simulation time, not wall-clock time. At higher warp factors, the automation runs proportionally faster. The 3 sim-second pause between bursts passes in 0.3 real seconds at 10x warp and 0.03 real seconds at 100x warp.
+All automation scripts operate in simulation time, not wall-clock time. At higher warp factors, the automation runs proportionally faster. Rod stepping within the automation uses simulation time deltas, so automation completes faster at higher warp settings.
 
-Rod stepping within the automation also scales with time warp, so the automation completes faster at higher warp settings.
+## Save State (F5 Key)
+
+Pressing **F5** saves the complete reactor state to a timestamped JSON file in the current directory. The save includes all mutable state fields (ODE vector, rod positions, boron concentration, pressurizer state, configuration flags, simulation clock, and more).
+
+- The event log shows `STATE SAVED:` followed by the file name
+- Can be pressed at any time during operation
+- Save files can be loaded later with the `--load FILE` command-line flag
+
+See [Chapter 4: Operating Modes](04-modes.md) for details on the save/load workflow.
 
 ## SCRAM (Emergency Shutdown)
 
@@ -136,7 +253,7 @@ Pressing **SPACE** initiates an emergency SCRAM -- immediate gravity-driven inse
 - The event log shows "*** SCRAM INITIATED ***"
 - Rod gauges switch to **reverse-video red** with a "SCRAM" suffix
 - There is **no confirmation prompt** -- SCRAM is immediate
-- If go-critical automation is active, it is automatically aborted before the SCRAM executes
+- If any automation is active (go-critical, power ascension, or load follow), it is automatically aborted before the SCRAM executes
 
 ### After a SCRAM
 

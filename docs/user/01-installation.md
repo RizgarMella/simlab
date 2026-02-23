@@ -6,7 +6,7 @@ This chapter gets SimLab running on your system and walks you through your first
 
 - **Python 3.10 or later** -- SimLab uses modern Python features (`from __future__ import annotations`, dataclasses, type hints)
 - **Terminal emulator with ANSI color support** -- Any modern terminal works (Windows Terminal, iTerm2, GNOME Terminal, etc.)
-- **Minimum terminal size: 80 columns x 24 rows** -- SimLab will display an error and exit if the terminal is too small
+- **Minimum terminal size: 80 columns x 32 rows** -- SimLab will display an error and exit if the terminal is too small
 - **`windows-curses` package** (Windows only) -- The standard `curses` module ships with Python on macOS and Linux but must be installed separately on Windows
 
 ## Installation
@@ -44,7 +44,7 @@ This walkthrough takes about two minutes and gets you from a cold reactor to see
 python -m simlab
 ```
 
-This starts **sandbox mode**: a cold reactor at shutdown with all controls available and no mission objectives. You have complete freedom to experiment.
+This starts **sandbox mode**: a cold reactor at shutdown with all v2 features enabled and no mission objectives. You have complete freedom to experiment.
 
 The terminal fills with the reactor control display. You will see:
 
@@ -52,7 +52,8 @@ The terminal fills with the reactor control display. You will see:
 - **REACTOR POWER** gauge showing near-zero power (the reactor is shut down)
 - **TEMPERATURES** showing cold standby values (~280 C)
 - **CONTROL RODS** showing both groups fully inserted (0/228 steps)
-- **THROTTLE** at 0% (closed -- you must open it manually)
+- **SYSTEMS** panel showing throttle at 0%, xenon, decay heat, boron, samarium, and pressurizer parameters
+- **ALARMS** panel showing "ALL CLEAR"
 - **EVENT LOG** showing "SIMLAB REACTOR CONTROL ONLINE"
 
 ### Raise Control Rods
@@ -91,7 +92,7 @@ Press **Q** to exit the simulator.
 
 ## Command-Line Options
 
-SimLab supports three invocation modes:
+SimLab supports multiple invocation modes and feature toggles:
 
 ### Sandbox Mode (Default)
 
@@ -99,7 +100,7 @@ SimLab supports three invocation modes:
 python -m simlab
 ```
 
-Starts at cold shutdown with all controls available. No objectives, no win/lose conditions. The throttle starts closed at 0% -- you must open it manually with the **R** key.
+Starts at cold shutdown with all v2 features enabled and all controls available. No objectives, no win/lose conditions. The throttle starts closed at 0% -- you must open it manually with the **R** key.
 
 ### Scenario Mode
 
@@ -115,9 +116,33 @@ Where `N` is a scenario number (1, 2, or 3):
 | 2 | Xenon Transient | 100% power, equilibrium xenon |
 | 3 | Emergency Shutdown | 100% power, throttle open |
 
-Each scenario has a specific objective displayed in the header. Success and failure conditions are checked every frame. See [Chapter 4: Operating Modes](04-modes.md) for details.
+Each scenario has a specific objective displayed in the header. Success and failure conditions are checked every frame. On completion, a performance score report is displayed in the event log. See [Chapter 4: Operating Modes](04-modes.md) for details.
 
 If you provide an invalid scenario number, the simulator prints the available scenarios and exits.
+
+### Load Saved State
+
+```
+python -m simlab --load FILE
+```
+
+Loads a previously saved reactor state from a JSON file and resumes in sandbox mode. The save file's feature configuration takes precedence over CLI flags. Loading always forces sandbox mode and clears any active scenario.
+
+### Feature Toggle Flags
+
+```
+python -m simlab                  # v2 mode, all features enabled (default)
+python -m simlab --v1             # v1 mode, all v2 physics disabled
+python -m simlab --no-boron       # Disable boron control only
+python -m simlab --no-samarium    # Disable samarium dynamics only
+python -m simlab --no-pressurizer # Disable pressurizer tracking only
+python -m simlab --no-alarms      # Disable alarm monitoring only
+```
+
+- **`--v1`** is a convenience flag equivalent to `--no-boron --no-samarium --no-pressurizer --no-alarms`. The simulator behaves identically to v1.0.
+- Per-feature flags can be combined for intermediate configurations (e.g., `--no-alarms --no-pressurizer` disables only those two systems while keeping boron and samarium active).
+- Flags can be combined with scenarios: `python -m simlab --scenario 1 --v1` launches Scenario 1 with v1 physics.
+- When using `--load`, the save file's config takes precedence over CLI feature flags.
 
 ### Physics Test Harness
 
@@ -127,6 +152,18 @@ python -m simlab --test
 
 Runs automated physics validation scenarios with assertions. This exercises the neutronics, thermal-hydraulics, control rods, xenon transients, decay heat, and detector models without launching the terminal interface. Useful for verifying the physics engine after making changes.
 
+### Command-Line Examples
+
+```
+python -m simlab                        # Default: v2 sandbox mode
+python -m simlab --v1                   # v1 compatibility mode
+python -m simlab --scenario 1           # Startup scenario, v2 features
+python -m simlab --scenario 2 --v1      # Xenon scenario, v1 physics
+python -m simlab --no-boron --no-alarms # Selective feature disable
+python -m simlab --load reactor_20260223_143052.json  # Resume from save
+python -m simlab --test                 # Physics validation
+```
+
 ## Platform Notes
 
 | Platform | curses Module | Notes |
@@ -135,11 +172,11 @@ Runs automated physics validation scenarios with assertions. This exercises the 
 | **macOS** | Built-in | Works out of the box in Terminal.app or iTerm2. |
 | **Linux** | Built-in | Works out of the box in any modern terminal emulator. |
 
-All platforms require a terminal at least **80 columns wide and 24 rows tall**. If the terminal is too small, SimLab displays an error message and exits:
+All platforms require a terminal at least **80 columns wide and 32 rows tall**. If the terminal is too small, SimLab displays an error message and exits:
 
 ```
-Error: Terminal too small: 60x20 (minimum 80x24)
-Please resize your terminal to at least 80x24 and try again.
+Error: Terminal too small: 60x20 (minimum 80x32)
+Please resize your terminal to at least 80x32 and try again.
 ```
 
 Resize your terminal and try again.
