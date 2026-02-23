@@ -33,10 +33,10 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 ### Automation
 
-- [ ] **AUTO-01**: Operator can initiate power ascension automation to ramp reactor to a target power level
-- [ ] **AUTO-02**: Operator can initiate load follow to adjust power to a target percentage via rods and throttle
-- [ ] **AUTO-03**: AutomationManager enforces mutual exclusion (only one automation script active at a time)
-- [ ] **AUTO-04**: Operator can abort any active automation at any time
+- [x] **AUTO-01**: Operator can initiate power ascension automation to ramp reactor to a target power level
+- [x] **AUTO-02**: Operator can initiate load follow to adjust power to a target percentage via rods and throttle
+- [x] **AUTO-03**: AutomationManager enforces mutual exclusion (only one automation script active at a time)
+- [x] **AUTO-04**: Operator can abort any active automation at any time
 
 ### Evaluation
 
@@ -115,10 +115,10 @@ Explicitly excluded. Documented to prevent scope creep.
 | ALRM-02 | Phase 10 | Complete |
 | ALRM-03 | Phase 10 | Complete |
 | ALRM-04 | Phase 10 | Complete |
-| AUTO-01 | Phase 11 | Pending |
-| AUTO-02 | Phase 11 | Pending |
-| AUTO-03 | Phase 11 | Pending |
-| AUTO-04 | Phase 11 | Pending |
+| AUTO-01 | Phase 11 | Complete |
+| AUTO-02 | Phase 11 | Complete |
+| AUTO-03 | Phase 11 | Complete |
+| AUTO-04 | Phase 11 | Complete |
 | EVAL-01 | Phase 11 | Pending |
 | EVAL-02 | Phase 11 | Pending |
 | EVAL-03 | Phase 11 | Pending |

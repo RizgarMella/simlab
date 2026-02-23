@@ -5,22 +5,22 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 10 -- Plant Systems and Monitoring
+**Current focus:** Phase 11 -- Automation and Evaluation
 
 ## Current Position
 
 Milestone: v2.0 Advanced Reactor Systems
-Phase: 10 of 13 (Plant Systems and Monitoring)
-Plan: 3 of 3 in current phase (COMPLETE)
-Status: Phase 10 Complete
-Last activity: 2026-02-23 -- Completed 10-03-PLAN.md (terminal UI integration)
+Phase: 11 of 13 (Automation and Evaluation)
+Plan: 1 of 3 in current phase (COMPLETE)
+Status: Executing Phase 11
+Last activity: 2026-02-23 -- Completed 11-01-PLAN.md (AutomationManager and automation scripts)
 
-Progress: [█████████████████████░░░] 85% (30/? plans -- v2.0 plans TBD)
+Progress: [██████████████████████░░] 88% (31/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 30 (v1.0: 11, v1.1: 11, v2.0: 8)
+- Total plans completed: 31 (v1.0: 11, v1.1: 11, v2.0: 9)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -38,6 +38,7 @@ Progress: [█████████████████████░░
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
+| 11 - Automation & Evaluation | 1/3 | 6min | 6min |
 
 ## Accumulated Context
 
@@ -75,6 +76,11 @@ Key context for v2.0:
 - SYSTEMS display region expanded: 9 rows (was 6), ALARMS panel 4 rows, MIN_HEIGHT=32 (was 26)
 - Alarm frame integration: snapshot -> evaluate -> diff transitions -> event log each frame
 - format_key_legend returns list[str] for two-row key legend (H/J/K on row 2)
+- AutomationManager mutual exclusion: abort-before-start pattern, every start_*() aborts active first
+- Duck-typed interface for all automatons (no base class): start(), abort(), step(), is_active
+- Power ascension two-phase: RAMPING (coarse rod1+rod2+throttle) then STABILIZING (fine rod2-only)
+- Load follow uses rod2-only with 0.5% deadband and 15s stability threshold for completion
+- abort_if_active() for manual interlock: manual rod/scram keys should call before processing
 
 ### Pending Todos
 
@@ -88,5 +94,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 10-03-PLAN.md (terminal UI integration) -- Phase 10 complete
+Stopped at: Completed 11-01-PLAN.md (AutomationManager and automation scripts)
 Resume file: None
