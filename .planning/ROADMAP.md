@@ -100,7 +100,10 @@ Plans:
   1. Operator can save complete reactor state (ODE vector, rod positions, boron, pressurizer, config flags) to a JSON file with a single keypress
   2. Operator can load a saved state file via CLI flag and resume simulation exactly where they left off -- all physics values match the save
   3. Save files include a version field and loading a v1-era save into v2 initializes new fields to sensible defaults
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [x] 12-01-PLAN.md — Core persistence module (save_state, load_from_file, migrate_save) and Simulator.restore_state()
+- [ ] 12-02-PLAN.md — CLI --load flag, F5 save keybind, and terminal app wiring
 
 ### Phase 13: Documentation Update
 **Goal**: All project documentation accurately reflects v2.0 features, controls, physics models, and architecture
@@ -130,6 +133,6 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12 -> 13
 | 8. Lesson Plans and Student Sheets | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 9. Reactor Physics and Feature Toggle | 1/3 | In Progress|  | - |
 | 10. Plant Systems and Monitoring | 3/3 | Complete    | 2026-02-23 | - |
-| 11. Automation and Evaluation | 3/3 | Complete   | 2026-02-23 | - |
-| 12. Persistence | v2.0 | 0/? | Not started | - |
+| 11. Automation and Evaluation | 3/3 | Complete    | 2026-02-23 | - |
+| 12. Persistence | v2.0 | 1/2 | In Progress | - |
 | 13. Documentation Update | v2.0 | 0/? | Not started | - |

@@ -5,22 +5,22 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 11 -- Automation and Evaluation
+**Current focus:** Phase 12 -- Persistence
 
 ## Current Position
 
 Milestone: v2.0 Advanced Reactor Systems
-Phase: 11 of 13 (Automation and Evaluation)
-Plan: 3 of 3 in current phase (COMPLETE)
-Status: Phase 11 COMPLETE
-Last activity: 2026-02-23 -- Completed 11-03-PLAN.md (terminal integration)
+Phase: 12 of 13 (Persistence)
+Plan: 1 of 2 in current phase
+Status: Executing Phase 12
+Last activity: 2026-02-23 -- Completed 12-01-PLAN.md (core persistence)
 
-Progress: [███████████████████████░] 92% (33/? plans -- v2.0 plans TBD)
+Progress: [████████████████████████░] 94% (34/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 33 (v1.0: 11, v1.1: 11, v2.0: 11)
+- Total plans completed: 34 (v1.0: 11, v1.1: 11, v2.0: 12)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -39,6 +39,7 @@ Progress: [███████████████████████
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
 | 11 - Automation & Evaluation | 3/3 | 21min | 7min |
+| 12 - Persistence | 1/2 | 2min | 2min |
 
 ## Accumulated Context
 
@@ -88,6 +89,10 @@ Key context for v2.0:
 - Power ascension fixed target 50% (P key), load follow fixed target 75% (L key) -- avoids curses numeric input
 - Score report displayed on both SUCCESS and FAILED for educational value
 - Scorer lifecycle: create in setup, update each frame with sim_dt, finalize on scenario completion
+- Save format: flat JSON dict with 35 fields, save_version=2, no nesting
+- Restore uses self.__init__(config=config) then overwrite mutable state -- ensures coefficient zeroing on load
+- SimContext rebuilt at end of restore_state() to prevent stale references
+- Version migration: dict.setdefault() for v1->v2 fields (samarium, boron, pressurizer, alarms)
 
 ### Pending Todos
 
@@ -101,5 +106,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 11-03-PLAN.md (terminal integration) -- Phase 11 complete
+Stopped at: Completed 12-01-PLAN.md (core persistence)
 Resume file: None

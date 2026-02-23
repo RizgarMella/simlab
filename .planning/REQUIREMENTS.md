@@ -46,9 +46,9 @@ Requirements for v2.0 release. Each maps to roadmap phases.
 
 ### Persistence
 
-- [ ] **PERS-01**: Operator can save complete reactor state to a JSON file
-- [ ] **PERS-02**: Operator can load a saved state file to restore the simulation exactly
-- [ ] **PERS-03**: Save file includes version field for forward compatibility
+- [x] **PERS-01**: Operator can save complete reactor state to a JSON file
+- [x] **PERS-02**: Operator can load a saved state file to restore the simulation exactly
+- [x] **PERS-03**: Save file includes version field for forward compatibility
 
 ### Configuration
 
@@ -122,9 +122,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | EVAL-01 | Phase 11 | Complete |
 | EVAL-02 | Phase 11 | Complete |
 | EVAL-03 | Phase 11 | Complete |
-| PERS-01 | Phase 12 | Pending |
-| PERS-02 | Phase 12 | Pending |
-| PERS-03 | Phase 12 | Pending |
+| PERS-01 | Phase 12 | Complete |
+| PERS-02 | Phase 12 | Complete |
+| PERS-03 | Phase 12 | Complete |
 | DOCS-01 | Phase 13 | Pending |
 | DOCS-02 | Phase 13 | Pending |
 | DOCS-03 | Phase 13 | Pending |
