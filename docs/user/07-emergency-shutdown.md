@@ -116,6 +116,27 @@ This failure occurs only if you do not press SPACE within the time limit. The sc
 **T_fuel exceeds 1200 C:**
 This is essentially impossible if you SCRAM promptly. It would require sustained high power with no heat removal for an extended period. If you initiate SCRAM at the start, fuel temperature will only decrease.
 
+## v2 Features During This Scenario
+
+When running with v2 features enabled (the default), you will notice additional information on the display:
+
+- **Pressurizer** pressure will drop as the coolant cools down after SCRAM. This is expected behavior -- as average coolant temperature decreases, thermal contraction causes pressure to fall. You can observe pressure trending downward in the SYSTEMS panel, but no manual pressurizer control is needed for this scenario.
+- **ALARMS panel** may trigger during the shutdown and cooldown process. Pressure-related alarms may activate as pressure deviates from normal operating range during cooldown. These are informational -- press **K** to acknowledge them if desired.
+- **Boron concentration** remains stable during this scenario (no dilution or boration is needed after a SCRAM).
+- **Samarium** worth will begin increasing slowly after shutdown as promethium-149 decays into samarium-149. This is a long-term effect visible in the SYSTEMS panel.
+
+## Performance Scoring
+
+After completing the scenario (success or failure), a performance score is displayed in the event log. The Emergency Shutdown scenario evaluates three categories:
+
+| Category | Weight | What Earns a High Score |
+|----------|--------|------------------------|
+| **SCRAM RESPONSE** | 40% | Pressing SPACE immediately (best under 5 seconds from scenario start) |
+| **COOLDOWN RATE** | 30% | Achieving T_ave < 200 C quickly (keep throttle at 100% for fastest cooldown) |
+| **FUEL TEMP MARGIN** | 30% | Keeping maximum fuel temperature well below the 1200 C safety limit |
+
+A total score of 80+ indicates proficient emergency response. The SCRAM RESPONSE category carries the highest weight -- prompt action is the most important factor. The score report appears regardless of whether you succeed or fail, providing feedback for improvement.
+
 ---
 
 *Previous: [Scenario 2: Xenon Transient](06-xenon-transient.md) | Next: [Troubleshooting](08-troubleshooting.md)*

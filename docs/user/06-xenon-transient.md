@@ -100,6 +100,27 @@ You withdrew too many rods to compensate for xenon buildup. When xenon started d
 **Power drops below 5% (under-compensation):**
 You did not withdraw rods to compensate for xenon buildup, or the combined negative reactivity from rods and xenon overwhelmed the reactor. Solution: actively withdraw rods as xenon builds to maintain power in the target band.
 
+## v2 Features During This Scenario
+
+When running with v2 features enabled (the default), you will notice additional information on the display:
+
+- **Boron concentration** is visible in the SYSTEMS panel. Boron provides an additional reactivity management tool, but for this scenario the primary challenge is xenon compensation with rods. Advanced operators can experiment with using dilution (Z key) to help compensate for xenon buildup, though rod control alone is sufficient.
+- **Pressurizer** pressure and level will shift as power changes affect average coolant temperature. This is normal and does not require manual intervention during this scenario.
+- **ALARMS panel** may trigger warnings if power approaches the 110% failure threshold or if pressure deviates significantly. Pay attention to alarms as early indicators of an approaching failure condition. Press **K** to acknowledge alarms.
+- **Samarium worth** is visible but changes slowly and does not significantly affect this scenario's timescale.
+
+## Performance Scoring
+
+After completing the scenario (success or failure), a performance score is displayed in the event log. The Xenon Transient scenario evaluates three categories:
+
+| Category | Weight | What Earns a High Score |
+|----------|--------|------------------------|
+| **POWER EXCURSION** | 35% | Keeping minimum power above 40% during the transient (avoiding deep power dips) |
+| **ROD MANIPULATION** | 30% | Using fewer rod position changes (smooth, deliberate adjustments rather than constant tweaking) |
+| **STABILITY** | 35% | Sustaining power within the 45-55% target band for the full 60 seconds without interruption |
+
+A total score of 80+ indicates proficient xenon transient management. The score report appears regardless of whether you succeed or fail, providing feedback for improvement.
+
 ---
 
 *Previous: [Scenario 1: Startup to Power](05-startup-to-power.md) | Next: [Scenario 3: Emergency Shutdown](07-emergency-shutdown.md)*
