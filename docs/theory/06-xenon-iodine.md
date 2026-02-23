@@ -1,4 +1,4 @@
-# Chapter 6: Xenon-135 / Iodine-135 Fission Product Poisoning
+# Chapter 6: Fission Product Poisoning: Xenon-135 and Samarium-149
 
 ## Overview
 
@@ -257,3 +257,187 @@ The xenon parameters flow through the codebase as follows:
    - `xenon_speed = 60.0` (default time compression factor)
 
 3. **ODE integration** occurs in `xenon_derivatives()`, which scales all rate constants by `xenon_speed` before computing the derivatives. The function returns $(dI/dt, \, dXe/dt)$ for integration by the main simulation loop's RK4 solver.
+
+## 6.8 Samarium-149 Overview
+
+Samarium-149 is the **second most important fission product poison** in a nuclear reactor. While its thermal neutron absorption cross section ($\sigma_a \approx 40{,}140$ barns) is far smaller than xenon-135's ($\sim 2.65 \times 10^6$ barns), samarium-149 has a unique property that gives it outsized operational significance: **samarium-149 is a stable isotope**. It does not undergo radioactive decay.
+
+This stability has profound consequences:
+- Samarium-149 is produced by the beta decay of promethium-149 (half-life 53.08 hours), which is itself a fission product
+- Once produced, samarium-149 is removed **only** by neutron absorption -- there is no radioactive decay term
+- At equilibrium, samarium-149 contributes approximately $-700$ pcm of negative reactivity (compared to $-2500$ pcm for xenon-135)
+- After shutdown, samarium-149 builds **monotonically** because the promethium-149 inventory decays into samarium-149 with no removal mechanism (no neutron flux, no radioactive decay)
+
+This behavior contrasts sharply with xenon-135, which peaks and then decays after shutdown due to its 9.14-hour half-life.
+
+## 6.9 The Pm-149 / Sm-149 Decay Chain
+
+### Physical Equations (Bateman Equations)
+
+**Promethium-149** is produced directly from fission and removed only by radioactive decay to samarium-149:
+
+$$
+\frac{dPm}{dt} = \gamma_{Pm} \Sigma_f \phi - \lambda_{Pm} \cdot Pm
+$$
+
+where:
+- $\gamma_{Pm}$ is the cumulative Pm-149 fission yield
+- $\Sigma_f \phi$ is the macroscopic fission rate
+- $\lambda_{Pm} = \frac{\ln 2}{53.08 \text{ hr}} \approx 3.63 \times 10^{-6}$ s$^{-1}$ is the Pm-149 decay constant
+
+**Samarium-149** has only two terms -- one production and one removal:
+
+$$
+\frac{dSm}{dt} = \underbrace{\lambda_{Pm} \cdot Pm}_{\text{from Pm-149 decay}} - \underbrace{\sigma_{Sm} \phi \cdot Sm}_{\text{neutron absorption}}
+$$
+
+**Critical difference from xenon:** There is **no** $\lambda_{Sm} \cdot Sm$ radioactive decay term. Samarium-149 is stable. Compare with the xenon equation (Section 6.1), which has both $\lambda_{Xe} \cdot Xe$ decay and $\sigma_a \phi \cdot Xe$ absorption removal terms. This single missing term is what gives samarium its distinctive behavior: power-independent equilibrium and monotonic post-shutdown buildup.
+
+## 6.10 Normalized Form (Simulator Equations)
+
+Following the same normalization strategy as xenon (Section 6.2), the simulator uses dimensionless variables calibrated so that at full-power equilibrium ($n = 1.0$), both $Pm_{149} = 1.0$ and $Sm_{149} = 1.0$.
+
+### Calibration of Effective Rate Constants
+
+**Step 1: Promethium production rate.** We want $Pm_{eq} = 1.0$ when $n = 1.0$. Setting $dPm/dt = 0$:
+
+$$
+\gamma_{Pm}^{eff} \cdot n = \lambda_{Pm} \cdot Pm_{eq}
+$$
+
+With $Pm_{eq} = 1.0$ at $n = 1.0$:
+
+$$
+\boxed{\gamma_{Pm}^{eff} = \lambda_{Pm} \approx 3.63 \times 10^{-6} \text{ s}^{-1}}
+$$
+
+**Step 2: Effective absorption coefficient.** We want $Sm_{eq} = 1.0$ when $n = 1.0$. Setting $dSm/dt = 0$ at equilibrium:
+
+$$
+\lambda_{Pm} \cdot Pm_{eq} = \sigma_{Sm}^{eff} \cdot n \cdot Sm_{eq}
+$$
+
+With $Pm_{eq} = 1.0$, $Sm_{eq} = 1.0$ at $n = 1.0$:
+
+$$
+\boxed{\sigma_{Sm}^{eff} = \lambda_{Pm} \approx 3.63 \times 10^{-6} \text{ s}^{-1}}
+$$
+
+### Normalized Rate Equations
+
+With the magic time scaler $S_{Sm}$ = `samarium_speed` (default = 360):
+
+$$
+\frac{dPm}{dt} = \gamma_{Pm}^{eff} \cdot S_{Sm} \cdot n - \lambda_{Pm} \cdot S_{Sm} \cdot Pm
+$$
+
+$$
+\frac{dSm}{dt} = \lambda_{Pm} \cdot S_{Sm} \cdot Pm - \sigma_{Sm}^{eff} \cdot S_{Sm} \cdot n \cdot Sm
+$$
+
+These are ODE-coupled state variables: $Pm_{149} = y[15]$ and $Sm_{149} = y[16]$ in the 17-element state vector.
+
+The `samarium_speed` default of 360 (vs. xenon's 60) reflects the longer real-world timescale of samarium dynamics. The Pm-149 half-life (53.08 hours) is much longer than iodine-135's (6.57 hours), and samarium equilibrium takes approximately 500 hours (vs. xenon's ~40 hours). The 360x compression brings samarium equilibrium to approximately 1.4 hours of simulator time.
+
+## 6.11 Equilibrium Concentrations
+
+At steady state ($dPm/dt = 0$ and $dSm/dt = 0$):
+
+**Promethium equilibrium:**
+
+$$
+Pm_{eq} = \frac{\gamma_{Pm}^{eff} \cdot n}{\lambda_{Pm}}
+$$
+
+By calibration ($\gamma_{Pm}^{eff} = \lambda_{Pm}$), this simplifies to $Pm_{eq} = n$. At full power, $Pm_{eq} = 1.0$. Promethium equilibrium is proportional to power, exactly like iodine-135.
+
+**Samarium equilibrium:**
+
+$$
+\boxed{Sm_{eq} = \frac{\gamma_{Pm}^{eff}}{\sigma_{Sm}^{eff}} = \frac{\lambda_{Pm}}{\lambda_{Pm}} = 1.0}
+$$
+
+**KEY INSIGHT: Samarium equilibrium is INDEPENDENT of power level.** The power factor $n$ cancels because both the production path (fission $\rightarrow$ Pm $\rightarrow$ Sm) and the removal path (neutron absorption of Sm) scale with neutron flux. At 50% power, $Sm_{eq} = 1.0$. At 100% power, $Sm_{eq} = 1.0$. This is a direct consequence of having no radioactive decay term.
+
+Contrast with xenon, where $Xe_{eq} = (\gamma_I^{eff} + \gamma_{Xe}^{eff}) \cdot n / (\lambda_{Xe} + \sigma^{eff} \cdot n)$ depends on $n$ because the $\lambda_{Xe}$ decay term does not scale with flux.
+
+### Samarium Reactivity at Equilibrium
+
+$$
+\rho_{Sm} = -\omega_{Sm} \cdot Sm_{149}
+$$
+
+where $\omega_{Sm}$ = `sm_worth_coefficient` = $0.007$ dk/k. At equilibrium ($Sm_{149} = 1.0$):
+
+$$
+\boxed{\rho_{Sm} = -0.007 \text{ dk/k} = -700 \text{ pcm}}
+$$
+
+## 6.12 Post-Shutdown Behavior
+
+After a reactor shutdown ($n \rightarrow 0$), the samarium system exhibits behavior fundamentally different from xenon:
+
+**Promethium-149 decays away.** With no fission ($n = 0$), the production term $\gamma_{Pm}^{eff} \cdot n$ vanishes. Promethium decays exponentially with its 53.08-hour half-life:
+
+$$
+Pm(t) = Pm_0 \cdot e^{-\lambda_{Pm} t}
+$$
+
+**Samarium-149 builds monotonically.** After shutdown:
+
+$$
+\frac{dSm}{dt} = \lambda_{Pm} \cdot Pm - \sigma_{Sm}^{eff} \cdot \underbrace{n}_{= 0} \cdot Sm = \lambda_{Pm} \cdot Pm \geq 0
+$$
+
+With $n = 0$, the neutron absorption removal term vanishes entirely. And because samarium-149 is stable, there is no radioactive decay term. Samarium can only **increase** after shutdown.
+
+All of the promethium-149 inventory eventually decays to samarium-149. The final samarium concentration after complete promethium decay is:
+
+$$
+Sm_{\infty} = Sm_0 + Pm_0
+$$
+
+At full-power equilibrium ($Sm_0 = 1.0$, $Pm_0 = 1.0$), the post-shutdown samarium rises to $Sm_{\infty} = 2.0$, representing $-1400$ pcm of samarium poisoning.
+
+### Contrast with Xenon Post-Shutdown Behavior
+
+| Property | Xenon-135 | Samarium-149 |
+|----------|-----------|--------------|
+| Post-shutdown behavior | Peak at ~11 hr, then decay | Monotonic buildup, no peak |
+| Physical reason | Xe decays ($\lambda_{Xe} \cdot Xe$) | Sm is stable (no decay) |
+| Maximum concentration | ~1.5--2.0x equilibrium (transient peak) | ~2.0x equilibrium (permanent) |
+| Return to equilibrium | ~24--48 hours (decays away) | Only when reactor restarts (neutron absorption resumes) |
+| Restart impact | Xenon dead time (~20--30 hr at peak) | Permanent poisoning until burnout |
+
+This is why restart after a long shutdown requires dealing with **maximum samarium poisoning** -- unlike xenon, which eventually decays away, samarium stays at its elevated level indefinitely until the reactor produces neutrons again to burn it out.
+
+## 6.13 Samarium Code Traceability
+
+### Function Mapping
+
+| Equation / Concept | Function | File |
+|----|----------|------|
+| $dPm/dt$, $dSm/dt$ (scaled) | `samarium_derivatives(n, Pm_149, Sm_149, params, samarium_speed)` | `src/simlab/physics/samarium.py` |
+| $Pm_{eq}$, $Sm_{eq}$ | `samarium_equilibrium(n, params)` | `src/simlab/physics/samarium.py` |
+| $\rho_{Sm}$ | `samarium_reactivity(Sm_149, params)` | `src/simlab/physics/samarium.py` |
+
+### Parameter Calibration Chain
+
+The samarium parameters flow through the codebase as follows:
+
+1. **Physical constants** are defined in `src/simlab/constants.py`:
+   - `LAMBDA_PM149` ($\lambda_{Pm}$): computed from `PM149_HALF_LIFE = 53.08 * 3600` s
+   - `SM149_WORTH_FULL_POWER = 0.007` dk/k (700 pcm at equilibrium)
+
+2. **Effective rate constants** are calibrated in `src/simlab/models/parameters.py` (`ReactorParams`):
+   - `gamma_Pm_eff = LAMBDA_PM149` (so $Pm_{eq} = 1.0$ at $n = 1.0$)
+   - `sigma_Sm_eff = LAMBDA_PM149` (so $Sm_{eq} = 1.0$ at $n = 1.0$)
+   - `sm_worth_coefficient = 0.007` (maps normalized Sm to dk/k)
+   - `samarium_speed = 360.0` (default time compression factor)
+
+3. **ODE integration** occurs in `samarium_derivatives()`, which scales all rate constants by `samarium_speed` before computing the derivatives. The function returns $(dPm/dt, \, dSm/dt)$ for integration by the main simulation loop's RK4 solver as elements $y[15]$ and $y[16]$ of the 17-element state vector.
+
+---
+
+*Previous: [Chapter 5 -- Neutron Detectors and Instrumentation](05-neutron-detectors.md)*
+*Next: [Chapter 7 -- Decay Heat](07-decay-heat.md)*
