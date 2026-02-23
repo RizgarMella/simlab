@@ -1,10 +1,10 @@
 # Chapter 13: Coupled ODE System and Numerical Integration
 
-This chapter documents the complete coupled ordinary differential equation (ODE) system that forms the mathematical core of the SimLab reactor simulator, and the numerical methods used to solve it. All physics subsystems derived in Chapters 2--11 are assembled here into a single 15-element state vector integrated by a 4th-order Runge-Kutta (RK4) method with adaptive sub-stepping and a fixed-timestep accumulator pattern.
+This chapter documents the complete coupled ordinary differential equation (ODE) system that forms the mathematical core of the SimLab reactor simulator, and the numerical methods used to solve it. All physics subsystems derived in Chapters 2--11 are assembled here into a core 15-element state vector (v1) integrated by a 4th-order Runge-Kutta (RK4) method with adaptive sub-stepping and a fixed-timestep accumulator pattern. Section 13.11 documents the v2 extension to 17 elements.
 
 ## 13.1 The 15-Element State Vector
 
-The complete dynamic state of the reactor is represented by a single vector $\mathbf{y}$ of 15 elements:
+The core dynamic state of the reactor (v1) is represented by a vector $\mathbf{y}$ of 15 elements (extended to 17 in v2 -- see Section 13.11):
 
 | Index | Symbol | Description | Chapter |
 |-------|--------|-------------|---------|
@@ -28,7 +28,7 @@ The state vector does not include simulation time ($t$), control rod positions, 
 
 ## 13.2 The Complete ODE System
 
-The derivative function $\mathbf{f}(t, \mathbf{y})$ computes all 15 time derivatives simultaneously. Each equation was derived in the chapter indicated.
+The derivative function $\mathbf{f}(t, \mathbf{y})$ computes all time derivatives simultaneously. This section presents the core 15 equations (v1); the two additional v2 equations are in Section 13.11.2. Each equation was derived in the chapter indicated.
 
 ### Neutron Population (Chapter 2)
 
@@ -84,7 +84,7 @@ Each decay heat group accumulates fission product inventory proportional to powe
 
 ## 13.3 Coupling Paths
 
-The 15 equations are not independent -- they are coupled through shared variables. These coupling paths create the feedback loops that give the reactor its characteristic dynamic behavior.
+The equations are not independent -- they are coupled through shared variables. These coupling paths create the feedback loops that give the reactor its characteristic dynamic behavior. (The v2 extension adds samarium and boron coupling paths -- see Section 13.11.5 for the updated diagram.)
 
 ### Coupling Diagram
 
@@ -285,7 +285,7 @@ At 100x warp with a 60 fps rendering rate, each frame contributes:
 
 $$\Delta t_{sim} = 0.0167 \times 100 = 1.67 \text{ s}$$
 
-The accumulator drains this in $1.67 / 0.005 = 334$ physics steps per frame. This is computationally tractable because each RK4 step involves only 4 evaluations of a 15-element derivative function with no matrix operations.
+The accumulator drains this in $1.67 / 0.005 = 334$ physics steps per frame. This is computationally tractable because each RK4 step involves only 4 evaluations of a 17-element derivative function (15 core + 2 samarium; see Section 13.11) with no matrix operations.
 
 ### Spiral-of-Death Prevention
 
@@ -346,13 +346,13 @@ The coupled ODE system is what makes the simulator "feel real." Every operator a
 
 3. **SCRAM** -- Rods drop, deeply negative reactivity, power drops to decay heat level within seconds, fuel cools, coolant cools, xenon peaks over hours (driven by iodine decay), then slowly decays.
 
-Each scenario involves multiple subsystems responding on different time scales, creating the layered transient behavior that characterizes real reactor operation. The 15-element coupled system captures this essential physics with the minimum complexity needed for a training simulator.
+Each scenario involves multiple subsystems responding on different time scales, creating the layered transient behavior that characterizes real reactor operation. The coupled system (15 core elements + 2 v2 extensions = 17 total; see Section 13.11) captures this essential physics with the minimum complexity needed for a training simulator.
 
 ## 13.10 Code Traceability
 
 | Equation / Concept | Code Location |
 |---|---|
-| 15-element state vector packing/unpacking | `ReactorState.to_vector()` and `ReactorState.from_vector()` in `src/simlab/models/reactor_state.py` |
+| 17-element state vector packing/unpacking | `ReactorState.to_vector()` and `ReactorState.from_vector()` in `src/simlab/models/reactor_state.py` |
 | `coupled_derivatives()` -- full RHS function | `coupled_derivatives()` in `src/simlab/engine/simulation.py` |
 | `rk4_step()` -- RK4 integrator | `rk4_step()` in `src/simlab/engine/integrator.py` |
 | Vector math helpers (`vadd`, `vscale`) | `src/simlab/engine/integrator.py` |
@@ -364,6 +364,137 @@ Each scenario involves multiple subsystems responding on different time scales, 
 | $\Delta t_{max} = 0.25$ s | `MAX_FRAME_TIME` in `src/simlab/constants.py` |
 | Time warp | `Simulator.time_warp` and `Simulator.set_time_warp()` |
 | SimContext (params, rods, SG fraction, xenon speed) | `SimContext` dataclass in `src/simlab/engine/simulation.py` |
+
+## 13.11 v2 Extensions: Expansion to 17 Elements
+
+The v1 simulator used the 15-element state vector described in Section 13.1. The v2 extension appends two additional state variables for the samarium-149 / promethium-149 fission product system (Chapter 6, Sections 6.8--6.13), expanding the ODE vector to 17 elements while preserving complete backward compatibility.
+
+### 13.11.1 New State Variables
+
+| Index | Symbol | Description | Chapter |
+|-------|--------|-------------|---------|
+| 15 | $Pm_{149}$ | Promethium-149 normalized concentration | 6 (6.10) |
+| 16 | $Sm_{149}$ | Samarium-149 normalized concentration | 6 (6.10) |
+
+These are appended at the end of the vector -- **indices 0--14 are unchanged**. This append-only strategy preserves backward compatibility: any code that reads only `y[0:15]` continues to work correctly. The `to_vector()` and `from_vector()` methods in `ReactorState` handle packing and unpacking the full 17-element vector.
+
+At cold shutdown: $Pm_{149} = 0.0$, $Sm_{149} = 0.0$ (clean core, no prior operation).
+At full-power equilibrium: $Pm_{149} = 1.0$, $Sm_{149} = 1.0$ (by normalization calibration).
+
+### 13.11.2 New Derivative Equations
+
+The two additional equations added to `coupled_derivatives()`:
+
+**Promethium-149** (Chapter 6, Section 6.10):
+
+$$\frac{dPm_{149}}{dt} = \gamma_{Pm}^{eff} \cdot S_{Sm} \cdot n - \lambda_{Pm} \cdot S_{Sm} \cdot Pm_{149}$$
+
+**Samarium-149** (Chapter 6, Section 6.10):
+
+$$\frac{dSm_{149}}{dt} = \lambda_{Pm} \cdot S_{Sm} \cdot Pm_{149} - \sigma_{Sm}^{eff} \cdot S_{Sm} \cdot n \cdot Sm_{149}$$
+
+where $S_{Sm}$ = `samarium_speed` (default 360).
+
+These are computed by the `samarium_derivatives(n, Pm_149, Sm_149, params, samarium_speed)` function in `src/simlab/physics/samarium.py`, which returns the tuple $(dPm/dt, \, dSm/dt)$. The call is integrated into `coupled_derivatives()` alongside the existing xenon derivatives call:
+
+```
+# In coupled_derivatives():
+dPm_dt, dSm_dt = samarium_derivatives(n, Pm_149, Sm_149, params, samarium_speed)
+```
+
+The samarium-149 concentration feeds into `compute_reactivity()` as $\rho_{Sm} = -\omega_{Sm} \cdot Sm_{149}$, adding a seventh and eighth negative reactivity term (along with boron) to the total reactivity balance (Chapter 12).
+
+### 13.11.3 Auxiliary State (Not in ODE Vector)
+
+Not all v2 state variables are part of the ODE vector. Two important subsystems use **auxiliary state** -- variables tracked outside the RK4 integrator:
+
+**Boron concentration** (`boron_ppm`): Updated with a simple Euler step **pre-RK4** each physics tick:
+
+$$
+C_B(t + \Delta t) = C_B(t) + R_B \cdot \Delta t
+$$
+
+Boron is not ODE-coupled because:
+- It changes on minute-long timescales (no stiffness concern with Euler integration)
+- The boron rate $R_B$ is operator-commanded (not physics-driven)
+- It couples INTO the ODE system through `compute_reactivity()` (the `boron_ppm` parameter)
+
+**Pressurizer state** (`przr_pressure`, `przr_level`): Updated **pre-RK4** each tick with a first-order relaxation model:
+
+$$
+\frac{dP}{dt} = K_{pT} \frac{dT_{ave}}{dt} + R_{heater} - R_{spray} - \frac{P - P_{ref}}{\tau}
+$$
+
+$$
+L = L_{ref} + K_L \cdot (T_{ave} - T_{ave,ref})
+$$
+
+Pressurizer uses auxiliary state because:
+- Pressure is a first-order relaxation system with $\tau = 30$ s (stable with the 5 ms timestep)
+- Level is a direct algebraic function of $T_{ave}$ (no differential equation, just thermal expansion)
+- Neither variable feeds back into the ODE system -- they are read-only outputs for display and alarms
+
+### 13.11.4 Integration Pattern Summary
+
+The v2 simulator uses three distinct integration patterns for new physics:
+
+| Pattern | Examples | In ODE Vector? | Update Timing | Coupling |
+|---------|----------|----------------|---------------|----------|
+| **ODE Extension** | Pm-149, Sm-149 | Yes ($y[15]$, $y[16]$) | Within RK4 | Bidirectional (Sm feeds reactivity, n drives production) |
+| **Auxiliary State** | Boron, Pressurizer | No | Pre-RK4 Euler step | One-directional INTO ODE (boron) or independent (pressurizer) |
+| **Read-Only Observer** | Alarms, Scoring | No | Post-physics tick | None -- takes immutable `ReactorSnapshot`, never modifies state |
+
+**When to use each pattern:**
+- **ODE Extension** for fast-coupled physics where the variable participates in feedback loops (production and removal both depend on ODE state)
+- **Auxiliary State** for slow or decoupled variables that affect ODE inputs but don't need tight coupling (operator-controlled rates, simple relaxation dynamics)
+- **Read-Only Observer** for monitoring and evaluation that must never influence the simulation (enforced at the API level by using immutable `ReactorSnapshot` NamedTuple)
+
+### 13.11.5 Updated Coupling Paths
+
+The v2 coupling diagram extends Section 13.3 with the samarium and boron paths:
+
+```
+                    Control Rods          Boron (auxiliary)
+                        |                      |
+                        v                      v
+ T_fuel, T_ave --> [Reactivity] <-- Xe_135, Sm_149
+                        |
+                     rho (dk/k)
+                        |
+                        v
+ Source (S) ------> [Neutronics]
+                     |       |
+                     v       v
+                   dn/dt   dC_i/dt
+                     |
+              n (power level)
+              |      |      |       |
+              v      v      v       v
+  [Xenon/Iodine]    |  [Decay Heat] [Samarium/Pm]
+    dI/dt           |    dD_i/dt      dPm/dt
+    dXe/dt          |       |         dSm/dt
+                    |       v
+                    |    Q_decay
+                    v       |
+              Q_fission     |
+                    \      /
+                     v    v
+                   [Thermal]
+                  /    |    \
+                 v     v     v
+           dTf/dt  dTh/dt  dTc/dt ----------> [Pressurizer]
+                          ^                    (auxiliary)
+                          |
+                       Q_sg
+                          |
+                   [Steam Generator] <-- T_hot, f_sg
+```
+
+The key new coupling paths are:
+- **n $\rightarrow$ Samarium**: Power drives Pm-149 production via `samarium_derivatives()`
+- **Sm_149 $\rightarrow$ Reactivity**: Samarium concentration feeds negative reactivity via `samarium_reactivity()`
+- **boron_ppm $\rightarrow$ Reactivity**: Boron auxiliary state feeds negative reactivity via `boron_worth_coeff * boron_ppm`
+- **T_ave $\rightarrow$ Pressurizer**: Average coolant temperature drives pressurizer pressure and level (auxiliary, one-directional)
 
 ---
 
