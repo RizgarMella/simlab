@@ -2,14 +2,16 @@
 
 Manages curses windows for each screen region and renders the complete
 reactor state into a retro 1970s mainframe terminal aesthetic. The display
-adapts to terminal dimensions with a minimum 80x24 enforced.
+adapts to terminal dimensions with a minimum 80x32 enforced.
 
 Screen regions (top to bottom):
     Header          - Title, simulation clock, time warp factor
     Power           - Log-scale power gauge, detector range readout
     Temperatures    - T_fuel, T_hot, T_cold, T_ave bar gauges, steam temp
     Rods            - Group 1 and Group 2 position gauges with step counts
-    Systems         - Throttle, xenon worth, decay heat, boron, samarium
+    Systems         - Throttle, xenon worth, decay heat, boron, samarium,
+                      pressurizer pressure, pressurizer level
+    Alarms          - Active alarm annunciator panel (up to 3 alarms)
     Event Log       - Scrolling timestamped event messages
     Key Legend      - Key bindings strip
 
@@ -56,7 +58,7 @@ from simlab.terminal.gauges import (
 # Minimum terminal dimensions
 # ---------------------------------------------------------------------------
 
-MIN_HEIGHT: int = 26
+MIN_HEIGHT: int = 32
 MIN_WIDTH: int = 80
 
 # ---------------------------------------------------------------------------
@@ -67,11 +69,12 @@ HEADER_H: int = 3
 POWER_H: int = 4
 TEMP_H: int = 5
 ROD_H: int = 4
-STEAM_XENON_H: int = 6
+SYSTEMS_H: int = 9   # Throttle, xenon, decay heat, boron, samarium, przr press, przr level
+ALARMS_H: int = 4    # Alarm annunciator panel (header + 3 alarm slots)
 LEGEND_H: int = 2
 
 # Minimum space for event log (remaining rows)
-_FIXED_H: int = HEADER_H + POWER_H + TEMP_H + ROD_H + STEAM_XENON_H + LEGEND_H
+_FIXED_H: int = HEADER_H + POWER_H + TEMP_H + ROD_H + SYSTEMS_H + ALARMS_H + LEGEND_H
 
 # Bar gauge width (characters including brackets)
 BAR_WIDTH: int = 30
@@ -105,7 +108,8 @@ class DisplayLayout:
         power_win: Power gauge and detector readout.
         temp_win: Temperature bar gauges.
         rod_win: Rod position gauges.
-        steam_xenon_win: Throttle, xenon, decay heat.
+        systems_win: Throttle, xenon, decay heat, boron, samarium, pressurizer.
+        alarms_win: Active alarm annunciator panel.
         event_win: Scrolling event log.
         legend_win: Key bindings strip.
     """
@@ -154,8 +158,11 @@ class DisplayLayout:
         self.rod_win = curses.newwin(ROD_H, width, y, 0)
         y += ROD_H
 
-        self.steam_xenon_win = curses.newwin(STEAM_XENON_H, width, y, 0)
-        y += STEAM_XENON_H
+        self.systems_win = curses.newwin(SYSTEMS_H, width, y, 0)
+        y += SYSTEMS_H
+
+        self.alarms_win = curses.newwin(ALARMS_H, width, y, 0)
+        y += ALARMS_H
 
         self.event_win = curses.newwin(event_h, width, y, 0)
         y += event_h
@@ -392,7 +399,7 @@ def _render_rods(
     win.noutrefresh()
 
 
-def _render_steam_xenon(
+def _render_systems(
     win: curses.window,
     throttle_pct: float,
     xenon_worth_pcm: float,
@@ -401,14 +408,23 @@ def _render_steam_xenon(
     boron_worth_pcm: float,
     boron_active: bool,
     samarium_worth_pcm: float,
+    przr_pressure: float,
+    przr_pressure_min: float,
+    przr_pressure_max: float,
+    przr_level: float,
+    przr_level_min: float,
+    przr_level_max: float,
+    heater_on: bool,
+    spray_on: bool,
 ) -> None:
-    """Render the systems region: throttle, xenon, decay heat, boron, samarium.
+    """Render the systems region: throttle, xenon, decay, boron, samarium, pressurizer.
 
     DISP-05: Throttle position gauge.
     Xenon worth in pcm with color thresholds.
     Decay heat as percentage.
     Boron PPM and worth with active-change highlighting.
     Samarium worth in pcm.
+    Pressurizer pressure and level with bar gauges and heater/spray status.
     """
     win.erase()
     _, width = win.getmaxyx()
@@ -454,6 +470,127 @@ def _render_steam_xenon(
     sm_attr = curses.color_pair(NORMAL)
     draw_value(win, 5, 1, "SAMARIUM", samarium_worth_pcm, "{:+8.1f} PCM", sm_attr)
 
+    # Row 6: Pressurizer pressure with bar gauge and heater status
+    przr_p_color = curses.color_pair(NORMAL)
+    htrs_text = "HTRS: ON" if heater_on else "HTRS: OFF"
+    htrs_color = curses.color_pair(WARNING) if heater_on else curses.color_pair(DEFAULT)
+    przr_p_range = przr_pressure_max - przr_pressure_min
+    przr_p_val = przr_pressure - przr_pressure_min
+    draw_bar(win, 6, 1, "PRZR PRESS", przr_p_val, przr_p_range, bar_w, przr_p_color,
+             f"{przr_pressure:6.0f} PSI")
+    # Heater status indicator after the bar value
+    htrs_col = LABEL_WIDTH + bar_w + 16
+    if htrs_col + len(htrs_text) < width:
+        try:
+            win.addnstr(6, htrs_col, htrs_text, width - htrs_col - 1, htrs_color)
+        except curses.error:
+            pass
+
+    # Row 7: Pressurizer level with bar gauge and spray status
+    przr_l_color = curses.color_pair(NORMAL)
+    spray_text = "SPRAY: ON" if spray_on else "SPRAY: OFF"
+    spray_color = curses.color_pair(WARNING) if spray_on else curses.color_pair(DEFAULT)
+    przr_l_range = przr_level_max - przr_level_min
+    przr_l_val = przr_level - przr_level_min
+    draw_bar(win, 7, 1, "PRZR LEVEL", przr_l_val, przr_l_range, bar_w, przr_l_color,
+             f"{przr_level:5.1f} %")
+    # Spray status indicator after the bar value
+    spray_col = LABEL_WIDTH + bar_w + 16
+    if spray_col + len(spray_text) < width:
+        try:
+            win.addnstr(7, spray_col, spray_text, width - spray_col - 1, spray_color)
+        except curses.error:
+            pass
+
+    win.noutrefresh()
+
+
+def _render_alarms(
+    win: curses.window,
+    alarm_system: object | None,
+) -> None:
+    """Render the alarm annunciator panel.
+
+    Shows up to 3 active alarms with color-coded severity (WARNING=yellow,
+    ALARM=red) and status indicators (! for ACTIVE, * for ACKNOWLEDGED).
+    Displays "ALL CLEAR" when no alarms are active.
+
+    Args:
+        win: Curses window for the alarms region.
+        alarm_system: AlarmSystem instance, or None if alarms disabled.
+    """
+    win.erase()
+    _, width = win.getmaxyx()
+    header_attr = curses.color_pair(HEADER) | curses.A_BOLD
+
+    if alarm_system is None:
+        try:
+            win.addnstr(0, 1, "ALARMS", width - 2, header_attr)
+            win.addnstr(1, 3, "DISABLED", width - 4, curses.color_pair(DEFAULT))
+        except curses.error:
+            pass
+        win.noutrefresh()
+        return
+
+    # Import here to avoid circular dependency at module level
+    from simlab.monitoring.alarms import AlarmSeverity, AlarmStatus
+
+    active = alarm_system.active_alarms()
+    count = alarm_system.active_count()
+
+    # Header with count
+    if count > 0:
+        header_text = f"ALARMS ({count} ACTIVE)"
+    else:
+        header_text = "ALARMS"
+    try:
+        win.addnstr(0, 1, header_text, width - 2, header_attr)
+    except curses.error:
+        pass
+
+    if not active:
+        # No active alarms
+        try:
+            win.addnstr(1, 3, "ALL CLEAR", width - 4, curses.color_pair(NORMAL))
+        except curses.error:
+            pass
+    else:
+        # Show up to 3 alarms
+        display_count = min(len(active), 3)
+        for i in range(display_count):
+            if i == 2 and len(active) > 3:
+                # Last row shows overflow indicator
+                overflow = len(active) - 2
+                try:
+                    win.addnstr(3, 3, f"+{overflow} more", width - 4,
+                                curses.color_pair(DEFAULT))
+                except curses.error:
+                    pass
+                break
+
+            alarm = active[i]
+            row = i + 1
+
+            # Severity color
+            if alarm.definition.severity == AlarmSeverity.ALARM:
+                sev_color = curses.color_pair(ALARM) | curses.A_BOLD
+                sev_tag = "ALARM"
+            else:
+                sev_color = curses.color_pair(WARNING)
+                sev_tag = "WARN "
+
+            # Status indicator
+            if alarm.status == AlarmStatus.ACTIVE:
+                status_char = "!"
+            else:
+                status_char = "*"
+
+            alarm_text = f"{status_char} {sev_tag}  {alarm.definition.name}"
+            try:
+                win.addnstr(row, 3, alarm_text, width - 4, sev_color)
+            except curses.error:
+                pass
+
     win.noutrefresh()
 
 
@@ -492,19 +629,27 @@ def _render_event_log(
 
 
 def _render_legend(win: curses.window) -> None:
-    """Render the key bindings legend strip.
+    """Render the key bindings legend strip (one or two lines).
 
     Displays actual key bindings from the input handler module.
+    Supports both single-string (legacy) and list-of-strings (two-row) return.
     """
     win.erase()
     _, width = win.getmaxyx()
     legend_attr = curses.color_pair(HEADER)
 
-    legend_text = format_key_legend()
-    try:
-        win.addnstr(0, 1, legend_text, width - 2, legend_attr)
-    except curses.error:
-        pass
+    legend = format_key_legend()
+    if isinstance(legend, list):
+        for i, line in enumerate(legend):
+            try:
+                win.addnstr(i, 1, line, width - 2, legend_attr)
+            except curses.error:
+                pass
+    else:
+        try:
+            win.addnstr(0, 1, legend, width - 2, legend_attr)
+        except curses.error:
+            pass
 
     win.noutrefresh()
 
@@ -519,6 +664,7 @@ def render_frame(
     sim: Simulator,
     event_log: EventLog,
     mode_text: str = "",
+    alarm_system: object | None = None,
 ) -> None:
     """Render one complete frame of the reactor display.
 
@@ -533,6 +679,7 @@ def render_frame(
         sim: Simulator instance with current reactor state.
         event_log: EventLog with recent events.
         mode_text: Optional mode/scenario status text for header row 2.
+        alarm_system: Optional AlarmSystem instance for alarm display.
     """
     # Extract all display values from the simulator
     state = sim.state
@@ -573,6 +720,12 @@ def render_frame(
     # Samarium worth
     samarium_worth_pcm = to_pcm(sim.get_samarium_worth())
 
+    # Pressurizer
+    przr_pressure = sim.przr_pressure
+    przr_level = sim.przr_level
+    heater_on = sim.heater_on
+    spray_on = sim.spray_on
+
     # Time
     sim_time = state.sim_time
     time_warp = sim.time_warp
@@ -583,9 +736,13 @@ def render_frame(
     _render_temperatures(layout.temp_win, T_fuel, T_hot, T_cold, T_ave, T_secondary)
     _render_rods(layout.rod_win, rod1_pos, rod1_total, rod1_scrammed,
                  rod2_pos, rod2_total, rod2_scrammed)
-    _render_steam_xenon(layout.steam_xenon_win, throttle_pct, xenon_worth_pcm,
-                        decay_heat_pct, boron_ppm, boron_worth_pcm, boron_active,
-                        samarium_worth_pcm)
+    _render_systems(layout.systems_win, throttle_pct, xenon_worth_pcm,
+                    decay_heat_pct, boron_ppm, boron_worth_pcm, boron_active,
+                    samarium_worth_pcm,
+                    przr_pressure, params.przr_pressure_min, params.przr_pressure_max,
+                    przr_level, params.przr_level_min, params.przr_level_max,
+                    heater_on, spray_on)
+    _render_alarms(layout.alarms_win, alarm_system)
     _render_event_log(layout.event_win, event_log)
     _render_legend(layout.legend_win)
 

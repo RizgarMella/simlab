@@ -186,7 +186,7 @@ def run(
             file=sys.stderr,
         )
         print(
-            "Please resize your terminal to at least 80x24 and try again.",
+            "Please resize your terminal to at least 80x32 and try again.",
             file=sys.stderr,
         )
         sys.exit(1)
