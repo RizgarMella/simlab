@@ -221,6 +221,48 @@ class ReactorParams:
     boron concentration based on power level and available rod worth.
     Operator can then adjust via borate/dilute commands."""
 
+    # --- Pressurizer ---
+    przr_pressure_ref: float = 2235.0
+    """Reference pressurizer pressure (psi). Typical PWR operating pressure."""
+
+    przr_pressure_min: float = 1800.0
+    """Minimum pressurizer pressure (psi). Low-pressure alarm region."""
+
+    przr_pressure_max: float = 2500.0
+    """Maximum pressurizer pressure (psi). High-pressure alarm region."""
+
+    przr_K_p_T: float = 50.0
+    """Pressure-temperature coupling coefficient (psi/degC).
+    Pressure change per degree of average coolant temperature change."""
+
+    przr_heater_rate: float = 50.0 / 60.0
+    """Pressurizer heater pressure increase rate (psi/s). ~50 psi/min."""
+
+    przr_spray_rate: float = 100.0 / 60.0
+    """Pressurizer spray pressure decrease rate (psi/s). ~100 psi/min.
+    Spray is faster than heaters (safety asymmetry)."""
+
+    przr_tau: float = 30.0
+    """Pressurizer pressure relaxation time constant (s).
+    Models self-regulating steam space compression without steam tables."""
+
+    przr_level_ref: float = 60.0
+    """Reference pressurizer level at nominal T_ave (%)."""
+
+    przr_level_min: float = 10.0
+    """Minimum pressurizer level (%)."""
+
+    przr_level_max: float = 95.0
+    """Maximum pressurizer level (%)."""
+
+    przr_K_level: float = 1.5
+    """Level-temperature coupling coefficient (%/degC).
+    Level change per degree of T_ave change (thermal expansion)."""
+
+    przr_T_ave_ref: float = 305.0
+    """Reference T_ave for pressurizer level calculation (degC).
+    Approximate T_ave at nominal full-power operation."""
+
     # --- Decay Heat ---
     n_decay_groups: int = NUM_DECAY_GROUPS
     """Number of decay heat exponential groups."""
