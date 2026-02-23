@@ -586,6 +586,99 @@ class Simulator:
             boron_ppm=self.boron_ppm,
         )
 
+    def restore_state(self, data: dict) -> None:
+        """Restore simulator state from a save dict.
+
+        Reinitializes with saved config flags (triggering coefficient zeroing),
+        then overwrites all mutable state from the save data. SimContext is
+        rebuilt to reference the new rod groups and auxiliary state.
+
+        Args:
+            data: Save dict as returned by save_state() or load_from_file().
+        """
+        # 1. Reconstruct SimConfig from saved flags
+        config = SimConfig(
+            enable_boron=data.get("enable_boron", True),
+            enable_samarium=data.get("enable_samarium", True),
+            enable_pressurizer=data.get("enable_pressurizer", True),
+            enable_alarms=data.get("enable_alarms", True),
+        )
+
+        # 2. Re-initialize with saved config (triggers coefficient zeroing)
+        self.__init__(config=config)
+
+        # 3. Restore ReactorState
+        self.state = ReactorState(
+            n=data["n"],
+            precursors=list(data["precursors"]),
+            T_fuel=data["T_fuel"],
+            T_hot=data["T_hot"],
+            T_cold=data["T_cold"],
+            I_135=data["I_135"],
+            Xe_135=data["Xe_135"],
+            decay_groups=list(data["decay_groups"]),
+            Pm_149=data.get("Pm_149", 0.0),
+            Sm_149=data.get("Sm_149", 0.0),
+            sim_time=data.get("sim_time", 0.0),
+        )
+
+        # 4. Restore rod group 1 (shutdown)
+        self.rod1 = ControlRodGroup(
+            name="Group 1 (shutdown)",
+            total_steps=self.params.rod_steps,
+            total_worth=self.params.rod1_total_worth,
+            step_rate=self.params.rod_step_rate,
+            scram_time=self.params.scram_time,
+            initial_position=data["rod1_position"],
+        )
+        if data.get("rod1_is_scrammed", False):
+            self.rod1.is_scrammed = True
+            self.rod1.scram_start_position = data["rod1_scram_start_position"]
+            self.rod1.scram_elapsed = data["rod1_scram_elapsed"]
+
+        # Restore rod group 2 (regulating)
+        self.rod2 = ControlRodGroup(
+            name="Group 2 (regulating)",
+            total_steps=self.params.rod_steps,
+            total_worth=self.params.rod2_total_worth,
+            step_rate=self.params.rod_step_rate,
+            scram_time=self.params.scram_time,
+            initial_position=data["rod2_position"],
+        )
+        if data.get("rod2_is_scrammed", False):
+            self.rod2.is_scrammed = True
+            self.rod2.scram_start_position = data["rod2_scram_start_position"]
+            self.rod2.scram_elapsed = data["rod2_scram_elapsed"]
+
+        # 5. Restore auxiliary state
+        self.sg_heat_fraction = data["sg_heat_fraction"]
+        self.time_warp = data.get("time_warp", 1)
+        self.xenon_speed = data.get("xenon_speed", 60.0)
+        self.samarium_speed = data.get("samarium_speed", 360.0)
+        self.boron_ppm = data.get("boron_ppm", 0.0)
+        self.boron_rate = data.get("boron_rate", 0.0)
+
+        # 6. Restore pressurizer state
+        self.przr_pressure = data.get("przr_pressure", self.params.przr_pressure_ref)
+        self.przr_level = data.get("przr_level", self.params.przr_level_ref)
+        self.heater_on = data.get("heater_on", False)
+        self.spray_on = data.get("spray_on", False)
+
+        # 7. Recompute derived state
+        self._T_ave_prev = (self.state.T_hot + self.state.T_cold) / 2.0
+        self.accumulator = 0.0  # Clean start
+
+        # 8. Rebuild SimContext (Pitfall 2 prevention)
+        self.sim_context = SimContext(
+            params=self.params,
+            rod1=self.rod1,
+            rod2=self.rod2,
+            sg_heat_fraction=self.sg_heat_fraction,
+            xenon_speed=self.xenon_speed,
+            samarium_speed=self.samarium_speed,
+            boron_ppm=self.boron_ppm,
+        )
+
     def set_xenon_speed(self, factor: float) -> None:
         """Set the magic xenon time scaler.
 
