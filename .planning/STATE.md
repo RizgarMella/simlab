@@ -11,16 +11,16 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v2.0 Advanced Reactor Systems
 Phase: 11 of 13 (Automation and Evaluation)
-Plan: 2 of 3 in current phase (COMPLETE)
-Status: Executing Phase 11
-Last activity: 2026-02-23 -- Completed 11-02-PLAN.md (scenario scoring framework)
+Plan: 3 of 3 in current phase (COMPLETE)
+Status: Phase 11 COMPLETE
+Last activity: 2026-02-23 -- Completed 11-03-PLAN.md (terminal integration)
 
-Progress: [██████████████████████░░] 90% (32/? plans -- v2.0 plans TBD)
+Progress: [███████████████████████░] 92% (33/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 32 (v1.0: 11, v1.1: 11, v2.0: 10)
+- Total plans completed: 33 (v1.0: 11, v1.1: 11, v2.0: 11)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -38,7 +38,7 @@ Progress: [██████████████████████░
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
 | 10 - Plant Systems & Monitoring | 3/3 | 19min | 6min |
-| 11 - Automation & Evaluation | 2/3 | 15min | 8min |
+| 11 - Automation & Evaluation | 3/3 | 21min | 7min |
 
 ## Accumulated Context
 
@@ -85,6 +85,9 @@ Key context for v2.0:
 - Per-scenario scorers as dataclass subclasses: StartupScorer, XenonScorer, EmergencyScorer
 - Linear interpolation score curves: _linear_score(value, best, worst) clamped 0-100
 - create_scorer() on ScenarioDefinition base returns None, subclasses override with specific scorer
+- Power ascension fixed target 50% (P key), load follow fixed target 75% (L key) -- avoids curses numeric input
+- Score report displayed on both SUCCESS and FAILED for educational value
+- Scorer lifecycle: create in setup, update each frame with sim_dt, finalize on scenario completion
 
 ### Pending Todos
 
@@ -98,5 +101,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 11-02-PLAN.md (scenario scoring framework)
+Stopped at: Completed 11-03-PLAN.md (terminal integration) -- Phase 11 complete
 Resume file: None
