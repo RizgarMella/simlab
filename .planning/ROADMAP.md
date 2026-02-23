@@ -40,7 +40,7 @@ Full details: .planning/milestones/v1.1-ROADMAP.md
 - [x] **Phase 10: Plant Systems and Monitoring** - Pressurizer pressure/level modeling with heater/spray controls, alarm/annunciator system with hysteresis deadbands, and display layout redesign (completed 2026-02-23)
 - [x] **Phase 11: Automation and Evaluation** - Power ascension and load follow automation scripts with AutomationManager mutual exclusion, plus multi-metric scenario scoring for all 3 missions (completed 2026-02-23)
 - [x] **Phase 12: Persistence** - Save/load complete reactor state to JSON with version migration, plus feature toggle regression testing (completed 2026-02-23)
-- [ ] **Phase 13: Documentation Update** - Theory, developer, user manuals, and lab curriculum updated for all v2 features
+- [x] **Phase 13: Documentation Update** - Theory, developer, user manuals, and lab curriculum updated for all v2 features
 
 ## Phase Details
 
@@ -116,11 +116,11 @@ Plans:
   4. Lab curriculum includes at least one new or updated experiment leveraging v2 features (boron dilution, load follow, or pressurizer management)
 **Plans**: 5 plans
 Plans:
-- [ ] 13-01-PLAN.md — Theory manual: extend existing chapters (boron in ch 3, samarium in ch 6, reactivity balance in ch 12, ODE extension in ch 13, README)
-- [ ] 13-02-PLAN.md — Theory manual: new chapters 14 (pressurizer model) and 15 (alarm hysteresis)
-- [ ] 13-03-PLAN.md — Developer manual: architecture, module reference, data flow, extending-physics updates
-- [ ] 13-04-PLAN.md — User manual: controls, display, modes, CLI flags, and new automation chapter
-- [ ] 13-05-PLAN.md — Lab curriculum: new Experiment 4 (boron dilution) instructor + student sheets
+- [x] 13-01-PLAN.md — Theory manual: extend existing chapters (boron in ch 3, samarium in ch 6, reactivity balance in ch 12, ODE extension in ch 13, README)
+- [x] 13-02-PLAN.md — Theory manual: new chapters 14 (pressurizer model) and 15 (alarm hysteresis)
+- [x] 13-03-PLAN.md — Developer manual: architecture, module reference, data flow, extending-physics updates
+- [x] 13-04-PLAN.md — User manual: controls, display, modes, CLI flags, and new automation chapter
+- [x] 13-05-PLAN.md — Lab curriculum: new Experiment 4 (boron dilution) instructor + student sheets
 
 ## Progress
 
@@ -141,4 +141,4 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12 -> 13
 | 10. Plant Systems and Monitoring | 3/3 | Complete    | 2026-02-23 | - |
 | 11. Automation and Evaluation | 3/3 | Complete    | 2026-02-23 | - |
 | 12. Persistence | 2/2 | Complete    | 2026-02-23 | - |
-| 13. Documentation Update | 3/5 | In Progress|  | - |
+| 13. Documentation Update | 5/5 | Complete | 2026-02-23 | - |
