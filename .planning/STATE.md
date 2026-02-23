@@ -5,22 +5,22 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** The reactor physics must feel real -- operators experience the challenge of going critical, managing xenon, and balancing heat production with heat removal through a retro terminal interface.
-**Current focus:** Phase 9 -- Reactor Physics and Feature Toggle
+**Current focus:** Phase 10 -- Plant Systems and Monitoring
 
 ## Current Position
 
 Milestone: v2.0 Advanced Reactor Systems
-Phase: 9 of 13 (Reactor Physics and Feature Toggle)
-Plan: 4 of 4 in current phase (PHASE COMPLETE)
-Status: Phase 9 Complete (including gap closure)
-Last activity: 2026-02-22 -- Completed 09-04-PLAN.md (gap closure)
+Phase: 10 of 13 (Plant Systems and Monitoring)
+Plan: 2 of 3 in current phase
+Status: Executing Phase 10
+Last activity: 2026-02-23 -- Completed 10-02-PLAN.md (alarm annunciator system)
 
-Progress: [███████████████████░░░░░] 76% (26/? plans -- v2.0 plans TBD)
+Progress: [████████████████████░░░░] 79% (27/? plans -- v2.0 plans TBD)
 
 ## Performance Metrics
 
 **Overall Velocity:**
-- Total plans completed: 26 (v1.0: 11, v1.1: 11, v2.0: 4)
+- Total plans completed: 27 (v1.0: 11, v1.1: 11, v2.0: 5)
 - Average duration: ~5min per plan
 - Total milestones shipped: 2
 
@@ -37,6 +37,7 @@ Progress: [███████████████████░░░░
 | 7 - User Manual | 3 | 10min | 3min |
 | 8 - Lesson Plans & Student Sheets | 3 | 12min | 4min |
 | 9 - Reactor Physics & Feature Toggle | 4/4 | 39min | 10min |
+| 10 - Plant Systems & Monitoring | 1/3 | 3min | 3min |
 
 ## Accumulated Context
 
@@ -63,6 +64,9 @@ Key context for v2.0:
 - boron_initial_ppm reduced from 800 to 0 (cold shutdown); equilibrium boron computed at init
 - Two-rod positioning: rod1 coarse + rod2 fine-tuning reduces residual from ~26 pcm to ~1 pcm
 - Natural thermal settling ~6% in first second is identical in v1 and v2 (not a bug, inherent to ODE system)
+- ReactorSnapshot as NamedTuple enforces ALRM-03 pure observer at API level (alarm system never imports engine)
+- Hysteresis deadbands prevent alarm chatter: high alarms clear at setpoint-deadband, low alarms at setpoint+deadband
+- active_count() returns ACTIVE only; active_alarms() returns ACTIVE+ACKNOWLEDGED for display
 
 ### Pending Todos
 
@@ -75,6 +79,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-22
-Stopped at: Completed 09-04-PLAN.md (equilibrium boron gap closure) -- Phase 9 COMPLETE (with gap closure)
+Last session: 2026-02-23
+Stopped at: Completed 10-02-PLAN.md (alarm annunciator system)
 Resume file: None

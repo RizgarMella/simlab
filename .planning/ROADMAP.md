@@ -125,7 +125,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12 -> 13
 | 7. User Manual | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 8. Lesson Plans and Student Sheets | v1.1 | 3/3 | Complete | 2026-02-22 |
 | 9. Reactor Physics and Feature Toggle | 1/3 | In Progress|  | - |
-| 10. Plant Systems and Monitoring | v2.0 | 0/? | Not started | - |
+| 10. Plant Systems and Monitoring | 1/3 | In Progress|  | - |
 | 11. Automation and Evaluation | v2.0 | 0/? | Not started | - |
 | 12. Persistence | v2.0 | 0/? | Not started | - |
 | 13. Documentation Update | v2.0 | 0/? | Not started | - |
