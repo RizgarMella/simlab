@@ -1,0 +1,69 @@
+================================================================================
+  SIMLAB — ISSUE TRACKER
+================================================================================
+
+  Status Key:  [OPEN] = unresolved  [FIXED] = resolved  [WIP] = in progress
+
+--------------------------------------------------------------------------------
+  #001  [OPEN]   Neutron detector response after SCRAM
+  Severity:     Medium
+  Component:    physics/instruments.py, physics/neutronics.py
+  Reported:     2026-03-01
+
+  After a reactor SCRAM from operating power, the neutron detector does not
+  register an immediate drop in count rate. The reading appears to track
+  thermal power rather than neutron flux. The source-range and intermediate-
+  range detectors should respond to the rapid neutron population collapse
+  within one frame, independent of decay heat contribution.
+
+  Expected: Detector reading drops to near-zero within ~1 second of SCRAM.
+  Actual:   Detector reading decays slowly, mirroring the thermal power curve.
+
+--------------------------------------------------------------------------------
+  #002  [OPEN]   Decay heat absent after SCRAM
+  Severity:     High
+  Component:    physics/decay_heat.py, engine/simulation.py
+  Reported:     2026-03-01
+
+  When the reactor is scrammed, thermal power drops to zero with no residual
+  decay heat contribution. The ANS-standard decay heat model should maintain
+  a declining heat output (initially ~6-7% of rated power) after shutdown.
+  This is physically incorrect and undermines training value for post-trip
+  cooling scenarios.
+
+  Expected: Power settles to decay heat curve (~6% at t=0, declining).
+  Actual:   Power falls to zero with no decay heat floor.
+
+--------------------------------------------------------------------------------
+  #003  [OPEN]   Auto-pressurizer controller needed
+  Severity:     Low
+  Component:    physics/pressurizer.py, terminal/input_handler.py
+  Reported:     2026-03-01
+
+  The pressurizer currently has no automatic pressure control. A PID or
+  bang-bang controller should be implemented that activates heaters (on low
+  pressure) and spray valves (on high pressure) to maintain setpoint. The
+  controller should be enabled by default but allow the operator to switch
+  to manual mode via a keybinding.
+
+  Acceptance:
+    - Auto mode maintains pressure within +/- 25 psi of setpoint
+    - Operator can toggle auto/manual with a single keypress
+    - Manual mode gives direct heater/spray control
+
+--------------------------------------------------------------------------------
+  #004  [OPEN]   No SCRAM reset mechanism
+  Severity:     Medium
+  Component:    physics/control_rods.py, terminal/input_handler.py
+  Reported:     2026-03-01
+
+  After a SCRAM event there is no way to clear the trip condition and resume
+  reactor operation. The operator should be able to re-energize the control
+  rod drive mechanisms by manually lifting a rod group, which clears the
+  SCRAM latch. This is needed for training scenarios that involve recovery
+  from a reactor trip.
+
+  Expected: Operator raises a rod group to clear the SCRAM and resume.
+  Actual:   SCRAM is permanent — no recovery path exists.
+
+================================================================================

@@ -46,22 +46,55 @@ This project is being incrementally developed. See `.planning/` for detailed spe
 ## Architecture
 
 ```
-simlab/
-  core/           # Physics engine
-    neutronics.py  # Point kinetics, delayed neutrons
-    xenon.py       # I-135/Xe-135 with magic time scaler
-    thermal.py     # Fuel/coolant heat transfer
-    steam.py       # Steam generator and throttle
-    decay_heat.py  # Post-shutdown decay heat
-    rods.py        # Control rod groups and worth
-  display/         # Terminal UI
-    gauges.py      # ASCII bar gauges
-    layout.py      # Screen layout
-  sim/             # Simulation loop
-    reactor.py     # Main reactor state machine
-    scenarios.py   # Predefined missions
-    scripts.py     # Automated procedures
-  main.py          # Entry point
+src/simlab/
+  __main__.py          # Module entry: python -m simlab
+  main.py              # CLI parsing and entry point
+  constants.py         # Nuclear constants (Keepin 6-group, xenon, decay heat, etc.)
+  config.py            # SimConfig feature toggle dataclass (v1/v2 modes)
+  persistence.py       # Save/load reactor state to JSON
+
+  models/              # Data layer
+    parameters.py      #   ReactorParams dataclass (50+ fields)
+    reactor_state.py   #   ReactorState (17-element ODE state vector)
+
+  physics/             # Pure-function physics modules
+    neutronics.py      #   Point kinetics (dn/dt, delayed neutron precursors)
+    reactivity.py      #   Reactivity summation (rods + feedback + poisons)
+    control_rods.py    #   Rod worth curves, SCRAM logic
+    thermal.py         #   3-node thermal-hydraulics (fuel, hot leg, cold leg)
+    steam_generator.py #   Primary-to-secondary heat transfer
+    xenon.py           #   I-135 / Xe-135 dynamics with magic time scaler
+    samarium.py        #   Pm-149 / Sm-149 fission product dynamics
+    pressurizer.py     #   Pressurizer pressure and level
+    decay_heat.py      #   3-group ANS-standard decay heat
+    instruments.py     #   Neutron detector range readings
+
+  engine/              # ODE solver and simulation loop
+    integrator.py      #   RK4 single-step solver
+    simulation.py      #   Coupled ODE system, Simulator class
+
+  terminal/            # Curses terminal interface
+    app.py             #   Main loop (~10 FPS), mode dispatch
+    display.py         #   Screen layout manager (8 regions)
+    gauges.py          #   ASCII bar gauge drawing
+    input_handler.py   #   Keyboard mapping and command dispatch
+    event_log.py       #   Circular buffer event log
+
+  monitoring/          # Alarm and annunciator system
+    alarms.py          #   Hysteresis-based alarm evaluation
+
+  automation/          # Automated operating procedures
+    manager.py         #   AutomationManager with mutual exclusion
+    go_critical.py     #   Go-critical state machine
+    power_ascension.py #   Power ascension ramp
+    load_follow.py     #   Load-following tracker
+
+  scenarios/           # Training missions and scoring
+    base.py            #   ScenarioDefinition base class
+    scoring.py         #   ScenarioScorer, ScoreReport
+    startup_to_power.py
+    xenon_transient.py
+    emergency_shutdown.py
 ```
 
-*(Architecture is preliminary and will evolve during development)*
+For detailed architecture documentation, see [docs/developer/01-architecture.md](docs/developer/01-architecture.md).
