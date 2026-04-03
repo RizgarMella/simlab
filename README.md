@@ -8,18 +8,45 @@ SimLab is a Python-based nuclear reactor simulator that models the essential phy
 
 The physics are simplified but grounded: point kinetics for neutronics, lumped-parameter thermal-hydraulics, and a "magic xenon" system that compresses real-world timescales so you can experience xenon poisoning transients in minutes instead of hours.
 
-## Features (In Development)
+## Features
 
-- **Neutronics**: Point kinetics with delayed neutrons, reactivity feedback, neutron source
-- **Xenon Poisoning**: I-135/Xe-135 chain with adjustable time scaler ("magic xenon")
-- **Thermal-Hydraulics**: Fuel temp, hot leg, cold leg, average coolant temperature
-- **Steam Generator**: Primary-to-secondary heat transfer with operator-controlled throttle
-- **Decay Heat**: Simplified ANS-standard decay heat after shutdown
-- **Control Rods**: Two groups — Group 1 for startup/shutdown, Group 2 for partial control
-- **Neutron Detectors**: Source range, intermediate range, power range instruments
-- **Automated Scripts**: "Go critical" procedure that gently withdraws rods
-- **Time Warp**: Real-time simulation with 10x/100x acceleration
-- **Scenarios**: Startup, xenon transient handling, emergency shutdown missions
+### Reactor Physics
+- **Neutronics** — Point kinetics with 6 delayed neutron precursor groups, reactivity feedback, and external neutron source
+- **Reactivity** — Summed from rod worth, Doppler feedback, moderator temperature feedback, xenon, samarium, and boron contributions
+- **Xenon Poisoning** — I-135/Xe-135 decay chain with adjustable magic time scaler (up to 360x compression)
+- **Samarium Poisoning** — Pm-149/Sm-149 chain modeling the stable Sm-149 absorber (removal by neutron capture only)
+- **Thermal-Hydraulics** — 3-node lumped model: fuel temperature, hot leg, and cold leg with average coolant tracking
+- **Steam Generator** — Primary-to-secondary heat transfer with operator-controlled throttle valve
+- **Decay Heat** — 3-group ANS-standard model with short, medium, and long-lived fission product contributions
+- **Control Rods** — Two independent groups with sin²-shaped differential worth curves, 228 discrete steps each, and gravity-drop SCRAM
+- **Boron Control** — Continuous borate/dilute operations affecting reactivity (toggleable)
+- **Pressurizer** — Pressure and level dynamics with heater and spray controls, coupled to average coolant temperature (toggleable)
+
+### Instruments and Monitoring
+- **Neutron Detectors** — Three overlapping ranges: source range (CPS), intermediate range (decades), and power range (% rated)
+- **Alarm System** — 11 threshold alarms with hysteresis deadbands, WARNING/ALARM severity levels, and operator acknowledgement (toggleable)
+
+### Automation
+- **Go Critical** — Adaptive rod withdrawal state machine with burst sizing and criticality detection
+- **Power Ascension** — Automated ramp to 50% power with proportional control and stability monitoring
+- **Load Follow** — Rod Group 2 and throttle tracking to 75% power with control deadband to prevent hunting
+- **Mutual Exclusion** — Only one automation script active at a time; manual rod keys abort active automation
+
+### Training Scenarios
+- **Startup to Power** — Take the reactor from cold shutdown to 50% power and hold stable
+- **Xenon Transient** — Manage a power reduction from 100% to 50% while xenon dynamics shift reactivity
+- **Emergency Shutdown** — SCRAM the reactor and cool down below 200°C before fuel limits are reached
+
+### Save and Load
+- **Quick Save** — F5 saves full reactor state to a timestamped JSON file
+- **Resume** — Load a saved state from the command line and continue in sandbox mode
+- **Migration** — v1 save files automatically upgraded with v2 defaults
+
+### Display
+- 8-region terminal layout: header, power gauge, temperatures, rod positions, plant systems, alarm panel, event log, and key legend
+- Log-scale power gauge spanning source range through 120% rated power
+- Scrolling timestamped event log with action throttling
+- Retro mainframe aesthetic — minimum 80x32 terminal
 
 ## Controls
 
@@ -27,21 +54,39 @@ The physics are simplified but grounded: point kinetics for neutronics, lumped-p
 |-----|--------|
 | `W` / `S` | Raise / Lower Rod Group 1 |
 | `E` / `D` | Raise / Lower Rod Group 2 |
-| `O` / `L` | Open / Close Steam Throttle |
+| `R` / `F` | Open / Close Steam Throttle |
+| `A` / `Z` | Borate / Dilute (boron control) |
+| `X` | Stop boron change |
+| `H` | Toggle pressurizer heaters |
+| `J` | Toggle pressurizer spray |
+| `K` | Acknowledge alarms |
 | `T` | Cycle time warp (1x → 10x → 100x) |
-| `A` | Run automated script |
+| `G` | Toggle go-critical automation |
+| `P` | Toggle power ascension to 50% |
+| `L` | Toggle load follow to 75% |
+| `SPACE` | SCRAM |
+| `F5` | Save reactor state |
 | `Q` | Quit |
 
-*(Controls are preliminary and may change during development)*
+## Usage
+
+```
+python -m simlab                  # Sandbox mode (all features)
+python -m simlab --scenario 1     # Startup to Power scenario
+python -m simlab --scenario 2     # Xenon Transient scenario
+python -m simlab --scenario 3     # Emergency Shutdown scenario
+python -m simlab --load FILE      # Resume from saved state
+python -m simlab --v1             # v1 physics only (no boron/samarium/pressurizer/alarms)
+python -m simlab --test           # Run physics test harness
+```
+
+Feature flags: `--no-boron`, `--no-samarium`, `--no-pressurizer`, `--no-alarms`
 
 ## Requirements
 
 - Python 3.10+
-- Terminal emulator with ANSI support
-
-## Project Status
-
-This project is being incrementally developed. See `.planning/` for detailed specs, requirements, and roadmap.
+- Terminal emulator with ANSI/curses support (80x32 minimum)
+- `windows-curses` on Windows (provides the standard `curses` module)
 
 ## Architecture
 
